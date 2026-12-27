@@ -16,7 +16,7 @@
  * under the License.
  */
 
-import { EvaluatorScoreWithMonitor } from "@agent-management-platform/types";
+import { t, EvaluatorScoreWithMonitor } from "@agent-management-platform/types";
 import { Card, CardContent, Chip, Stack, Typography } from "@wso2/oxygen-ui";
 import { scoreColor, MarkdownView } from "@agent-management-platform/views";
 
@@ -59,7 +59,7 @@ export function ScoresSection({ evaluatorScores }: ScoresSectionProps) {
                     <Chip
                       size="small"
                       variant="outlined"
-                      label="Skipped"
+                      label={t("Skipped")}
                       sx={{ ml: "auto", opacity: 0.6, fontStyle: "italic" }}
                     />
                   )}

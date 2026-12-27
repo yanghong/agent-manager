@@ -15,6 +15,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import {
   useCreateLLMConfigAPIKey,
   useListLLMConfigAPIKeys,
@@ -93,14 +94,14 @@ export function LLMProxyAPIKeysSection({
   return (
     <SingleAPIKeyManager
       scopeKey={`${configId ?? ""}:${envName ?? ""}`}
-      description="Generate an API key to authenticate this agent's requests to the LLM provider through the gateway. Only one key can exist per configuration."
+      description={t("Generate an API key to authenticate this agent's requests to the LLM provider through the gateway. Only one key can exist per configuration.")}
       apiKey={apiKey}
       isLoading={isLoading}
       isError={isError}
       isGenerating={isCreating}
       isRegenerating={isRotating}
       isDeleting={isRevoking}
-      emptyDescription="Generate an API key to authenticate requests to this LLM provider."
+      emptyDescription={t("Generate an API key to authenticate requests to this LLM provider.")}
       onGenerate={handleGenerate}
       onRegenerate={handleRegenerate}
       onDelete={handleDelete}

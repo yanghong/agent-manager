@@ -24,6 +24,7 @@ import {
 } from "@agent-management-platform/api-client";
 import { generatePath, Link, useParams } from "react-router-dom";
 import {
+  t,
   absoluteRouteMap,
   type DeploymentPipelineResponse,
   type ProjectResponse,
@@ -34,7 +35,6 @@ import {
   Button,
   Divider,
   Form,
-  formatRelativeTime,
   IconButton,
   SearchBar,
   Skeleton,
@@ -49,7 +49,7 @@ import {
   Trash2 as TrashOutline,
 } from "@wso2/oxygen-ui-icons-react";
 import { type MouseEvent, useCallback, useMemo, useState } from "react";
-import { useConfirmationDialog } from "@agent-management-platform/shared-component";
+import { formatRelativeTime, useConfirmationDialog } from "@agent-management-platform/shared-component";
 
 const CARD_HEIGHT = 116;
 
@@ -75,9 +75,7 @@ function ProjectCard(props: {
     { orgId, projectId: project.name }
   );
 
-  const createdAtText = project.createdAt
-    ? formatRelativeTime(new Date(project.createdAt))
-    : "—";
+  const createdAtText = formatRelativeTime(project.createdAt, { fallback: "—" });
 
   const handleDeleteClick = useCallback(
     (event: MouseEvent<HTMLButtonElement>) => {
@@ -152,7 +150,7 @@ function ProjectCard(props: {
                 </Typography>
               ) : (
                 <Typography variant="caption" color="text.disabled" sx={{ fontStyle: "italic" }}>
-                  No pipeline
+                  {t("No pipeline")}
                 </Typography>
               )}
             </Box>
@@ -178,7 +176,7 @@ function ProjectCard(props: {
 
         {/* Delete — bottom-right, hover-reveal */}
         <Form.DisappearingCardButtonContent sx={{ position: "absolute", bottom: 8, right: 8 }}>
-          <Tooltip title="Delete Project">
+          <Tooltip title={t("Delete Project")}>
             <IconButton size="small" color="error" onClick={handleDeleteClick}>
               <TrashOutline size={15} />
             </IconButton>
@@ -243,14 +241,14 @@ export function ProjectList() {
   const handleDeleteProject = useCallback(
     (project: ProjectResponse) => {
       addConfirmation({
-        title: "Delete Project?",
-        description: `Are you sure you want to delete the project "${project.displayName}"? This action cannot be undone.`,
+        title: t("Delete Project?"),
+        description: t("Are you sure you want to delete the project \"{value1}\"? This action cannot be undone.", { value1: project.displayName }),
         onConfirm: () => {
           deleteProject({ orgName: orgId, projName: project.name });
         },
         confirmButtonColor: "error",
         confirmButtonIcon: <TrashOutline size={16} />,
-        confirmButtonText: "Delete",
+        confirmButtonText: t("Delete"),
       });
     },
     [addConfirmation, deleteProject, orgId]
@@ -268,7 +266,7 @@ export function ProjectList() {
 
   return (
     <PageLayout
-      title="All Projects"
+      title={t("All Projects")}
       disableIcon
     >
       <Box sx={{ display: "flex", flexDirection: "column", gap: 4 }}>
@@ -277,7 +275,7 @@ export function ProjectList() {
             <SearchBar
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search Projects"
+              placeholder={t("Search Projects")}
               disabled={!projects?.projects?.length}
               size="small"
               fullWidth
@@ -291,17 +289,17 @@ export function ProjectList() {
             component={Link}
             to={generatePath(absoluteRouteMap.children.org.children.newProject.path, { orgId })}
           >
-            Add Project
+            {t("Add Project")}
           </Button>
         </Box>
 
         {filteredProjects.length === 0 && !isLoadingProjects && (
           <NoDataFound
-            message="No Projects Found"
+            message={t("No Projects Found")}
             subtitle={
               search
-                ? "Looks like there are no projects matching your search."
-                : "Create a New Project to Get Started"
+                ? t("Looks like there are no projects matching your search.")
+                : t("Create a New Project to Get Started")
             }
             iconElement={Package}
           />

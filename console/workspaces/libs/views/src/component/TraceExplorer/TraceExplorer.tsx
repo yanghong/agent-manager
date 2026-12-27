@@ -16,7 +16,7 @@
  * under the License.
  */
 
-import type { Span, LLMData, AgentData } from '@agent-management-platform/types';
+import { t, type Span, type LLMData, type AgentData } from '@agent-management-platform/types';
 import {
   Box,
   ButtonBase,
@@ -372,7 +372,7 @@ const SpanRow = memo(function SpanRow({
           </Stack>
           <Stack direction="row" spacing={1} alignItems="center">
             {isRoot && node.parentKey && (
-              <Tooltip title="Unable to determine the parent span">
+              <Tooltip title={t("Unable to determine the parent span")}>
                 <Box color="warning.main">
                   <Info size={16} />
                 </Box>
@@ -440,7 +440,7 @@ export function TraceExplorer(props: TraceExplorerProps) {
     <Stack direction="column" spacing={2}>
       {renderingSpans.rootSpans.length > 1 && (
         <Alert severity="warning" sx={{ mb: 1 }}>
-          Some trace details are missing or incomplete.
+          {t("Some trace details are missing or incomplete.")}
         </Alert>
       )}
       {renderingSpans.rootSpans.map((rootKey, index) => {

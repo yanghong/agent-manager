@@ -32,6 +32,7 @@ import {
     useTraceList,
 } from "@agent-management-platform/api-client";
 import {
+    t,
     absoluteRouteMap,
     TraceListTimeRange,
 } from "@agent-management-platform/types";
@@ -163,54 +164,56 @@ export const EnvObservabilitySection: React.FC<EnvObservabilitySectionProps> = (
     const traces = useMemo(() => traceList?.traces ?? [], [traceList]);
 
     const latencyPoints = useMemo(() =>
-        [...traces].reverse().map((t) => ({
-            time: format(new Date(t.startTime), "HH:mm"),
-            value: Math.round(t.durationInNanos / 1_000_000),
+        [...traces].reverse().map((trace) => ({
+            time: format(new Date(trace.startTime), "HH:mm"),
+            value: Math.round(trace.durationInNanos / 1_000_000),
         })),
         [traces],
     );
 
     const avgLatencyNanos = traces.length
-        ? traces.reduce((sum, t) => sum + t.durationInNanos, 0) / traces.length
+        ? traces.reduce((sum, trace) => sum + trace.durationInNanos, 0) / traces.length
         : null;
 
     const tokenPoints = useMemo(() =>
         [...traces].reverse()
-            .filter((t) => t.tokenUsage?.totalTokens != null)
-            .map((t) => ({
-                time: format(new Date(t.startTime), "HH:mm"),
-                value: t.tokenUsage!.totalTokens!,
+            .filter((trace) => trace.tokenUsage?.totalTokens != null)
+            .map((trace) => ({
+                time: format(new Date(trace.startTime), "HH:mm"),
+                value: trace.tokenUsage!.totalTokens!,
             })),
         [traces],
     );
 
     const avgTokens = (() => {
-        const withTokens = traces.filter((t) => t.tokenUsage?.totalTokens != null);
+        const withTokens = traces.filter((trace) => trace.tokenUsage?.totalTokens != null);
         return withTokens.length
-            ? Math.round(withTokens.reduce((sum, t) => sum +
-                (t.tokenUsage?.totalTokens ?? 0), 0) / withTokens.length)
+            ? Math.round(withTokens.reduce((sum, trace) => sum +
+                (trace.tokenUsage?.totalTokens ?? 0), 0) / withTokens.length)
             : null;
     })();
 
     const scorePoints = useMemo(() =>
         [...traces].reverse()
-            .filter((t) => t.score?.score != null)
-            .map((t) => ({
-                time: format(new Date(t.startTime), "HH:mm"),
-                value: Math.round(t.score!.score! * 100),
+            .filter((trace) => trace.score?.score != null)
+            .map((trace) => ({
+                time: format(new Date(trace.startTime), "HH:mm"),
+                value: Math.round(trace.score!.score! * 100),
             })),
         [traces],
     );
 
     const avgScore = (() => {
-        const withScore = traces.filter((t) => t.score?.score != null);
+        const withScore = traces.filter((trace) => trace.score?.score != null);
         return withScore.length
-            ? withScore.reduce((sum, t) => sum + (t.score?.score ?? 0), 0) / withScore.length
+            ? withScore.reduce((sum, trace) => sum + (trace.score?.score ?? 0), 0)
+                / withScore.length
             : null;
     })();
 
     const successRate = traces.length
-        ? (traces.filter((t) => (t.status?.errorCount ?? 0) === 0).length / traces.length) * 100
+        ? (traces.filter((trace) => (trace.status?.errorCount ?? 0) === 0).length
+            / traces.length) * 100
         : null;
     const successRateColor: DonutColor = getDonutColorForPercent(successRate);
 
@@ -219,8 +222,8 @@ export const EnvObservabilitySection: React.FC<EnvObservabilitySectionProps> = (
     // so instead of implying these stats cover everything in the window.
     const isTraceListTruncated = (traceList?.totalCount ?? 0) > traces.length;
     const tracesInfoTooltip = isTraceListTruncated
-        ? "Showing the last 10 traces from the last 24 hours."
-        : "Showing traces from the last 24 hours.";
+        ? t("Showing the last 10 traces from the last 24 hours.")
+        : t("Showing traces from the last 24 hours.");
 
     const tracesHref = generatePath(
         absoluteRouteMap.children.org.children.projects.children.agents
@@ -235,11 +238,11 @@ export const EnvObservabilitySection: React.FC<EnvObservabilitySectionProps> = (
 
     return (
         <>
-            <SectionHeader title="Recent Traces" titleInfo={tracesInfoTooltip} viewAllHref={tracesHref} />
+            <SectionHeader title={t("Recent Traces")} titleInfo={tracesInfoTooltip} viewAllHref={tracesHref} />
             <Grid container spacing={1.5}>
                 <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
                     <MetricCard
-                        label="Average Tokens"
+                        label={t("Average Tokens")}
                         value={avgTokens !== null ? formatTokens(avgTokens) : "—"}
                         points={tokenPoints}
                         color={theme.vars?.palette?.warning?.main}
@@ -248,7 +251,7 @@ export const EnvObservabilitySection: React.FC<EnvObservabilitySectionProps> = (
                 </Grid>
                 <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
                     <DonutMetricCard
-                        label="Success Rate"
+                        label={t("Success Rate")}
                         value={successRate !== null ? `${successRate.toFixed(1)}%` : "—"}
                         percent={successRate ?? 0}
                         color={successRateColor}
@@ -257,7 +260,7 @@ export const EnvObservabilitySection: React.FC<EnvObservabilitySectionProps> = (
                 </Grid>
                 <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
                     <MetricCard
-                        label="Average Latency"
+                        label={t("Average Latency")}
                         value={avgLatencyNanos !== null ? formatDuration(avgLatencyNanos) : "—"}
                         points={latencyPoints}
                         color={theme.vars?.palette?.info?.main}
@@ -267,7 +270,7 @@ export const EnvObservabilitySection: React.FC<EnvObservabilitySectionProps> = (
                 {avgScore !== null && (
                     <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
                         <MetricCard
-                            label="Average Score"
+                            label={t("Average Score")}
                             value={`${(avgScore * 100).toFixed(1)}%`}
                             points={scorePoints}
                             color={theme.vars?.palette?.success?.main}

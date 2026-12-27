@@ -15,6 +15,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { useMemo } from "react";
 import { FormControl, MenuItem, Select, Typography } from "@wso2/oxygen-ui";
 import { useAgentIdentityEnvironmentOptions } from "./useAgentIdentityEnvironmentOptions";
@@ -45,7 +46,7 @@ export function AgentIdentityEnvironmentSelector() {
           <Typography>
             {selectedEnvironment?.displayName ?? value}
             {" "}
-            Environment
+            {t('Environment')}
           </Typography>
         )}
       >

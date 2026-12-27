@@ -1,8 +1,9 @@
 import React from "react";
-import { Avatar, Box, Divider, Form, formatRelativeTime, Tooltip, Typography } from "@wso2/oxygen-ui";
+import { Avatar, Box, Divider, Form, Tooltip, Typography } from "@wso2/oxygen-ui";
+import { formatRelativeTime } from "@agent-management-platform/shared-component";
 import { Link } from "react-router-dom";
 import { BookOpenText, Tag, Clock as TimerOutlined } from "@wso2/oxygen-ui-icons-react";
-import type { AgentKindResponse } from "@agent-management-platform/types";
+import { t, type AgentKindResponse } from "@agent-management-platform/types";
 
 export const CARD_HEIGHT = 116;
 
@@ -13,9 +14,7 @@ interface CatalogKindCardProps {
 
 export const CatalogKindCard: React.FC<CatalogKindCardProps> = ({ item, viewPath }) => {
 
-    const createdAtText = item.createdAt
-        ? formatRelativeTime(new Date(item.createdAt))
-        : "—";
+    const createdAtText = formatRelativeTime(item.createdAt, { fallback: "—" });
 
     return (
         <Link to={viewPath} style={{ textDecoration: "none" }}>
@@ -71,11 +70,11 @@ export const CatalogKindCard: React.FC<CatalogKindCardProps> = ({ item, viewPath
                                     noWrap
                                     sx={{ minWidth: 0 }}
                                 >
-                                    Latest: {item.latestVersion}
+                                    {t("Latest:")} {item.latestVersion}
                                 </Typography>
                             ) : (
                                 <Typography variant="caption" color="text.disabled" sx={{ fontStyle: "italic" }}>
-                                    No versions published
+                                    {t("No versions published")}
                                 </Typography>
                             )}
                         </Box>

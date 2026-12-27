@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { Box, IconButton, Typography } from "@wso2/oxygen-ui";
 import { Maximize2, Minimize2, X as Close } from "@wso2/oxygen-ui-icons-react";
 import type { ReactNode } from "react";
@@ -46,7 +47,7 @@ export function DrawerHeader(
       </Box>
       <Box display="flex" flexDirection="row" alignItems="center" gap={0.5}>
         {onToggleFullscreen && (
-          <IconButton size="small" onClick={onToggleFullscreen} aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}>
+          <IconButton size="small" onClick={onToggleFullscreen} aria-label={isFullscreen ? t("Exit fullscreen") : t("Fullscreen")}>
             {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
           </IconButton>
         )}

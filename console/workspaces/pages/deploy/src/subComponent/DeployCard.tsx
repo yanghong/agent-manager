@@ -80,6 +80,7 @@ import {
 } from "@agent-management-platform/shared-component";
 import { EditDeployConfigDrawer } from "./EditDeployConfigDrawer";
 import {
+  t, getConsoleLocale,
   absoluteRouteMap,
   AgentResourceConfigsResponse,
   MetricsResponse,
@@ -93,6 +94,7 @@ import {
   normalizePythonMinor,
 } from "../utils/instrumentation";
 import { formatDistanceToNow } from "date-fns";
+import { zhCN } from "date-fns/locale/zh-CN";
 import { useCallback, useMemo, useState } from "react";
 import { EditResourceConfigsDrawer } from "./EditResourceConfigsDrawer";
 import { PromoteAgentDrawer } from "./PromoteAgentDrawer";
@@ -150,7 +152,7 @@ function DeploymentStatusPanel({ status }: { status: DeploymentStatus }) {
         borderRadius: 0.5,
       }}
     >
-      <Typography variant="body2">Deployment Status:</Typography>
+      <Typography variant="body2">{t('Deployment Status:')}</Typography>
       <EnvStatus status={status} />
     </Box>
   );
@@ -210,7 +212,7 @@ function ResourceConfigsPanel({
   if (!resourceConfigs) {
     return (
       <NoDataFound
-        message="No Resource Configs found"
+        message={t('No Resource Configs found')}
         icon={<Info size={16} />}
         disableBackground
       />
@@ -220,17 +222,17 @@ function ResourceConfigsPanel({
     <Stack direction="row" spacing={1} width="100%">
       <ResourceMetricChip
         icon={<SquareStack size={16} />}
-        label="Replicas"
+        label={t('Replicas')}
         primaryValue={""}
         secondaryValue={
           resourceConfigs.autoScaling?.enabled
-            ? "AUTO"
+            ? t('AUTO')
             : (resourceConfigs.replicas ?? "--")
         }
         secondaryTooltip={
           resourceConfigs.autoScaling?.enabled
-            ? `Autoscaling is enabled, replicas can be ${resourceConfigs.autoScaling?.minReplicas} to ${resourceConfigs.autoScaling?.maxReplicas}`
-            : "Autoscaling is disabled, replicas are fixed"
+            ? t('Autoscaling is enabled, replicas can be {min} to {max}', { min: resourceConfigs.autoScaling?.minReplicas, max: resourceConfigs.autoScaling?.maxReplicas })
+            : t('Autoscaling is disabled, replicas are fixed')
         }
         secondaryVariant={"success"}
       />
@@ -240,17 +242,17 @@ function ResourceConfigsPanel({
         primaryValue={cpuLimit}
         secondaryValue={cpuPercent}
         secondaryTooltip={
-          cpuPercent ? "Current usage as % of limit." : undefined
+          cpuPercent ? t('Current usage as % of limit.') : undefined
         }
         secondaryVariant={cpuVariant}
       />
       <ResourceMetricChip
         icon={<MemoryStick size={16} />}
-        label="Memory"
+        label={t('Memory')}
         primaryValue={memoryLimit}
         secondaryValue={memoryPercent}
         secondaryTooltip={
-          memoryPercent ? "Current usage as % of limit." : undefined
+          memoryPercent ? t('Current usage as % of limit.') : undefined
         }
         secondaryVariant={memoryVariant}
       />
@@ -368,7 +370,7 @@ export function DeployCard(props: DeployCardProps) {
       pipeline?.promotionPaths.find(
         (p) => p.sourceEnvironmentRef === currentEnvironment.name,
       )?.targetEnvironmentRefs ?? [];
-    const decisions = targets.map((t) => environmentAccess(t.name));
+    const decisions = targets.map((target) => environmentAccess(target.name));
     return decisions.find((d) => d.allowed) ?? decisions[0] ?? ALLOWED;
   }, [pipeline, currentEnvironment.name, environmentAccess]);
   const { mutate: updateDeploymentState, isPending: isUpdating } =
@@ -448,14 +450,14 @@ export function DeployCard(props: DeployCardProps) {
     authMode === "oauth"
       ? "OAuth"
       : authMode === "apikey"
-        ? "API key"
-        : "None";
+        ? t('API key')
+        : t('None');
 
   const corsEnabled = envConfig?.corsConfig?.enabled ?? false;
   const corsOrigins = envConfig?.corsConfig?.allowOrigin ?? [];
   const corsDetail = corsEnabled
-    ? corsOrigins.includes("*") ? "All origins" : `${corsOrigins.length} origin${corsOrigins.length !== 1 ? "s" : ""}`
-    : "Disabled";
+    ? corsOrigins.includes("*") ? t('All origins') : corsOrigins.length === 1 ? t('{count} origin', { count: corsOrigins.length }) : t('{count} origins', { count: corsOrigins.length })
+    : t('Disabled');
 
   const kindName = agent?.kindName;
 
@@ -469,8 +471,9 @@ export function DeployCard(props: DeployCardProps) {
   const lastDeployedText = currentDeployment?.lastDeployed
     ? formatDistanceToNow(new Date(currentDeployment.lastDeployed), {
       addSuffix: true,
+      locale: getConsoleLocale() === 'zh-CN' ? zhCN : undefined,
     })
-    : "Unknown";
+    : t('Unknown');
 
   const handleStop = () => {
     if (!currentEnvironment?.name || !orgId || !projectId || !agentId) return;
@@ -534,8 +537,8 @@ export function DeployCard(props: DeployCardProps) {
         <CardContent>
           <Stack gap={2} alignItems="center">
             <NoDataFound
-              message="No Deployment found"
-              subtitle={`Build your agent first to deploy it to ${currentEnvironment.displayName} environment.`}
+              message={t('No Deployment found')}
+              subtitle={t('Build your agent first to deploy it to {environment} environment.', { environment: currentEnvironment.displayName ?? currentEnvironment.name })}
               icon={<Rocket size={32} />}
               disableBackground
             />
@@ -559,12 +562,12 @@ export function DeployCard(props: DeployCardProps) {
           <Stack direction="row" gap={1} alignItems="center">
             <IsolationTierBadge tier={currentEnvironment?.isolationTier} />
             <Typography variant="h5">
-              {currentEnvironment?.displayName} Environment
+              {t('{environment} Environment', { environment: currentEnvironment.displayName ?? currentEnvironment.name })}
             </Typography>
           </Stack>
           <Divider />
           <Stack direction="row" gap={1} alignItems="center">
-            <Typography variant="body2">Last Deployed</Typography>
+            <Typography variant="body2">{t('Last Deployed')}</Typography>
             <Clock size={16} />
             <Typography variant="body2">{lastDeployedText}</Typography>
           </Stack>
@@ -576,7 +579,7 @@ export function DeployCard(props: DeployCardProps) {
           {currentDeployment?.imageId && (
             kindName ? (
               <TextInput
-                label="Kind Version"
+                label={t('Kind Version')}
                 labelAction={
                   <IconButton
                     component={Link}
@@ -596,7 +599,7 @@ export function DeployCard(props: DeployCardProps) {
               />
             ) : (
               <TextInput
-                label="Build Image"
+                label={t('Build Image')}
                 labelAction={
                   <IconButton
                     component={Link}
@@ -615,7 +618,7 @@ export function DeployCard(props: DeployCardProps) {
                 }
                 value={currentDeployment?.imageId}
                 copyable
-                copyTooltipText="Copy Build Image"
+                copyTooltipText={t('Copy Build Image')}
                 slotProps={{ input: { readOnly: true } }}
               />
             )
@@ -626,7 +629,7 @@ export function DeployCard(props: DeployCardProps) {
               label="URL"
               value={endpoint.url}
               copyable
-              copyTooltipText="Copy URL"
+              copyTooltipText={t('Copy URL')}
               slotProps={{
                 input: {
                   readOnly: true,
@@ -643,7 +646,7 @@ export function DeployCard(props: DeployCardProps) {
               <Card variant="outlined" sx={{ padding: 1.4, pt: 0.5 }}>
                 <Stack gap={1}>
                   <Stack direction="row" gap={1} alignItems="center" justifyContent="space-between">
-                    <Typography variant="h6">Resource Usage</Typography>
+                    <Typography variant="h6">{t('Resource Usage')}</Typography>
                     <Button
                       variant="text"
                       size="small"
@@ -652,7 +655,7 @@ export function DeployCard(props: DeployCardProps) {
                       startIcon={<SlidersVertical size={16} />}
                       onClick={handleOpenResourceConfigDrawer}
                     >
-                      Configure
+                      {t('Configure')}
                     </Button>
                   </Stack>
                   <Stack direction="row" gap={1} alignItems="center">
@@ -670,7 +673,7 @@ export function DeployCard(props: DeployCardProps) {
                   {/* One Configure opens the unified drawer (CORS, Authentication, Tracing,
                       Environment Variables, File Mounts). Rows below are read-only overviews. */}
                   <Stack direction="row" gap={1} alignItems="center" justifyContent="space-between">
-                    <Typography variant="h6">Configurations and Secrets</Typography>
+                    <Typography variant="h6">{t('Configurations and Secrets')}</Typography>
                     <Button
                       variant="text"
                       size="small"
@@ -679,7 +682,7 @@ export function DeployCard(props: DeployCardProps) {
                       startIcon={<SlidersVertical size={16} />}
                       onClick={handleOpenConfigureDrawer}
                     >
-                      Configure
+                      {t('Configure')}
                     </Button>
                   </Stack>
 
@@ -691,7 +694,7 @@ export function DeployCard(props: DeployCardProps) {
                       <Tooltip title={corsDetail}>
                         <Chip
                           size="small"
-                          label={corsEnabled ? "On" : "Off"}
+                          label={corsEnabled ? t('On') : t('Off')}
                           color={corsEnabled ? "success" : "default"}
                           variant="outlined"
                           sx={{ height: 18, fontSize: "0.65rem", cursor: "default" }}
@@ -704,14 +707,14 @@ export function DeployCard(props: DeployCardProps) {
                   {isApiAgent && (
                     <Box display="flex" alignItems="center" gap={1}>
                       <Key size={14} style={{ opacity: 0.6 }} />
-                      <Typography variant="body2">Authentication</Typography>
+                      <Typography variant="body2">{t('Authentication')}</Typography>
                       <Tooltip
                         title={
                           authMode === "oauth"
-                            ? "Callers send an Authorization: Bearer <token> header validated by the gateway"
+                            ? t('Callers send an Authorization: Bearer <token> header validated by the gateway')
                             : authMode === "apikey"
-                              ? "Requests must include the header: x-api-key: <your-key>"
-                              : "Endpoint is publicly accessible without authentication"
+                              ? t('Requests must include the header: x-api-key: <your-key>')
+                              : t('Endpoint is publicly accessible without authentication')
                         }
                       >
                         <Chip
@@ -728,10 +731,10 @@ export function DeployCard(props: DeployCardProps) {
                   {isInstrumentable && (
                     <Box display="flex" alignItems="center" gap={1}>
                       <Workflow size={14} style={{ opacity: 0.6 }} />
-                      <Typography variant="body2">Tracing - Instrumentation</Typography>
+                      <Typography variant="body2">{t('Tracing - Instrumentation')}</Typography>
                       <Chip
                         size="small"
-                        label={envConfig?.enableAutoInstrumentation ? "On" : "Off"}
+                        label={envConfig?.enableAutoInstrumentation ? t('On') : t('Off')}
                         color={envConfig?.enableAutoInstrumentation ? "success" : "default"}
                         variant="outlined"
                         sx={{ height: 18, fontSize: "0.65rem", cursor: "default" }}
@@ -742,7 +745,7 @@ export function DeployCard(props: DeployCardProps) {
                   {/* Environment variables & file mounts (secrets) overview */}
                   <Box display="flex" alignItems="center" gap={1}>
                     <SlidersVertical size={14} style={{ opacity: 0.6 }} />
-                    <Typography variant="body2">Environment & Secrets</Typography>
+                    <Typography variant="body2">{t('Environment & Secrets')}</Typography>
                   </Box>
                 </Stack>
               </Card>
@@ -768,7 +771,7 @@ export function DeployCard(props: DeployCardProps) {
               projName={projectId ?? ""}
               agentName={agentId}
               environment={currentEnvironment.name}
-              title="Configurations and Secrets"
+              title={t('Configurations and Secrets')}
               isApiAgent={isApiAgent}
               isPythonBuildpack={isPythonBuildpack}
               isBallerinaBuildpack={isBallerinaBuildpack}
@@ -789,7 +792,7 @@ export function DeployCard(props: DeployCardProps) {
             <>
               <Divider />
               <Stack direction="row" justifyContent="space-between" spacing={1} alignItems="center">
-                <Tooltip title="More actions">
+                <Tooltip title={t('More actions')}>
                   <IconButton size="small" onClick={(e) => setActionsMenuAnchor(e.currentTarget)}>
                     <MoreHorizontal size={18} />
                   </IconButton>
@@ -809,7 +812,7 @@ export function DeployCard(props: DeployCardProps) {
                         )
                       }
                     >
-                      Suspend
+                      {t('Suspend')}
                     </Button>
                   </RestrictedAction>
                 )}
@@ -829,7 +832,7 @@ export function DeployCard(props: DeployCardProps) {
                       onClick={handleRedeploy}
                       disabled={isUpdating}
                     >
-                      Re-deploy
+                      {t('Re-deploy')}
                     </Button>
                   </RestrictedAction>
                 )}
@@ -844,7 +847,7 @@ export function DeployCard(props: DeployCardProps) {
                         onClick={handleOpenPromoteDrawer}
                         disabled={!isEnvironmentActive}
                       >
-                        Promote
+                        {t('Promote')}
                       </Button>
                     </RestrictedAction>
                   </>
@@ -867,7 +870,7 @@ export function DeployCard(props: DeployCardProps) {
                     onClick={() => setActionsMenuAnchor(null)}
                   >
                     <FlaskConical size={16} style={{ marginRight: 8 }} />
-                    Test Agent
+                    {t('Test Agent')}
                   </MenuItem>
                   <MenuItem
                     component={Link}
@@ -879,7 +882,7 @@ export function DeployCard(props: DeployCardProps) {
                     onClick={() => setActionsMenuAnchor(null)}
                   >
                     <Workflow size={16} style={{ marginRight: 8 }} />
-                    View Traces
+                    {t('View Traces')}
                   </MenuItem>
                   <MenuItem
                     component={Link}
@@ -891,7 +894,7 @@ export function DeployCard(props: DeployCardProps) {
                     onClick={() => setActionsMenuAnchor(null)}
                   >
                     <ScrollText size={16} style={{ marginRight: 8 }} />
-                    View Logs
+                    {t('View Logs')}
                   </MenuItem>
                   <MenuItem
                     component={Link}
@@ -903,7 +906,7 @@ export function DeployCard(props: DeployCardProps) {
                     onClick={() => setActionsMenuAnchor(null)}
                   >
                     <LineChart size={16} style={{ marginRight: 8 }} />
-                    View Metrics
+                    {t('View Metrics')}
                   </MenuItem>
                   <MenuItem
                     component={Link}
@@ -915,7 +918,7 @@ export function DeployCard(props: DeployCardProps) {
                     onClick={() => setActionsMenuAnchor(null)}
                   >
                     <Key size={16} style={{ marginRight: 8 }} />
-                    Manage Credentials
+                    {t('Manage Credentials')}
                   </MenuItem>
                 </Menu>
               </Stack>

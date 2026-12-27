@@ -43,7 +43,13 @@ import {
   Search as SearchIcon,
   Settings,
 } from "@wso2/oxygen-ui-icons-react";
-import { absoluteRouteMap, type EvaluatorResponse, type MonitorEvaluator, type MonitorLLMProviderRef } from "@agent-management-platform/types";
+import {
+  t,
+  absoluteRouteMap,
+  type EvaluatorResponse,
+  type MonitorEvaluator,
+  type MonitorLLMProviderRef,
+} from "@agent-management-platform/types";
 import {
   useGetEvaluator,
   useListCatalogLLMProviders,
@@ -171,9 +177,9 @@ export function SelectPresetMonitors({
 
   const providerTemplateMap = useMemo(() => {
     const map = new Map<string, { displayName: string; logoUrl?: string }>();
-    for (const t of llmTemplatesData?.templates ?? []) {
-      map.set(t.name, { displayName: t.name, logoUrl: t.metadata?.logoUrl });
-      map.set(t.id, { displayName: t.name, logoUrl: t.metadata?.logoUrl });
+    for (const template of llmTemplatesData?.templates ?? []) {
+      map.set(template.name, { displayName: template.name, logoUrl: template.metadata?.logoUrl });
+      map.set(template.id, { displayName: template.name, logoUrl: template.metadata?.logoUrl });
     }
     return map;
   }, [llmTemplatesData]);
@@ -433,10 +439,10 @@ export function SelectPresetMonitors({
               justifyContent="space-between"
               spacing={1}
             >
-              Evaluators
+              {t("Evaluators")}
               <Stack direction="row" alignItems="center" spacing={2}>
                 {selectedProviderName ? (
-                  <Tooltip title="Change LLM provider" placement="top" arrow>
+                  <Tooltip title={t("Change LLM provider")} placement="top" arrow>
                     <Box
                       role="button"
                       tabIndex={0}
@@ -506,11 +512,11 @@ export function SelectPresetMonitors({
                     onClick={() => setProviderDrawerOpen(true)}
                     sx={{ whiteSpace: "nowrap" }}
                   >
-                    Configure LLM
+                    {t("Configure LLM")}
                   </Button>
                 )}
                 <SearchBar
-                  placeholder="Search evaluators"
+                  placeholder={t("Search evaluators")}
                   size="small"
                   value={search}
                   onChange={(event) => {
@@ -531,7 +537,7 @@ export function SelectPresetMonitors({
         {selectedChipEvaluators.length > 0 && (
           <Form.Section>
             <Form.Header>
-              Selected Evaluators ({selectedChipEvaluators.length})
+              {t("Selected Evaluators (")}{selectedChipEvaluators.length})
             </Form.Header>
             <Stack direction="row" spacing={2} flexWrap="wrap" alignItems="center">
               {selectedChipEvaluators.map((evaluator: MonitorEvaluator) => {
@@ -591,13 +597,12 @@ export function SelectPresetMonitors({
         )}
         {!orgId && (
           <Alert severity="warning" sx={{ mt: 2 }}>
-            Unable to determine organization. Navigate from the project context
-            to load evaluators.
+            {t("Unable to determine organization. Navigate from the project context to load evaluators.")}
           </Alert>
         )}
         {evaluatorsError ? (
           <Alert severity="error" sx={{ mt: 2 }}>
-            {getErrorMessage(evaluatorsError) || "Failed to load evaluators"}
+            {getErrorMessage(evaluatorsError) || t("Failed to load evaluators")}
           </Alert>
         ) : null}
         {isLoading && allEvaluators.length === 0 && (
@@ -662,7 +667,7 @@ export function SelectPresetMonitors({
                 </Avatar>
                 <Stack alignItems="center" spacing={0.5}>
                   <Typography variant="subtitle1" fontWeight={600}>
-                    Create custom evaluator
+                    {t("Create custom evaluator")}
                   </Typography>
                   <Typography
                     variant="caption"
@@ -670,7 +675,7 @@ export function SelectPresetMonitors({
                     textAlign="center"
                     sx={{ px: 2 }}
                   >
-                    Define your own evaluator with custom code or an LLM judge.
+                    {t("Define your own evaluator with custom code or an LLM judge.")}
                   </Typography>
                 </Stack>
               </Box>
@@ -786,7 +791,7 @@ export function SelectPresetMonitors({
                               placement="top"
                             >
                               <Typography variant="caption" color="text.secondary">
-                                {`+${(monitor.tags ?? []).length - 4} more`}
+                                {t("+{value1} more", { value1: (monitor.tags ?? []).length - 4 })}
                               </Typography>
                             </Tooltip>
                           )}
@@ -813,8 +818,8 @@ export function SelectPresetMonitors({
             <ListingTable.Container sx={{ my: 3 }}>
               <ListingTable.EmptyState
                 illustration={<CircleIcon size={64} />}
-                title="No evaluators yet"
-                description="Use the card above to create your first custom evaluator."
+                title={t("No evaluators yet")}
+                description={t("Use the card above to create your first custom evaluator.")}
               />
             </ListingTable.Container>
           )}
@@ -822,8 +827,8 @@ export function SelectPresetMonitors({
           <ListingTable.Container sx={{ my: 3 }}>
             <ListingTable.EmptyState
               illustration={<SearchIcon size={64} />}
-              title="No evaluators match your search"
-              description="Try a different keyword or clear the search filter."
+              title={t("No evaluators match your search")}
+              description={t("Try a different keyword or clear the search filter.")}
             />
           </ListingTable.Container>
         )}

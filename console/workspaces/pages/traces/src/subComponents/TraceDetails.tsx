@@ -29,6 +29,7 @@ import {
 } from "@agent-management-platform/views";
 import { useParams } from "react-router-dom";
 import {
+  t,
   Span,
   EvaluatorScoreWithMonitor,
   TraceSpanSummary,
@@ -225,7 +226,7 @@ export function TraceDetails({
       <FadeIn>
         <Box sx={{ p: 2 }}>
           <Typography color="error">
-            Failed to load trace details. Try again later.
+            {t("Failed to load trace details. Try again later.")}
           </Typography>
         </Box>
       </FadeIn>
@@ -236,10 +237,10 @@ export function TraceDetails({
     return (
       <FadeIn>
         <NoDataFound
-          message="No spans found"
+          message={t("No spans found")}
           iconElement={Workflow}
           disableBackground
-          subtitle="Try changing the time range"
+          subtitle={t("Try changing the time range")}
         />
       </FadeIn>
     );
@@ -264,7 +265,7 @@ export function TraceDetails({
           ) : isSpanDetailError ? (
             <Box sx={{ p: 2 }}>
               <Typography color="error">
-                Failed to load span details. Try again later.
+                {t("Failed to load span details. Try again later.")}
               </Typography>
             </Box>
           ) : (

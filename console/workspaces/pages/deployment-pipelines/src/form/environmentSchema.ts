@@ -15,10 +15,11 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { z } from "zod";
 
 export const editEnvironmentSchema = z.object({
-  displayName: z.string().min(1, "Display name is required").max(128, "Display name must be 128 characters or less"),
+  displayName: z.string().min(1, t("Display name is required")).max(128, t("Display name must be 128 characters or less")),
   description: z.string().nullable().optional(),
   isProduction: z.boolean().optional(),
 });
@@ -71,24 +72,24 @@ const RESTRICTED_THUNDER_HANDLES = new Set([
 export const createEnvironmentSchema = z.object({
   name: z
     .string()
-    .min(1, "Name is required")
-    .max(64, "Name must be 64 characters or less")
-    .regex(/^[a-z0-9-]+$/, "Name must be lowercase alphanumeric with hyphens only"),
-  displayName: z.string().min(1, "Display name is required").max(128, "Display name must be 128 characters or less"),
+    .min(1, t("Name is required"))
+    .max(64, t("Name must be 64 characters or less"))
+    .regex(/^[a-z0-9-]+$/, t("Name must be lowercase alphanumeric with hyphens only")),
+  displayName: z.string().min(1, t("Display name is required")).max(128, t("Display name must be 128 characters or less")),
   description: z.string().optional(),
-  dataplaneRef: z.string().min(1, "Data plane is required"),
-  dnsPrefix: z.string().min(1, "DNS prefix is required").max(100),
+  dataplaneRef: z.string().min(1, t("Data plane is required")),
+  dnsPrefix: z.string().min(1, t("DNS prefix is required")).max(100),
   isProduction: z.boolean().optional(),
   isolationTier: z.enum(isolationTiers).optional(),
   thunderHandle: z
     .string()
     // Matches agent-manager-service's own minThunderHandleLen — a hard floor,
     // not just client-side advice; the backend enforces it independently.
-    .min(3, "Handle must be at least 3 characters")
-    .max(63, "Handle must be 63 characters or less")
-    .regex(thunderHandlePattern, "Handle must be lowercase alphanumeric with hyphens only, no leading/trailing hyphen")
+    .min(3, t("Handle must be at least 3 characters"))
+    .max(63, t("Handle must be 63 characters or less"))
+    .regex(thunderHandlePattern, t("Handle must be lowercase alphanumeric with hyphens only, no leading/trailing hyphen"))
     .refine((value) => !RESTRICTED_THUNDER_HANDLES.has(value), {
-      message: "This name is reserved for a platform component and can't be used as a handle",
+      message: t("This name is reserved for a platform component and can't be used as a handle"),
     })
     .optional()
     .or(z.literal("")),

@@ -28,6 +28,7 @@ import {
 } from "@agent-management-platform/views";
 import { useParams, useSearchParams } from "react-router-dom";
 import {
+  t,
   GetTraceListPathParams,
   TraceListTimeRange,
   getTimeRange,
@@ -59,13 +60,13 @@ import {
 } from "@wso2/oxygen-ui";
 
 const TIME_RANGE_OPTIONS = [
-  { value: TraceListTimeRange.TEN_MINUTES, label: "10 Minutes" },
-  { value: TraceListTimeRange.THIRTY_MINUTES, label: "30 Minutes" },
-  { value: TraceListTimeRange.ONE_HOUR, label: "1 Hour" },
-  { value: TraceListTimeRange.SIX_HOURS, label: "6 Hours" },
-  { value: TraceListTimeRange.TWELVE_HOURS, label: "12 Hours" },
-  { value: TraceListTimeRange.ONE_DAY, label: "1 Day" },
-  { value: TraceListTimeRange.SEVEN_DAYS, label: "7 Days" },
+  { value: TraceListTimeRange.TEN_MINUTES, label: t("10 Minutes") },
+  { value: TraceListTimeRange.THIRTY_MINUTES, label: t("30 Minutes") },
+  { value: TraceListTimeRange.ONE_HOUR, label: t("1 Hour") },
+  { value: TraceListTimeRange.SIX_HOURS, label: t("6 Hours") },
+  { value: TraceListTimeRange.TWELVE_HOURS, label: t("12 Hours") },
+  { value: TraceListTimeRange.ONE_DAY, label: t("1 Day") },
+  { value: TraceListTimeRange.SEVEN_DAYS, label: t("7 Days") },
 ];
 
 export const TracesComponent: React.FC = () => {
@@ -196,7 +197,7 @@ export const TracesComponent: React.FC = () => {
 
   const handleExportTraces = useCallback(async () => {
     if (!organization || !projectId || !agentId || !environmentName) {
-      setExportError("Missing required parameters for export");
+      setExportError(t("Missing required parameters for export"));
       return;
     }
 
@@ -209,7 +210,7 @@ export const TracesComponent: React.FC = () => {
           ? getTimeRange(timeRange)
           : null;
       if (!range) {
-        setExportError("Invalid time range");
+        setExportError(t("Invalid time range"));
         return;
       }
       const { startTime, endTime } = range;
@@ -245,7 +246,7 @@ export const TracesComponent: React.FC = () => {
       // eslint-disable-next-line no-console
       console.error("Export failed:", error);
       setExportError(
-        error instanceof Error ? error.message : "Failed to export traces",
+        error instanceof Error ? error.message : t("Failed to export traces"),
       );
     }
   }, [
@@ -290,11 +291,9 @@ export const TracesComponent: React.FC = () => {
 
   if (obsUrlMissing) {
     return (
-      <PageLayout title="Traces" disableIcon>
+      <PageLayout title={t("Traces")} disableIcon>
         <Alert severity="error" sx={{ mt: 2 }}>
-          <strong>Observer not configured.</strong> Ask your platform
-          administrator to set <code>AM_OBSERVER_PUBLIC_URL</code> on the
-          agent-manager service.
+          <strong>{t("Observer not configured.")}</strong> {t("Ask your platform administrator to set")} <code>AM_OBSERVER_PUBLIC_URL</code> {t("on the agent-manager service.")}
         </Alert>
       </PageLayout>
     );
@@ -302,24 +301,22 @@ export const TracesComponent: React.FC = () => {
 
   if (orgNotFound || agentNotFound || envNotFound) {
     return (
-      <PageLayout title="Traces" disableIcon>
+      <PageLayout title={t("Traces")} disableIcon>
         {orgNotFound && (
           <Alert severity="error" sx={{ mt: 2 }}>
-            <strong>Organization not found.</strong> No organization named{" "}
-            <code>{orgId}</code> exists, or it has no organization identifier.
+            <strong>{t("Organization not found.")}</strong> {t("No organization named")}{" "}
+            <code>{orgId}</code> {t("exists, or it has no organization identifier.")}
           </Alert>
         )}
         {agentNotFound && (
           <Alert severity="error" sx={{ mt: 2 }}>
-            <strong>Agent not found.</strong> No agent named{" "}
-            <code>{agentId}</code> exists in this project.
+            <strong>{t("Agent not found.")}</strong> {t("No agent named")}{" "}
+            <code>{agentId}</code> {t("exists in this project.")}
           </Alert>
         )}
         {envNotFound && (
           <Alert severity="error" sx={{ mt: 2 }}>
-            <strong>Environment not found.</strong> <code>{envId}</code> does
-            not match any environment in this organisation. Check the URL or
-            verify the environment name.
+            <strong>{t("Environment not found.")}</strong> <code>{envId}</code> {t("does not match any environment in this organisation. Check the URL or verify the environment name.")}
           </Alert>
         )}
       </PageLayout>
@@ -329,7 +326,7 @@ export const TracesComponent: React.FC = () => {
   return (
     <>
       <PageLayout
-        title="Traces"
+        title={t("Traces")}
         disableIcon
         actions={
           <Stack
@@ -355,7 +352,7 @@ export const TracesComponent: React.FC = () => {
                 handleSortOrderChange(sortOrder === "desc" ? "asc" : "desc")
               }
               aria-label={
-                sortOrder === "desc" ? "Sort ascending" : "Sort descending"
+                sortOrder === "desc" ? t("Sort ascending") : t("Sort descending")
               }
             >
               {sortOrder === "desc" ? (
@@ -370,7 +367,7 @@ export const TracesComponent: React.FC = () => {
               size="small"
               disabled={isRefetching}
               onClick={handleRefresh}
-              aria-label="Refresh"
+              aria-label={t("Refresh")}
             >
               {isRefetching ? (
                 <CircularProgress size={16} />
@@ -398,7 +395,7 @@ export const TracesComponent: React.FC = () => {
                 (traceData?.traces ?? []).length === 0
               }
             >
-              Export
+              {t("Export")}
             </Button>
           </Stack>
         }
@@ -422,7 +419,7 @@ export const TracesComponent: React.FC = () => {
           fullscreen={drawerFullscreen}
         >
           <DrawerHeader
-            title="Trace Details"
+            title={t("Trace Details")}
             icon={<Workflow size={24} />}
             onClose={handleCloseDrawer}
             isFullscreen={drawerFullscreen}

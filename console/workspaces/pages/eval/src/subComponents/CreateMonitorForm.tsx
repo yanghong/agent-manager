@@ -27,11 +27,13 @@ import {
   TextField,
   Typography,
 } from "@wso2/oxygen-ui";
+import { zhCN } from "date-fns/locale/zh-CN";
 import { History, Timer } from "@wso2/oxygen-ui-icons-react";
-import type { MonitorType } from "@agent-management-platform/types";
+import { getConsoleLocale, t, type MonitorType } from "@agent-management-platform/types";
 import type { CreateMonitorFormValues } from "../form/schema";
 import { getMonitorTypeFieldPatch } from "../utils/monitorFormUtils";
 
+const dateLocale = getConsoleLocale() === "zh-CN" ? zhCN : undefined;
 const SAMPLING_RATE_MARKS = [{ value: 100, label: "100%" }];
 
 export interface EnvironmentOption {
@@ -68,11 +70,11 @@ export function CreateMonitorForm({
   return (
     <Form.Stack>
       <Form.Section>
-        <Form.Header>Basic Details</Form.Header>
-        <Form.ElementWrapper name="displayName" label="Monitor Title">
+        <Form.Header>{t("Basic Details")}</Form.Header>
+        <Form.ElementWrapper name="displayName" label={t("Monitor Title")}>
           <TextField
             id="displayName"
-            placeholder="Enter monitor name"
+            placeholder={t("Enter monitor name")}
             required
             fullWidth
             value={formData.displayName}
@@ -81,14 +83,14 @@ export function CreateMonitorForm({
             }
             error={!!errors.displayName}
             helperText={
-              errors.displayName ?? "Visible label shown in the monitors list"
+              errors.displayName ?? t("Visible label shown in the monitors list")
             }
           />
         </Form.ElementWrapper>
-        <Form.ElementWrapper name="description" label="Description">
+        <Form.ElementWrapper name="description" label={t("Description")}>
           <TextField
             id="description"
-            placeholder="Enter monitor description"
+            placeholder={t("Enter monitor description")}
             fullWidth
             multiline
             minRows={3}
@@ -101,7 +103,7 @@ export function CreateMonitorForm({
           />
         </Form.ElementWrapper>
         {environments.length > 1 && (
-          <Form.ElementWrapper name="environmentName" label="Environment">
+          <Form.ElementWrapper name="environmentName" label={t("Environment")}>
             <Select
               id="environmentName"
               fullWidth
@@ -126,7 +128,7 @@ export function CreateMonitorForm({
         )}
       </Form.Section>
       <Form.Section>
-        <Form.Header>Data Collection</Form.Header>
+        <Form.Header>{t("Data Collection")}</Form.Header>
         <Form.Stack direction="row">
           <Form.CardButton
             onClick={
@@ -144,7 +146,7 @@ export function CreateMonitorForm({
                   alignItems="center"
                 >
                   <History size={24} />
-                  <Form.Body>Past Traces</Form.Body>
+                  <Form.Body>{t("Past Traces")}</Form.Body>
                 </Form.Stack>
               }
             />
@@ -165,7 +167,7 @@ export function CreateMonitorForm({
                   alignItems="center"
                 >
                   <Timer size={24} />
-                  <Form.Body>Future Traces</Form.Body>
+                  <Form.Body>{t("Future Traces")}</Form.Body>
                 </Form.Stack>
               }
             />
@@ -173,7 +175,7 @@ export function CreateMonitorForm({
         </Form.Stack>
         {!isTypeEditable && (
           <Typography variant="caption" color="text.secondary">
-            Monitor type is fixed for existing monitors.
+            {t("Monitor type is fixed for existing monitors.")}
           </Typography>
         )}
         <Collapse in={formData.type === "past"}>
@@ -183,8 +185,11 @@ export function CreateMonitorForm({
             justifyContent="space-around"
             alignItems="flex-start"
           >
-            <Form.ElementWrapper name="traceStart" label="Start Time">
-              <DatePickers.LocalizationProvider dateAdapter={AdapterDateFns}>
+            <Form.ElementWrapper name="traceStart" label={t("Start Time")}>
+              <DatePickers.LocalizationProvider
+                dateAdapter={AdapterDateFns}
+                adapterLocale={dateLocale}
+              >
                 <DatePickers.DateTimePicker
                   value={formData.traceStart ?? null}
                   onChange={(value) => onFieldChange("traceStart", value)}
@@ -202,8 +207,11 @@ export function CreateMonitorForm({
                 />
               </DatePickers.LocalizationProvider>
             </Form.ElementWrapper>
-            <Form.ElementWrapper name="traceEnd" label="End Time">
-              <DatePickers.LocalizationProvider dateAdapter={AdapterDateFns}>
+            <Form.ElementWrapper name="traceEnd" label={t("End Time")}>
+              <DatePickers.LocalizationProvider
+                dateAdapter={AdapterDateFns}
+                adapterLocale={dateLocale}
+              >
                 <DatePickers.DateTimePicker
                   value={formData.traceEnd ?? null}
                   onChange={(value) => onFieldChange("traceEnd", value)}
@@ -227,7 +235,7 @@ export function CreateMonitorForm({
           <Collapse in={formData.type === "future"}>
             <Form.ElementWrapper
               name="intervalMinutes"
-              label="Run Every (minutes)"
+              label={t("Run Every (minutes)")}
             >
               <TextField
                 id="intervalMinutes"
@@ -240,14 +248,14 @@ export function CreateMonitorForm({
                 error={!!errors.intervalMinutes}
                 helperText={
                   errors.intervalMinutes ??
-                  "How often the monitor should execute"
+                  t("How often the monitor should execute")
                 }
                 fullWidth
               />
             </Form.ElementWrapper>
           </Collapse>
         </Form.Stack>
-        <Form.ElementWrapper name="samplingRate" label="Sampling Rate (%)">
+        <Form.ElementWrapper name="samplingRate" label={t("Sampling Rate (%)")}>
           <Form.Stack spacing={0.5} maxWidth={320}>
             <Slider
               value={formData.samplingRate ?? 100}
@@ -268,7 +276,7 @@ export function CreateMonitorForm({
               color={errors.samplingRate ? "error" : "text.secondary"}
             >
               {errors.samplingRate ??
-                "Percentage of matching traces to evaluate"}
+                t("Percentage of matching traces to evaluate")}
             </Typography>
           </Form.Stack>
         </Form.ElementWrapper>

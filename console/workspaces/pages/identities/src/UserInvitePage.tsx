@@ -34,7 +34,7 @@ import {
   useFormValidation,
   useDirtyState,
 } from "@agent-management-platform/views";
-import { absoluteRouteMap } from "@agent-management-platform/types";
+import { t, absoluteRouteMap } from "@agent-management-platform/types";
 import { inviteUserSchema, type InviteUserFormValues } from "./forms/schemas";
 
 export const UserInvitePage: React.FC = () => {
@@ -115,7 +115,7 @@ export const UserInvitePage: React.FC = () => {
       <Box display="flex" flexDirection="column" gap={2}>
         {inviteError != null && (
           <Alert severity="error">
-            {(inviteError as Error)?.message ?? "Failed to send invitation"}
+            {(inviteError as Error)?.message ?? t('Failed to send invitation')}
           </Alert>
         )}
 
@@ -123,9 +123,9 @@ export const UserInvitePage: React.FC = () => {
           <>
             <Form.Stack spacing={3}>
               <Form.Section>
-                <Form.Subheader>Invite Details</Form.Subheader>
+                <Form.Subheader>{t('Invite Details')}</Form.Subheader>
                 <Form.Stack spacing={2}>
-                  <Form.ElementWrapper label="Email Address" name="email">
+                  <Form.ElementWrapper label={t('Email Address')} name="email">
                     <TextField
                       id="email"
                       type="email"
@@ -168,7 +168,7 @@ export const UserInvitePage: React.FC = () => {
                   onClick={() => navigate(usersPath)}
                   disabled={isInviting}
                 >
-                  Cancel
+                  {t('Cancel')}
                 </Button>
                 <Button
                   variant="contained"
@@ -177,7 +177,7 @@ export const UserInvitePage: React.FC = () => {
                   onClick={handleSubmit}
                   disabled={isInviting || !formData.email.trim()}
                 >
-                  Get Invitation Link
+                  {t('Get Invitation Link')}
                 </Button>
               </Box>
             </Box>
@@ -185,17 +185,16 @@ export const UserInvitePage: React.FC = () => {
         ) : (
           <Form.Stack spacing={3}>
             <Form.Section>
-              <Form.Subheader>Invitation Created</Form.Subheader>
+              <Form.Subheader>{t('Invitation Created')}</Form.Subheader>
               <Form.Stack spacing={2}>
                 <Alert severity="success">
-                  An invitation has been created for{" "}
-                  <strong>{formData.email}</strong>. Share the link below with
-                  the user to complete registration.
+                  {t('An invitation has been created for')}{" "}
+                  <strong>{formData.email}</strong>{t('. Share the link below with the user to complete registration.')}
                 </Alert>
 
                 <Box>
                   <Typography variant="body2" color="text.secondary" mb={1}>
-                    Invite Link
+                    {t('Invite Link')}
                   </Typography>
                   <Box
                     display="flex"
@@ -208,7 +207,7 @@ export const UserInvitePage: React.FC = () => {
                       value={inviteLink}
                       InputProps={{ readOnly: true }}
                     />
-                    <Tooltip title={copied ? "Copied!" : "Copy link"}>
+                    <Tooltip title={copied ? t('Copied!') : t('Copy link')}>
                       <IconButton onClick={handleCopy} size="small">
                         {copied ? <Check size={16} /> : <Copy size={16} />}
                       </IconButton>
@@ -228,14 +227,14 @@ export const UserInvitePage: React.FC = () => {
                     color="primary"
                     onClick={handleInviteAnother}
                   >
-                    Invite Another
+                    {t('Invite Another')}
                   </Button>
                   <Button
                     variant="contained"
                     color="primary"
                     onClick={() => navigate(usersPath)}
                   >
-                    Done
+                    {t('Done')}
                   </Button>
                 </Box>
               </Form.Stack>

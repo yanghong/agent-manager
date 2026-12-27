@@ -23,6 +23,7 @@ import type {
   MCPServerInfoFetchResponse,
   UpstreamAuth,
 } from "@agent-management-platform/types";
+import type { AccessControlMode } from "@agent-management-platform/shared-component";
 import type { EndpointDraft } from "./EndpointFormFields";
 import { ACL_POLICY_NAME, REWRITE_POLICY_NAME } from "../constants";
 
@@ -31,11 +32,11 @@ export type CapabilityKind = "tool" | "resource" | "prompt";
 // Policy-params section key for each capability kind (the ACL and Rewrite
 // policies both key their per-kind config off these names) — shared so every
 // reader/writer of those policies' params agrees on the same section names.
-export const CAPABILITY_SECTION_KEY: Record<CapabilityKind, string> = {
+const CAPABILITY_SECTION_KEY = {
   tool: "tools",
   resource: "resources",
   prompt: "prompts",
-};
+} as const satisfies Record<CapabilityKind, keyof MCPProxyCapabilities>;
 
 // Default for a brand-new endpoint (no prior config) — matches upstream's
 // long-standing default (AddMCPProxyForm on main hardcodes the same shape):
@@ -49,16 +50,6 @@ export const DEFAULT_ENDPOINT_SECURITY = {
     in: "header" as const,
   },
 };
-
-// The auth-type rule lives in shared-component so the agent creation and
-// configuration pages derive their runtime variables from the same definition
-// this page renders. Re-exported here for existing importers.
-export {
-  getAuthenticationTypeLabel,
-  isAPIKeySecurityEnabled,
-  resolveAuthenticationType,
-  type AuthenticationType,
-} from "@agent-management-platform/shared-component";
 
 // Backend identifier of a capability entry, matching the resolution used by the
 // Rewrite / Manage Tools tabs (resources key on uri, tools/prompts on name).
@@ -76,7 +67,7 @@ export function getCapabilityId(
 
 // Reads one capability-kind section (e.g. "tools") off an ACL policy's params —
 // the single source of truth for the allow/deny + exceptions shape, shared by
-// isToolBlockedByAcl below and MCPProxyManageToolsTab's parseExistingAclPolicy.
+// isToolBlockedByAcl and parseExistingAclPolicy below.
 export function parseAclSection(
   params: Record<string, unknown> | undefined,
   sectionKey: string,
@@ -95,6 +86,71 @@ export function parseAclSection(
   return { mode, exceptions };
 }
 
+export function makeItemKey(kind: CapabilityKind, identifier: string): string {
+  return `${kind}::${identifier}`;
+}
+
+type ParsedAcl = {
+  mode: AccessControlMode;
+  exceptionKeys: string[];
+};
+
+// Fold the per-kind ACL sections into a single mode and flat list of
+// exception keys for the AccessControlPanel.
+export function parseExistingAclPolicy(
+  policy: MCPProxyPolicy | undefined,
+): ParsedAcl {
+  const params = policy?.params as Record<string, unknown> | undefined;
+  const kinds: CapabilityKind[] = ["tool", "resource", "prompt"];
+  let resolvedMode: AccessControlMode | null = null;
+  const exceptionKeys: string[] = [];
+  for (const kind of kinds) {
+    const { mode, exceptions } = parseAclSection(
+      params,
+      CAPABILITY_SECTION_KEY[kind],
+    );
+    if (resolvedMode === null && mode) {
+      resolvedMode = mode;
+    }
+    exceptions.forEach((entry) => exceptionKeys.push(makeItemKey(kind, entry)));
+  }
+  return {
+    mode: resolvedMode ?? "allow",
+    exceptionKeys,
+  };
+}
+
+export function buildAclPolicyParams(
+  mode: AccessControlMode,
+  exceptionKeys: string[],
+  hasCapabilities: Record<CapabilityKind, boolean>,
+): Record<string, unknown> {
+  const exceptionsByKind: Record<CapabilityKind, string[]> = {
+    tool: [],
+    resource: [],
+    prompt: [],
+  };
+  for (const key of exceptionKeys) {
+    const separator = key.indexOf("::");
+    if (separator < 0) continue;
+    const kind = key.slice(0, separator) as CapabilityKind;
+    const identifier = key.slice(separator + 2);
+    if (!identifier) continue;
+    if (kind in exceptionsByKind) {
+      exceptionsByKind[kind].push(identifier);
+    }
+  }
+  const params: Record<string, unknown> = {};
+  (["tool", "resource", "prompt"] as CapabilityKind[]).forEach((kind) => {
+    if (!hasCapabilities[kind]) return;
+    params[CAPABILITY_SECTION_KEY[kind]] = {
+      mode,
+      exceptions: exceptionsByKind[kind],
+    };
+  });
+  return params;
+}
+
 // Whether a tool is currently blocked by the Manage Tools tab's ACL policy
 // (allow-all-except-exceptions, or deny-all-except-exceptions) — used by the
 // Security tab to flag RBAC scope bindings on tools that ACL has shut off.
@@ -105,7 +161,7 @@ export function isToolBlockedByAcl(
   const policy = config?.policies?.find((p) => p.name === ACL_POLICY_NAME);
   const { mode, exceptions } = parseAclSection(
     policy?.params as Record<string, unknown> | undefined,
-    "tools",
+    CAPABILITY_SECTION_KEY.tool,
   );
   if (!mode) return false;
 

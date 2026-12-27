@@ -18,7 +18,7 @@
 import { useEffect, useState } from "react";
 import { Navigate, Route, Routes, useParams, useSearchParams } from "react-router-dom";
 import { PageLayout } from "@agent-management-platform/views";
-import type { DeploymentPipelineResponse } from "@agent-management-platform/types";
+import { t, type DeploymentPipelineResponse } from "@agent-management-platform/types";
 import { useListDeploymentPipelines } from "@agent-management-platform/api-client";
 import { DeploymentPipelineTable } from "./subComponents/DeploymentPipelineTable";
 import { EditDeploymentPipelineDrawer } from "./subComponents/EditDeploymentPipelineDrawer";
@@ -51,7 +51,7 @@ export function DeploymentPipelinesOrganization() {
         <Route
           index
           element={
-            <PageLayout title="Deployment Pipelines" disableIcon>
+            <PageLayout title={t("Deployment Pipelines")} disableIcon>
               <DeploymentPipelineTable
                 onEditPipeline={setPipelineToEdit}
                 onCreatePipeline={() => setCreateOpen(true)}

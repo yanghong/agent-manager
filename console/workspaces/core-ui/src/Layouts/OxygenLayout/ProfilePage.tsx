@@ -31,7 +31,7 @@ import {
 import { TextInput } from "@agent-management-platform/views";
 import { useAuthHooks } from "@agent-management-platform/auth";
 import { useUpdateUserProfile, useGetUserProfile } from "@agent-management-platform/api-client";
-import { globalConfig } from "@agent-management-platform/types";
+import { globalConfig, t } from "@agent-management-platform/types";
 
 type ActiveTab = "profile" | "password";
 
@@ -185,17 +185,17 @@ export const ProfilePage: React.FC = () => {
         onChange={handleTabChange}
         sx={{ borderBottom: `1px solid ${theme.palette.divider}` }}
       >
-        <Tab label="Profile Information" value="profile" />
-        <Tab label="Change Password" value="password" disabled={!isProfileManagementEnabled} />
+        <Tab label={t("Profile Information")} value="profile" />
+        <Tab label={t("Change Password")} value="password" disabled={!isProfileManagementEnabled} />
       </Tabs>
 
       {activeTab === "profile" && (
         <Stack spacing={2}>
           <Stack spacing={1.5}>
-            <Typography variant="subtitle2" color="text.secondary">Account Information</Typography>
+            <Typography variant="subtitle2" color="text.secondary">{t("Account Information")}</Typography>
             <Stack spacing={2}>
               <TextInput
-                label="Username"
+                label={t("Username")}
                 required
                 disabled={!isProfileManagementEnabled}
                 value={profileData.username}
@@ -209,7 +209,7 @@ export const ProfilePage: React.FC = () => {
                 helperText={profileErrors.username}
               />
               <TextInput
-                label="Email"
+                label={t("Email")}
                 type="email"
                 required
                 disabled={!isProfileManagementEnabled}
@@ -227,16 +227,16 @@ export const ProfilePage: React.FC = () => {
           </Stack>
 
           <Stack spacing={1.5}>
-            <Typography variant="subtitle2" color="text.secondary">Personal Information</Typography>
+            <Typography variant="subtitle2" color="text.secondary">{t("Personal Information")}</Typography>
             <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" } }}>
               <TextInput
-                label="First Name"
+                label={t("First Name")}
                 disabled={!isProfileManagementEnabled}
                 value={profileData.given_name}
                 onChange={(e) => setProfileData({ ...profileData, given_name: e.target.value })}
               />
               <TextInput
-                label="Last Name"
+                label={t("Last Name")}
                 disabled={!isProfileManagementEnabled}
                 value={profileData.family_name}
                 onChange={(e) => setProfileData({ ...profileData, family_name: e.target.value })}
@@ -247,7 +247,7 @@ export const ProfilePage: React.FC = () => {
           {isProfileManagementEnabled && (
             <Stack direction="row" spacing={1} justifyContent="flex-end">
               <Button variant="contained" onClick={handleProfileSubmit} disabled={isUpdatingProfile}>
-                {isUpdatingProfile ? "Saving..." : "Save Changes"}
+                {isUpdatingProfile ? t("Saving...") : t("Save Changes")}
               </Button>
             </Stack>
           )}
@@ -257,13 +257,13 @@ export const ProfilePage: React.FC = () => {
       {activeTab === "password" && (
         <Stack spacing={2}>
           <Stack spacing={1.5}>
-            <Typography variant="subtitle2" color="text.secondary">Update Password</Typography>
+            <Typography variant="subtitle2" color="text.secondary">{t("Update Password")}</Typography>
             <Typography variant="body2" color="text.secondary">
-              Enter a new password to update your account security.
+              {t("Enter a new password to update your account security.")}
             </Typography>
             <Stack spacing={2}>
               <TextInput
-                label="New Password"
+                label={t("New Password")}
                 type="password"
                 showPasswordToggle
                 required
@@ -278,7 +278,7 @@ export const ProfilePage: React.FC = () => {
                 helperText={credentialErrors.newPassword || "Minimum 8 characters"}
               />
               <TextInput
-                label="Confirm Password"
+                label={t("Confirm Password")}
                 type="password"
                 showPasswordToggle
                 required
@@ -301,7 +301,7 @@ export const ProfilePage: React.FC = () => {
               onClick={handleCredentialSubmit}
               disabled={isUpdatingProfile || !credentialData.newPassword}
             >
-              {isUpdatingProfile ? "Updating..." : "Update Password"}
+              {isUpdatingProfile ? t("Updating...") : t("Update Password")}
             </Button>
           </Stack>
         </Stack>

@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import React, { useRef } from "react";
 import {
     Box,
@@ -41,10 +42,10 @@ const KEY_MAX_LENGTH = 64;
 
 const getKeyError = (key: string, keyCounts: Map<string, number>): string | null => {
     const trimmed = key.trim();
-    if (!trimmed) return "Key is required.";
-    if (trimmed.length > KEY_MAX_LENGTH) return `Key must be at most ${KEY_MAX_LENGTH} characters.`;
-    if (!KEY_REGEX.test(trimmed)) return "Key must start with a letter or underscore, and contain only letters, numbers, or underscores.";
-    if ((keyCounts.get(trimmed) ?? 0) > 1) return "Key must be unique.";
+    if (!trimmed) return t("Key is required.");
+    if (trimmed.length > KEY_MAX_LENGTH) return t("Key must be at most {value1} characters.", { value1: KEY_MAX_LENGTH });
+    if (!KEY_REGEX.test(trimmed)) return t("Key must start with a letter or underscore, and contain only letters, numbers, or underscores.");
+    if ((keyCounts.get(trimmed) ?? 0) > 1) return t("Key must be unique.");
     return null;
 };
 
@@ -129,7 +130,7 @@ const ConfigRow: React.FC<ConfigRowProps> = ({
                 ) : (
                     <>
                         <TextInput
-                            placeholder="Key"
+                            placeholder={t("Key")}
                             value={row.key}
                             onChange={(e) => onUpdate("key", e.target.value.replace(/\s/g, "_"))}
                             onPaste={(e) => {
@@ -193,8 +194,8 @@ const ConfigRow: React.FC<ConfigRowProps> = ({
                 <TextInput
                     placeholder={
                         readonlyKey && row.isSecret
-                            ? (row.defaultValue ? "•••••••• (hidden)" : "Not set")
-                            : "Default value"
+                            ? (row.defaultValue ? t("•••••••• (hidden)") : t("Not set"))
+                            : t("Default value")
                     }
                     value={readonlyKey && row.isSecret ? "" : (row.defaultValue ?? "")}
                     onChange={(e) => onUpdate("defaultValue", e.target.value)}
@@ -214,7 +215,7 @@ const ConfigRow: React.FC<ConfigRowProps> = ({
                             onChange={(_, checked) => onUpdate("isMandatory", checked)}
                         />
                     }
-                    label="Mandatory"
+                    label={t("Mandatory")}
                     sx={{ mr: 0, minWidth: 105 }}
                 />
                 <FormControlLabel
@@ -225,7 +226,7 @@ const ConfigRow: React.FC<ConfigRowProps> = ({
                             onChange={(_, checked) => onUpdate("isSecret", checked)}
                         />
                     }
-                    label="Secret"
+                    label={t("Secret")}
                     sx={{ mr: 0, minWidth: 80 }}
                 />
                 {!readonlyKey && (
@@ -233,7 +234,7 @@ const ConfigRow: React.FC<ConfigRowProps> = ({
                         size="small"
                         onClick={onRemove}
                         disabled={!canRemove}
-                        aria-label="Remove row"
+                        aria-label={t("Remove row")}
                         color="error"
                     >
                         <Trash size={16} />
@@ -242,8 +243,8 @@ const ConfigRow: React.FC<ConfigRowProps> = ({
             </Box>
         </Stack>
         <TextInput
-            label="Description"
-            placeholder="Optional"
+            label={t("Description")}
+            placeholder={t("Optional")}
             value={row.description ?? ""}
             onChange={(e) => onUpdate("description", e.target.value)}
             fullWidth
@@ -336,13 +337,13 @@ export const RuntimeConfigEditor: React.FC<RuntimeConfigEditorProps> = ({
             {!readonlyKey && (
                 <Box display="flex" flexDirection="row" gap={1.5} alignItems="center" flexWrap="wrap">
                     <Button size="small" variant="outlined" startIcon={<Plus />} onClick={addRow} disabled={isInvalid}>
-                        Add Runtime Key
+                        {t("Add Runtime Key")}
                     </Button>
                     <Box display="flex" flexDirection="column" alignItems="flex-start">
-                        <EnvFileUploadButton onParsed={handleEnvFileParsed} label="Upload .env file" />
+                        <EnvFileUploadButton onParsed={handleEnvFileParsed} label={t("Upload .env file")} />
                     </Box>
                     <Typography variant="caption" color="text.secondary">
-                        or paste .env text into a Key field above
+                        {t("or paste .env text into a Key field above")}
                     </Typography>
                 </Box>
             )}

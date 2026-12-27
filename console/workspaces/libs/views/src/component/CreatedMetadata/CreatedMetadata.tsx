@@ -16,13 +16,18 @@
  * under the License.
  */
 
+import { getConsoleLocale, t } from '@agent-management-platform/types';
 import { Clock, UserPen } from '@wso2/oxygen-ui-icons-react';
 import { formatDistanceToNow } from 'date-fns';
+import { zhCN } from 'date-fns/locale/zh-CN';
 import { PageMetaItem } from '../PageMeta';
 
 /** Shared by the timestamp rows below so they never drift in wording or format. */
 function relativeTime(value: string): string {
-  return formatDistanceToNow(new Date(value), { addSuffix: true });
+  return formatDistanceToNow(new Date(value), {
+    addSuffix: true,
+    locale: getConsoleLocale() === 'zh-CN' ? zhCN : undefined,
+  });
 }
 
 export interface CreatedMetadataProps {
@@ -34,7 +39,7 @@ export function CreatedMetadata({ createdAt }: CreatedMetadataProps) {
   if (!createdAt) return null;
 
   return (
-    <PageMetaItem icon={<Clock size={12} />} label="Created">
+    <PageMetaItem icon={<Clock size={12} />} label={t("Created")}>
       {relativeTime(createdAt)}
     </PageMetaItem>
   );
@@ -47,7 +52,7 @@ export interface CreatedByMetadataProps {
 }
 
 /** Renders the creator's name beside the other page metadata. */
-export function CreatedByMetadata({ createdBy, label = 'Created by' }: CreatedByMetadataProps) {
+export function CreatedByMetadata({ createdBy, label = t('Created by') }: CreatedByMetadataProps) {
   if (!createdBy) return null;
 
   return (

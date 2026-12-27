@@ -24,7 +24,8 @@ import {
 } from "@agent-management-platform/api-client";
 import {
   absoluteRouteMap,
-  Environment,
+  type Environment,
+  t,
 } from "@agent-management-platform/types";
 import {
   Alert,
@@ -134,7 +135,7 @@ export const EnvStatus = ({
         }
         variant="outlined"
         size="small"
-        label={suffix ? `Deployed · ${suffix}` : "Deployed"}
+        label={suffix ? t("Deployed · {suffix}", { suffix }) : t("Deployed")}
         color="success"
       />
     );
@@ -145,7 +146,7 @@ export const EnvStatus = ({
         icon={<CircleOutlined size={16} color={theme.vars?.palette?.text?.disabled} />}
         variant="outlined"
         size="small"
-        label="Not Deployed"
+        label={t("Not Deployed")}
         color="default"
       />
     );
@@ -156,16 +157,16 @@ export const EnvStatus = ({
         icon={<CircularProgress size={16} color="warning" />}
         variant="outlined"
         size="small"
-        label="Deploying"
+        label={t("Deploying")}
         color="warning"
       />
     );
   }
   if (status === DeploymentStatus.ERROR) {
-    return <Chip variant="outlined" size="small" label="Error" color="error" />;
+    return <Chip variant="outlined" size="small" label={t("Error")} color="error" />;
   }
   if (status === DeploymentStatus.FAILED) {
-    return <Chip variant="outlined" size="small" label="Error" color="error" />;
+    return <Chip variant="outlined" size="small" label={t("Error")} color="error" />;
   }
   if (status === DeploymentStatus.SUSPENDED) {
     return (
@@ -173,7 +174,7 @@ export const EnvStatus = ({
         icon={<PauseCircle size={16} />}
         variant="outlined"
         size="small"
-        label="Suspended"
+        label={t("Suspended")}
         color="default"
       />
     );
@@ -208,7 +209,7 @@ export const EnvironmentCard = (props: EnvironmentCardProps) => {
 
   const kindName = agent?.kindName;
   const currentDeployment = deployments?.[environment?.name ?? ""];
-  const envTitle = environment?.displayName ?? environment?.name ?? "Environment";
+  const envTitle = environment?.displayName ?? environment?.name ?? t("Environment");
 
   const { data: buildsData } = useGetAgentBuilds({
     orgName: !isExternal ? orgId : "",
@@ -281,14 +282,14 @@ export const EnvironmentCard = (props: EnvironmentCardProps) => {
     currentDeployment.status === DeploymentStatus.INACTIVE ? (
       <NoDataFound
         disableBackground
-        message="Not Deployed"
+        message={t("Not Deployed")}
         icon={<RocketLaunchOutlined size={32} />}
         subtitle={
           hasSuccessfulBuild
             ? isFirstEnvironment
-              ? "A successful build is available. Deploy it to get started."
-              : "Promote a deployment from the previous environment to get started."
-            : "No successful build found. Build the agent before deploying."
+              ? t("A successful build is available. Deploy it to get started.")
+              : t("Promote a deployment from the previous environment to get started.")
+            : t("No successful build found. Build the agent before deploying.")
         }
         action={
           hasSuccessfulBuild && (
@@ -299,13 +300,13 @@ export const EnvironmentCard = (props: EnvironmentCardProps) => {
               to={getAgentDeploymentPath(orgId, projectId, agentId)}
               size="small"
             >
-              {isFirstEnvironment ? "Go to Deployment" : "Promote"}
+              {isFirstEnvironment ? t("Go to Deployment") : t("Promote")}
             </Button>
           )
         }
       />
     ) : currentDeployment.status === DeploymentStatus.DEPLOYING ? (
-      <NoDataFound disableBackground message="Deploying..." icon={<CircularProgress size={32} />} />
+      <NoDataFound disableBackground message={t("Deploying...")} icon={<CircularProgress size={32} />} />
     ) : currentDeployment.status === DeploymentStatus.ERROR ||
       currentDeployment.status === DeploymentStatus.FAILED ? (
       <Alert
@@ -318,18 +319,18 @@ export const EnvironmentCard = (props: EnvironmentCardProps) => {
             color="inherit"
             size="small"
           >
-            View Deployment
+            {t("View Deployment")}
           </Button>
         }
       >
-        Deployment failed. Check the deployment page for more details.
+        {t("Deployment failed. Check the deployment page for more details.")}
       </Alert>
     ) : currentDeployment.status === DeploymentStatus.SUSPENDED ? (
       <NoDataFound
         disableBackground
-        message="Suspended"
+        message={t("Suspended")}
         icon={<PauseCircle size={32} />}
-        subtitle="This deployment is currently suspended. Resume it from the deployment page to make the agent available again."
+        subtitle={t("This deployment is currently suspended. Resume it from the deployment page to make the agent available again.")}
         action={
           <Button
             startIcon={<Play size={16} />}
@@ -338,14 +339,14 @@ export const EnvironmentCard = (props: EnvironmentCardProps) => {
             to={getAgentDeploymentPath(orgId, projectId, agentId)}
             size="small"
           >
-            Go to Deployment
+            {t("Go to Deployment")}
           </Button>
         }
       />
     ) : currentDeployment.status === DeploymentStatus.ACTIVE && isKindOutdated ? (
       <Alert severity="warning" sx={{ width: "100%" }}>
-        A newer version of this Agent Kind is available: <strong>v{latestKindVersion!.version}</strong>.{" "}
-        Currently deployed: <strong>v{deployedVersion}</strong>.
+        {t("A newer version of this Agent Kind is available:")} <strong>v{latestKindVersion!.version}</strong>.{" "}
+        {t("Currently deployed:")} <strong>v{deployedVersion}</strong>.
       </Alert>
     ) : null;
   return (

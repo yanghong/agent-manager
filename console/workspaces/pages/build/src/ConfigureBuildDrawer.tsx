@@ -40,6 +40,7 @@ import {
 import { z } from "zod";
 import { useUpdateAgentBuildParameters } from "@agent-management-platform/api-client";
 import {
+  t,
   AgentResponse,
   UpdateAgentBuildParametersRequest,
   InputInterfaceType,
@@ -75,32 +76,32 @@ const configureBuildSchema = z.object({
   repositoryUrl: z
     .string()
     .trim()
-    .min(1, "Repository URL is required")
-    .url("Must be a valid URL"),
-  branch: z.string().trim().min(1, "Branch is required"),
+    .min(1, t('Repository URL is required'))
+    .url(t('Must be a valid URL')),
+  branch: z.string().trim().min(1, t('Branch is required')),
   gitSecretRef: z.string().optional(),
   appPath: z
     .string()
     .trim()
-    .min(1, "App path is required")
+    .min(1, t('App path is required'))
     .refine((value) => value.startsWith("/"), {
-      message: "App path must start with /",
+      message: t('App path must start with /'),
     })
     .refine((value) => !/\.\./.test(value), {
-      message: "Path traversal is not allowed",
+      message: t('Path traversal is not allowed'),
     })
     .refine((value) => /^\/[A-Za-z0-9._\-/]*$/.test(value), {
-      message: "App path can only contain letters, numbers, ., _, -, and /",
+      message: t('App path can only contain letters, numbers, ., _, -, and /'),
     })
     .refine(
       (value) => {
         if (value === "/") return true;
         return !value.endsWith("/");
       },
-      { message: "App path must be a valid path (use / for root directory)" },
+      { message: t('App path must be a valid path (use / for root directory)') },
     ),
   runCommand: z.string().trim().optional(),
-  language: z.string().trim().min(1, "Language is required"),
+  language: z.string().trim().min(1, t('Language is required')),
   languageVersion: z.string().trim().optional(),
   dockerfilePath: z.string().trim().optional(),
   interfaceType: z.enum(["DEFAULT", "CUSTOM"]),
@@ -120,7 +121,7 @@ const configureBuildSchema = z.object({
     }
     return true;
   },
-  { message: "Port is required when using custom interface", path: ["port"] }
+  { message: t('Port is required when using custom interface'), path: ["port"] }
 ).refine(
   (data) => {
     if (data.interfaceType === "CUSTOM" && data.port !== undefined) {
@@ -129,7 +130,7 @@ const configureBuildSchema = z.object({
     }
     return true;
   },
-  { message: "Port must be between 1 and 65535", path: ["port"] }
+  { message: t('Port must be between 1 and 65535'), path: ["port"] }
 ).refine(
   (data) => {
     if (data.interfaceType === "CUSTOM" && !data.basePath) {
@@ -137,7 +138,7 @@ const configureBuildSchema = z.object({
     }
     return true;
   },
-  { message: "Base path is required when using custom interface", path: ["basePath"] }
+  { message: t('Base path is required when using custom interface'), path: ["basePath"] }
 ).refine(
   (data) => {
     if (data.interfaceType === "CUSTOM" && !data.openApiPath) {
@@ -145,7 +146,7 @@ const configureBuildSchema = z.object({
     }
     return true;
   },
-  { message: "OpenAPI spec path is required when using custom interface", path: ["openApiPath"] }
+  { message: t('OpenAPI spec path is required when using custom interface'), path: ["openApiPath"] }
 ).refine(
   (data) => {
     if (data.language === 'python' && !data.runCommand?.trim()) {
@@ -153,7 +154,7 @@ const configureBuildSchema = z.object({
     }
     return true;
   },
-  { message: 'Start Command is required for Python agents', path: ['runCommand'] }
+  { message: t('Start Command is required for Python agents'), path: ['runCommand'] }
 ).refine(
   (data) => {
     if (data.language === 'python' && !data.languageVersion?.trim()) {
@@ -161,7 +162,7 @@ const configureBuildSchema = z.object({
     }
     return true;
   },
-  { message: 'Python version is required for Python agents', path: ['languageVersion'] }
+  { message: t('Python version is required for Python agents'), path: ['languageVersion'] }
 ).refine(
   (data) => {
     if (data.language === 'docker' && !data.dockerfilePath?.trim()) {
@@ -169,7 +170,7 @@ const configureBuildSchema = z.object({
     }
     return true;
   },
-  { message: 'Dockerfile path is required for Docker agents', path: ['dockerfilePath'] }
+  { message: t('Dockerfile path is required for Docker agents'), path: ['dockerfilePath'] }
 ).refine(
   (data) => {
     if (data.language === 'docker' && data.dockerfilePath?.trim() && !data.dockerfilePath.startsWith('/')) {
@@ -177,7 +178,7 @@ const configureBuildSchema = z.object({
     }
     return true;
   },
-  { message: 'Dockerfile path must start with /', path: ['dockerfilePath'] }
+  { message: t('Dockerfile path must start with /'), path: ['dockerfilePath'] }
 );
 
 const languageOptions = [
@@ -188,14 +189,14 @@ const languageOptions = [
 
 const inputInterfaces = [
   {
-    label: "Chat Agent",
-    description: "Standard chat interface with /chat endpoint on port 8000",
+    label: t('Chat Agent'),
+    description: t('Standard chat interface with /chat endpoint on port 8000'),
     value: "DEFAULT" as const,
   },
   {
-    label: "Custom API Agent",
+    label: t('Custom API Agent'),
     description:
-      "Custom HTTP API with user-specified OpenAPI specification and port configuration",
+      t('Custom HTTP API with user-specified OpenAPI specification and port configuration'),
     value: "CUSTOM" as const,
   },
 ];
@@ -424,7 +425,7 @@ export function ConfigureBuildDrawer({
     <DrawerWrapper open={open} onClose={onClose}>
       <DrawerHeader
         icon={<Settings size={24} />}
-        title="Configure Build"
+        title={t('Configure Build')}
         onClose={onClose}
       />
       <DrawerContent>
@@ -434,11 +435,11 @@ export function ConfigureBuildDrawer({
               <CardContent
                 sx={{ gap: 1, display: "flex", flexDirection: "column" }}
               >
-                <Typography variant="h5">Repository Details</Typography>
+                <Typography variant="h5">{t('Repository Details')}</Typography>
                 <Box display="flex" flexDirection="column" gap={1}>
                   <TextInput
                     placeholder="https://github.com/username/repo"
-                    label="GitHub Repository"
+                    label={t('GitHub Repository')}
                     fullWidth
                     size="small"
                     value={formData.repositoryUrl}
@@ -459,7 +460,7 @@ export function ConfigureBuildDrawer({
                   <Box display="flex" flexDirection="row" gap={1}>
                     <TextInput
                       placeholder="main"
-                      label="Branch"
+                      label={t('Branch')}
                       fullWidth
                       size="small"
                       value={formData.branch}
@@ -470,7 +471,7 @@ export function ConfigureBuildDrawer({
                     />
                     <TextInput
                       placeholder="my-agent"
-                      label="Project Path"
+                      label={t('Project Path')}
                       fullWidth
                       size="small"
                       value={formData.appPath}
@@ -488,7 +489,7 @@ export function ConfigureBuildDrawer({
               <CardContent
                 sx={{ gap: 1, display: "flex", flexDirection: "column" }}
               >
-                <Typography variant="h5">Build Details</Typography>
+                <Typography variant="h5">{t('Build Details')}</Typography>
                 <Box display="flex" flexDirection="column" gap={1}>
                   <Box display="flex" flexDirection="row" gap={1}>
                     {
@@ -513,18 +514,18 @@ export function ConfigureBuildDrawer({
                     <Box display="flex" flexDirection="column" gap={1}>
                       <TextInput
                         placeholder="3.11"
-                        label="Language Version"
+                        label={t('Language Version')}
                         fullWidth
                         size="small"
                         value={formData.languageVersion}
                         onChange={(e) => handleFieldChange('languageVersion', e.target.value)}
                         error={!!errors.languageVersion}
-                        helperText={errors.languageVersion || "e.g., 3.11, 20, 1.21"}
+                        helperText={errors.languageVersion || t('e.g., 3.11, 20, 1.21')}
                         disabled={isPending}
                       />
                       <TextInput
                         placeholder="python main.py"
-                        label="Start Command"
+                        label={t('Start Command')}
                         fullWidth
                         size="small"
                         value={formData.runCommand}
@@ -532,7 +533,7 @@ export function ConfigureBuildDrawer({
                         error={!!errors.runCommand}
                         helperText={
                           errors.runCommand ||
-                          "Dependencies auto-install from package.json, requirements.txt, or pyproject.toml"
+                          t('Dependencies auto-install from package.json, requirements.txt, or pyproject.toml')
                         }
                         disabled={isPending}
                       />
@@ -542,7 +543,7 @@ export function ConfigureBuildDrawer({
                   <Collapse in={formData.language === "docker"}>
                     <TextInput
                       placeholder="./Dockerfile"
-                      label="Dockerfile Path"
+                      label={t('Dockerfile Path')}
                       fullWidth
                       size="small"
                       value={formData.dockerfilePath}
@@ -550,7 +551,7 @@ export function ConfigureBuildDrawer({
                       error={!!errors.dockerfilePath}
                       helperText={
                         errors.dockerfilePath ||
-                        "Path to Dockerfile in your repository"
+                        t('Path to Dockerfile in your repository')
                       }
                       disabled={isPending}
                     />
@@ -563,9 +564,9 @@ export function ConfigureBuildDrawer({
                 <CardContent
                   sx={{ gap: 1, display: "flex", flexDirection: "column" }}
                 >
-                  <Typography variant="h5">Agent Interface</Typography>
+                  <Typography variant="h5">{t('Agent Interface')}</Typography>
                   <Typography variant="body2" color="text.secondary">
-                    How your agent receives requests
+                    {t('How your agent receives requests')}
                   </Typography>
                   <Box display="flex" flexDirection="column" gap={1}>
                     <Box display="flex" flexDirection="row" gap={1}>
@@ -631,14 +632,14 @@ export function ConfigureBuildDrawer({
                   </Box>
                   <Collapse in={formData.interfaceType === "DEFAULT"}>
                     <Alert severity="info">
-                      Uses the standard chat interface:{" "}
-                      <strong>POST /chat</strong> on port{" "}
+                      {t('Uses the standard chat interface:')}{" "}
+                      <strong>POST /chat</strong> {t('on port')}{" "}
                       <strong>8000</strong>
                       <br />
-                      Request:{" "}
+                      {t('Request:')}{" "}
                       <code>{`{message: string, session_id: string, context: JSON}`}</code>
                       <br />
-                      Response: <code>{`{response: string}`}</code>
+                      {t('Response:')} <code>{`{response: string}`}</code>
                     </Alert>
                   </Collapse>
                   <Collapse in={formData.interfaceType === "CUSTOM"}>
@@ -650,7 +651,7 @@ export function ConfigureBuildDrawer({
                           flexGrow={1}
                         >
                           <TextInput
-                            label="OpenAPI Spec Path"
+                            label={t('OpenAPI Spec Path')}
                             placeholder="/openapi.yaml"
                             required={formData.interfaceType === "CUSTOM"}
                             fullWidth
@@ -660,14 +661,14 @@ export function ConfigureBuildDrawer({
                             error={!!errors.openApiPath}
                             helperText={
                               errors.openApiPath ||
-                              "Path to OpenAPI schema file in your repository"
+                              t('Path to OpenAPI schema file in your repository')
                             }
                             disabled={isPending}
                           />
                         </Box>
                         <Box>
                           <TextInput
-                            label="Port"
+                            label={t('Port')}
                             placeholder="8080"
                             required={formData.interfaceType === "CUSTOM"}
                             value={formData.port ?? ""}
@@ -682,7 +683,7 @@ export function ConfigureBuildDrawer({
                             error={!!errors.port}
                             helperText={
                               errors.port ||
-                              (formData.port ? undefined : "Port is required")
+                              (formData.port ? undefined : t('Port is required'))
                             }
                             disabled={isPending}
                           />
@@ -690,7 +691,7 @@ export function ConfigureBuildDrawer({
                       </Box>
                       <Box>
                         <TextInput
-                          label="Base Path"
+                          label={t('Base Path')}
                           placeholder="/"
                           required={formData.interfaceType === "CUSTOM"}
                           fullWidth
@@ -700,7 +701,7 @@ export function ConfigureBuildDrawer({
                           error={!!errors.basePath}
                           helperText={
                             errors.basePath ||
-                            "API base path (e.g., / or /api/v1)"
+                            t('API base path (e.g., / or /api/v1)')
                           }
                           disabled={isPending}
                         />
@@ -718,7 +719,7 @@ export function ConfigureBuildDrawer({
                 onClick={onClose}
                 disabled={isPending}
               >
-                Cancel
+                {t('Cancel')}
               </Button>
               <Button
                 type="submit"
@@ -726,7 +727,7 @@ export function ConfigureBuildDrawer({
                 color="primary"
                 disabled={isPending}
               >
-                {isPending ? "Updating..." : "Update Build Configuration"}
+                {isPending ? t('Updating...') : t('Update Build Configuration')}
               </Button>
             </Box>
           </Box>

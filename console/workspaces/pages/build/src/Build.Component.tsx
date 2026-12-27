@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import React, { useCallback } from "react";
 import { AgentBuild } from "./AgentBuild/AgentBuild";
 import {
@@ -69,7 +70,7 @@ export const BuildComponent: React.FC = () => {
 
   return (
       <PageLayout
-        title="Build"
+        title={t('Build')}
         disableIcon
         actions={
           <Box display="flex" gap={1}>
@@ -80,7 +81,7 @@ export const BuildComponent: React.FC = () => {
                 color="primary"
                 startIcon={<Settings size={16} />}
               >
-                Configure Build
+                {t('Configure Build')}
               </Button>
             )}
             <Button
@@ -89,7 +90,7 @@ export const BuildComponent: React.FC = () => {
               color="primary"
               startIcon={<BuildOutlined size={16} />}
             >
-              Trigger a Build
+              {t('Trigger a Build')}
             </Button>
           </Box>
         }

@@ -18,7 +18,7 @@
 
 import { useAuthHooks } from "@agent-management-platform/auth";
 import { FullPageLoader } from "@agent-management-platform/views";
-import { absoluteRouteMap } from "@agent-management-platform/types";
+import { absoluteRouteMap, t } from "@agent-management-platform/types";
 import { Navigate, useLocation, generatePath, useParams } from "react-router-dom";
 import { useListOrganizations, useListProjects } from "@agent-management-platform/api-client";
 import { ErrorPages, getErrorMessage } from "@agent-management-platform/shared-component";
@@ -69,7 +69,7 @@ export const Protected = ({ children }: { children: React.ReactNode }) => {
     if (organizationsError) {
         return (
             <ErrorPages.CustomError
-                title="Failed to Load Organizations"
+                title={t("Failed to Load Organizations")}
                 message={getErrorMessage(organizationsError) || "An unexpected error occurred while loading your organizations."}
                 onLogout={logout}
             />

@@ -32,9 +32,10 @@ import {
 } from "@wso2/oxygen-ui";
 import { AlertTriangle, KeyRound, Plus, Trash } from "@wso2/oxygen-ui-icons-react";
 import { useListIdentityProviders } from "@agent-management-platform/api-client";
-import type {
-  GatewayEnvironmentResponse,
-  IdentityProvider,
+import {
+  t,
+  type GatewayEnvironmentResponse,
+  type IdentityProvider,
 } from "@agent-management-platform/types";
 import {
   ManageIdentityProviderDialog,
@@ -104,7 +105,7 @@ export function GatewayIdentityProvidersCard({
       startIcon={<Plus size={16} />}
       onClick={openAdd}
     >
-      Add Identity Provider
+      {t("Add Identity Provider")}
     </Button>
   );
 
@@ -125,7 +126,7 @@ export function GatewayIdentityProvidersCard({
         <Alert severity="error" icon={<AlertTriangle size={18} />}>
           {error instanceof Error
             ? error.message
-            : "Failed to load identity providers. Please try again."}
+            : t("Failed to load identity providers. Please try again.")}
         </Alert>
       );
     }
@@ -167,8 +168,8 @@ export function GatewayIdentityProvidersCard({
         <ListingTable.Container>
           <ListingTable.EmptyState
             illustration={<KeyRound size={48} />}
-            title="No identity providers configured"
-            description="Add an identity provider (token issuer) so agents on this gateway can authenticate callers with OAuth."
+            title={t("No identity providers configured")}
+            description={t("Add an identity provider (token issuer) so agents on this gateway can authenticate callers with OAuth.")}
             action={addButton}
           />
         </ListingTable.Container>
@@ -179,11 +180,11 @@ export function GatewayIdentityProvidersCard({
       <ListingTable variant="card">
         <ListingTable.Head>
           <ListingTable.Row>
-            <ListingTable.Cell width="220px">Name</ListingTable.Cell>
-            <ListingTable.Cell width="110px">Type</ListingTable.Cell>
-            <ListingTable.Cell>Issuer</ListingTable.Cell>
+            <ListingTable.Cell width="220px">{t("Name")}</ListingTable.Cell>
+            <ListingTable.Cell width="110px">{t("Type")}</ListingTable.Cell>
+            <ListingTable.Cell>{t("Issuer")}</ListingTable.Cell>
             <ListingTable.Cell width="160px" align="right">
-              Environment
+              {t("Environment")}
             </ListingTable.Cell>
           </ListingTable.Row>
         </ListingTable.Head>
@@ -220,7 +221,7 @@ export function GatewayIdentityProvidersCard({
                 </ListingTable.Cell>
                 <ListingTable.Cell>
                   <Chip
-                    label={isSystem ? "System" : "Custom"}
+                    label={isSystem ? t("System") : t("Custom")}
                     size="small"
                     color={isSystem ? "default" : "primary"}
                     variant="outlined"
@@ -246,7 +247,7 @@ export function GatewayIdentityProvidersCard({
                     sx={{ minHeight: 32 }}
                   >
                     {hoveredKey === key && !isSystem ? (
-                      <Tooltip title="Remove identity provider">
+                      <Tooltip title={t("Remove identity provider")}>
                         <IconButton
                           color="error"
                           size="small"
@@ -285,10 +286,9 @@ export function GatewayIdentityProvidersCard({
             alignItems="center"
           >
             <Stack spacing={0.5}>
-              <Typography variant="h6">Token Issuers</Typography>
+              <Typography variant="h6">{t("Token Issuers")}</Typography>
               <Typography variant="body2" color="text.secondary">
-                Token issuers configured on this gateway. Secure agent endpoints
-                with OAuth.
+                {t("Token issuers configured on this gateway. Secure agent endpoints with OAuth.")}
               </Typography>
             </Stack>
             {!isLoading && !error && providers.length > 0 ? addButton : null}

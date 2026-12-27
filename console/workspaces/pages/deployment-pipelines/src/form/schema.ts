@@ -15,14 +15,15 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { z } from "zod";
 
 const pipelineSchema = z.object({
-  displayName: z.string().min(1, "Display name is required").max(128, "Display name must be 128 characters or less"),
+  displayName: z.string().min(1, t("Display name is required")).max(128, t("Display name must be 128 characters or less")),
   description: z.string().optional(),
   chain: z
-    .array(z.string().min(1, "Select an environment"))
-    .min(1, "Select at least one environment"),
+    .array(z.string().min(1, t("Select an environment")))
+    .min(1, t("Select at least one environment")),
 });
 
 export const createPipelineSchema = pipelineSchema;

@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { Alert, Box, Button, Collapse } from "@wso2/oxygen-ui";
 import { Link, PackagePlus } from "@wso2/oxygen-ui-icons-react";
 
@@ -47,7 +48,7 @@ export const CreateButtons = (
             </Collapse>
             <Box display="flex" flexDirection="row" gap={1} alignItems="center">
                 <Button variant="outlined" color="primary" size='medium' onClick={onCancel}>
-                    Cancel
+                    {t("Cancel")}
                 </Button>
                 <Button
                     variant="contained"
@@ -59,7 +60,7 @@ export const CreateButtons = (
                     onClick={onSubmit}
                     disabled={isPending || isNameEmpty}
                 >
-                    {isConnectMode ? 'Register' : 'Create'}
+                    {isConnectMode ? t("Register") : t("Create")}
                 </Button>
             </Box>
         </Box>

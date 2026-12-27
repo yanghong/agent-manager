@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { Box, Card, CardContent, Chip, Typography } from "@wso2/oxygen-ui";
 import { useCallback, useState } from "react";
 
@@ -34,7 +35,7 @@ const FRAMEWORKS: FrameworkOption[] = [
     { label: "Semantic Kernel", value: "semantic-kernel" },
     { label: "Haystack", value: "haystack" },
     { label: "AgentOps", value: "agentops" },
-    { label: "Custom Framework", value: "custom" }
+    { label: t("Custom Framework"), value: "custom" }
 ];
 
 export const AgenticFrameworks = () => {
@@ -58,10 +59,10 @@ export const AgenticFrameworks = () => {
         <Card variant="outlined">
             <CardContent>
                 <Typography variant="h5">
-                    Agentic Frameworks
+                    {t("Agentic Frameworks")}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                    Select frameworks used in your agent (optional)
+                    {t("Select frameworks used in your agent (optional)")}
                 </Typography>
                 <Box display="flex" flexWrap="wrap" gap={1.5} pt={2}>
                     {FRAMEWORKS.map(framework => (

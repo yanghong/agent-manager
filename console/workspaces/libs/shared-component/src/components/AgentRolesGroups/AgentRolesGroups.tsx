@@ -15,6 +15,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { Box, Chip, Skeleton, Stack, Typography } from "@wso2/oxygen-ui";
 import {
   useGetAgentGroups,
@@ -108,8 +109,8 @@ export const RolesGroupsChips: React.FC<{
     </Stack>
   ) : (
     <Stack spacing={1.5}>
-      <ChipGroup label="Roles" items={roles} emptyText="No roles assigned." />
-      <ChipGroup label="Groups" items={groups} emptyText="Not a member of any groups." />
+      <ChipGroup label={t("Roles")} items={roles} emptyText="No roles assigned." />
+      <ChipGroup label={t("Groups")} items={groups} emptyText="Not a member of any groups." />
     </Stack>
   )
 );

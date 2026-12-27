@@ -26,7 +26,7 @@ import {
   isApiKeyAuthEnabled,
   type CreateAPIKeyInput,
 } from "@agent-management-platform/shared-component";
-import type { LLMProviderResponse } from "@agent-management-platform/types";
+import { t, type LLMProviderResponse } from "@agent-management-platform/types";
 import { Alert, Button, ListingTable, Skeleton } from "@wso2/oxygen-ui";
 import { ShieldOff } from "@wso2/oxygen-ui-icons-react";
 
@@ -94,7 +94,7 @@ export function LLMProviderAPIKeysTab({
   if (providerError) {
     return (
       <Alert severity="error">
-        {providerError.message || "Failed to load the LLM provider."}
+        {providerError.message || t("Failed to load the LLM provider.")}
       </Alert>
     );
   }
@@ -108,12 +108,12 @@ export function LLMProviderAPIKeysTab({
       <ListingTable.Container>
         <ListingTable.EmptyState
           illustration={<ShieldOff size={48} />}
-          title="API key authentication is disabled"
-          description="Enable API key authentication from the Security tab to manage API keys."
+          title={t("API key authentication is disabled")}
+          description={t("Enable API key authentication from the Security tab to manage API keys.")}
           action={
             onGoToSecurityTab ? (
               <Button variant="outlined" onClick={onGoToSecurityTab}>
-                Go to Security Tab
+                {t("Go to Security Tab")}
               </Button>
             ) : undefined
           }
@@ -129,7 +129,7 @@ export function LLMProviderAPIKeysTab({
       isError={isError}
       isCreating={isCreating}
       isRevoking={isRevoking}
-      emptyDescription="Create an API key to authenticate requests to this LLM provider."
+      emptyDescription={t("Create an API key to authenticate requests to this LLM provider.")}
       onCreate={handleCreate}
       onRevoke={handleRevoke}
     />

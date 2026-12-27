@@ -15,6 +15,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { useCallback } from "react";
 import { copyToClipboard } from "@agent-management-platform/shared-component";
 import { useSnackBar } from "@agent-management-platform/views";
@@ -32,8 +33,8 @@ export function useCopyWithFeedback() {
       void copyToClipboard(value).then((succeeded) => {
         pushSnackBar(
           succeeded
-            ? { message: `${label} copied to clipboard`, type: "success" }
-            : { message: `Failed to copy ${label}`, type: "error" },
+            ? { message: t("{value1} copied to clipboard", { value1: label }), type: "success" }
+            : { message: t("Failed to copy {value1}", { value1: label }), type: "error" },
         );
       });
     },

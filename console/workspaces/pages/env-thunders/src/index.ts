@@ -16,14 +16,14 @@
  */
 
 import { ShieldCheck } from "@wso2/oxygen-ui-icons-react";
-import type { PageMetadata } from "@agent-management-platform/types";
+import { t, type PageMetadata } from "@agent-management-platform/types";
 import { ThunderInstancesOrganization } from "./ThunderInstances.Organization";
 import { thunderInstancesMetadata } from "./metadata";
 import { AgentIdComponent } from "./agentId/AgentId.Component";
 
 export const thunderInstancesMetaData: PageMetadata = {
   title: thunderInstancesMetadata.title,
-  description: "Environment-scoped agent identities for agent authentication",
+  description: t('Environment-scoped agent identities for agent authentication'),
   icon: thunderInstancesMetadata.icon,
   path: "/thunder-instances",
   component: ThunderInstancesOrganization,
@@ -33,8 +33,8 @@ export const thunderInstancesMetaData: PageMetadata = {
 };
 
 export const agentIdMetaData: PageMetadata = {
-  title: "Agent ID",
-  description: "Client credentials, roles & groups, and OAuth2 endpoints for an agent's identity",
+  title: t('Agent ID'),
+  description: t('Client credentials, roles & groups, and OAuth2 endpoints for an agent\'s identity'),
   icon: ShieldCheck,
   path: "/agent-id",
   component: AgentIdComponent,

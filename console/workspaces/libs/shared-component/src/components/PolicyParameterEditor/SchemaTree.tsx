@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import React, {
   useCallback,
   useMemo,
@@ -197,7 +198,7 @@ const SchemaTreeNodeComponent: React.FC<SchemaTreeNodeProps> = ({
       <Typography variant="h6">{node.name}</Typography>
       {!node.isRequired && (
         <Typography variant="caption" color="text.secondary">
-          (Optional)
+          {t("(Optional)")}
         </Typography>
       )}
       {node.isArrayItem && node.parentArrayPath !== undefined && (
@@ -261,7 +262,7 @@ const SchemaTreeNodeComponent: React.FC<SchemaTreeNodeProps> = ({
                 {advancedNodes.length > 0 && (
                   <Accordion disableGutters sx={{ mt: 1 }}>
                     <AccordionSummary expandIcon={<ChevronDown size={16} />}>
-                      <Typography variant="body2">Advanced Settings</Typography>
+                      <Typography variant="body2">{t("Advanced Settings")}</Typography>
                     </AccordionSummary>
                     <AccordionDetails>
                       <Stack>
@@ -298,7 +299,7 @@ const SchemaTreeNodeComponent: React.FC<SchemaTreeNodeProps> = ({
                 }
                 disabled={disabled}
               >
-                Add Item
+                {t("Add Item")}
               </Button>
             </Box>
             <Stack>
@@ -360,7 +361,7 @@ const SchemaTree: React.FC<SchemaTreeProps> = ({
       {/* Main (non-advanced) fields */}
       {mainNodes.length > 0 && (
         <>
-          <Typography variant="h6">Parameters</Typography>
+          <Typography variant="h6">{t("Parameters")}</Typography>
           <Stack>
             {mainNodes.map((node) => (
               <SchemaTreeNodeComponent
@@ -383,7 +384,7 @@ const SchemaTree: React.FC<SchemaTreeProps> = ({
         <Stack spacing={4}>
           <Accordion>
             <AccordionSummary expandIcon={<ChevronDown size={16} />}>
-              <Typography variant="h6">Advanced Settings</Typography>
+              <Typography variant="h6">{t("Advanced Settings")}</Typography>
             </AccordionSummary>
             <AccordionDetails>
               <Stack>

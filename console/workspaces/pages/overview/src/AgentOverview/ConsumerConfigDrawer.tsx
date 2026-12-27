@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { useMemo, type ReactNode } from "react";
 import { Alert, Box, Card, Form, Link, Typography } from "@wso2/oxygen-ui";
 import { Plug } from "@wso2/oxygen-ui-icons-react";
@@ -118,40 +119,40 @@ export function ConsumerConfigDrawer({
   }, [invokeUrl, authMode, authHeaderExample]);
 
   const callAgentCopy: ReactNode = authMode === "oauth"
-    ? "Call the agent with the access token obtained above."
+    ? t("Call the agent with the access token obtained above.")
     : authMode === "apikey"
       ? (
         <>
-          Call the agent. Generate an API key on the{" "}
-          <Link component={RouterLink} to={securityPath}>Credentials page</Link>.
+          {t("Call the agent. Generate an API key on the")}{" "}
+          <Link component={RouterLink} to={securityPath}>{t("Credentials page")}</Link>.
         </>
       )
-      : "Call the agent.";
+      : t("Call the agent.");
 
   return (
     <DrawerWrapper open={open} onClose={onClose} maxWidth={600}>
-      <DrawerHeader icon={<Plug size={24} />} title="Consumer Configuration" onClose={onClose} />
+      <DrawerHeader icon={<Plug size={24} />} title={t("Consumer Configuration")} onClose={onClose} />
       <DrawerContent>
         <Form.Section>
-          <Form.Subheader>Connection Details</Form.Subheader>
+          <Form.Subheader>{t("Connection Details")}</Form.Subheader>
           <Form.Stack spacing={2}>
             <TextInput
-              label="Invoke URL"
+              label={t("Invoke URL")}
               value={invokeUrl ?? ""}
               copyable
-              copyTooltipText="Copy URL"
+              copyTooltipText={t("Copy URL")}
               slotProps={{ input: { readOnly: true } }}
             />
             <TextInput
-              label="Auth Type"
+              label={t("Auth Type")}
               value={authLabel}
               slotProps={{ input: { readOnly: true } }}
             />
             <TextInput
-              label="Auth Header"
+              label={t("Auth Header")}
               value={authHeaderExample}
               copyable={authMode !== "none"}
-              copyTooltipText="Copy header"
+              copyTooltipText={t("Copy header")}
               slotProps={{ input: { readOnly: true } }}
             />
           </Form.Stack>
@@ -159,11 +160,11 @@ export function ConsumerConfigDrawer({
 
         {authMode === "oauth" && (
           <Form.Section>
-            <Form.Subheader>Auth Endpoint</Form.Subheader>
+            <Form.Subheader>{t("Auth Endpoint")}</Form.Subheader>
             <Form.Stack spacing={1.5}>
               {oauthIssuers.length === 0 ? (
                 <Alert severity="warning">
-                  No identity provider is configured for OAuth on this environment yet.
+                  {t("No identity provider is configured for OAuth on this environment yet.")}
                 </Alert>
               ) : (
                 issuerDetails.map((provider) => (
@@ -174,22 +175,22 @@ export function ConsumerConfigDrawer({
                       </Typography>
                       {!provider.found && !isLoadingProviders && (
                         <Alert severity="warning" sx={{ py: 0 }}>
-                          This identity provider is no longer configured on this environment.
+                          {t("This identity provider is no longer configured on this environment.")}
                         </Alert>
                       )}
                       {(
-                        [["Issuer", provider.issuer], ["JWKS URI", provider.jwksUri]] as const
+                        [[t("Issuer"), provider.issuer], ["JWKS URI", provider.jwksUri]] as const
                       ).map(([label, value]) => (
                         <TextInput
                           key={label}
                           label={label}
-                          value={value ?? (isLoadingProviders ? "Loading…" : "—")}
+                          value={value ?? (isLoadingProviders ? t("Loading…") : "—")}
                           copyable={!!value}
                           slotProps={{ input: { readOnly: true } }}
                         />
                       ))}
                       <Typography variant="caption" color="text.secondary">
-                        Get an access token from this provider:
+                        {t("Get an access token from this provider:")}
                       </Typography>
                       <CodeBlock
                         code={buildTokenCurl(provider.issuer)}
@@ -205,7 +206,7 @@ export function ConsumerConfigDrawer({
         )}
 
         <Form.Section>
-          <Form.Subheader>Sample cURL</Form.Subheader>
+          <Form.Subheader>{t("Sample cURL")}</Form.Subheader>
           <Form.Stack spacing={2}>
             <Box display="flex" flexDirection="column" gap={0.5}>
               <Typography variant="body2" color="text.secondary">

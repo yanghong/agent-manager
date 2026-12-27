@@ -29,7 +29,7 @@ import {
   useTheme,
 } from "@wso2/oxygen-ui";
 import { Activity } from "@wso2/oxygen-ui-icons-react";
-import { type EvaluationLevel } from "@agent-management-platform/types";
+import { getConsoleLocale, t, type EvaluationLevel } from "@agent-management-platform/types";
 import { LEVEL_CONFIG, levelChipSx } from "./levelConfig";
 import { scoreColor } from "./ScoreChip";
 
@@ -50,7 +50,7 @@ interface EvaluationSummaryCardProps {
 const EvaluationSummaryCard: React.FC<EvaluationSummaryCardProps> = ({
   levels,
   averageScore,
-  title = "Evaluation Summary",
+  title = t("Evaluation Summary"),
 }) => {
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
@@ -75,21 +75,21 @@ const EvaluationSummaryCard: React.FC<EvaluationSummaryCardProps> = ({
           >
             <Activity size={36} />
             <Typography variant="body2" fontWeight={500}>
-              No evaluation data
+              {t("No evaluation data")}
             </Typography>
             <Typography
               variant="caption"
               color="text.secondary"
               textAlign="center"
             >
-              Scores will appear here once evaluations complete.
+              {t("Scores will appear here once evaluations complete.")}
             </Typography>
           </Box>
         ) : (
           <Stack direction="row" spacing={2}>
             <Stack spacing={1} width="40%">
               <Typography variant="caption" color="text.secondary">
-                Average Score
+                {t("Average Score")}
               </Typography>
               <Stack spacing={2}>
                 <Typography
@@ -117,7 +117,7 @@ const EvaluationSummaryCard: React.FC<EvaluationSummaryCardProps> = ({
                 />
               </Stack>
               <Typography variant="caption" color="text.secondary">
-                {totalEvaluations.toLocaleString()} total evaluations
+                {totalEvaluations.toLocaleString(getConsoleLocale())} {t("total evaluations")}
               </Typography>
             </Stack>
             <Divider orientation="vertical" flexItem />
@@ -158,17 +158,18 @@ const EvaluationSummaryCard: React.FC<EvaluationSummaryCardProps> = ({
                           fontWeight={500}
                           sx={{ fontSize: "1.1rem" }}
                         >
-                          {lvl.uniqueCount.toLocaleString()}
+                          {lvl.uniqueCount.toLocaleString(getConsoleLocale())}
                         </Typography>
                         <Typography variant="caption" color="text.secondary">
                           {cfg.unit}
                         </Typography>
                       </Stack>
                       <Typography variant="caption" color="text.secondary">
-                        {lvl.evaluatorCount} evaluator
-                        {lvl.evaluatorCount !== 1 ? "s" : ""}
+                        {lvl.evaluatorCount === 1
+                          ? t("{value1} evaluator", { value1: lvl.evaluatorCount })
+                          : t("{value1} evaluators", { value1: lvl.evaluatorCount })}
                         {lvl.skippedCount > 0
-                          ? ` \u00b7 ${skipPct}% skipped`
+                          ? t(" · {value1}% skipped", { value1: skipPct })
                           : ""}
                       </Typography>
                     </Stack>

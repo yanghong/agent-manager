@@ -9,7 +9,7 @@
 import { useMemo } from "react";
 import { generatePath, useNavigate, useParams } from "react-router-dom";
 import { PageLayout } from "@agent-management-platform/views";
-import { absoluteRouteMap } from "@agent-management-platform/types";
+import { t, absoluteRouteMap } from "@agent-management-platform/types";
 import { AddMCPProxyForm } from "./subComponents/AddMCPProxyForm";
 
 export const AddMCPProxyOrganization = () => {
@@ -25,9 +25,9 @@ export const AddMCPProxyOrganization = () => {
 
   return (
     <PageLayout
-      title="Register MCP Server"
+      title={t("Register MCP Server")}
       backHref={backHref}
-      backLabel="Back to MCP Server list"
+      backLabel={t("Back to MCP Server list")}
       disableIcon
     >
       <AddMCPProxyForm onCancel={() => navigate(backHref)} />

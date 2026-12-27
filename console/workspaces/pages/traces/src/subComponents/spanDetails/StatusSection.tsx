@@ -16,7 +16,7 @@
  * under the License.
  */
 
-import { SpanStatus } from "@agent-management-platform/types";
+import { t, SpanStatus } from "@agent-management-platform/types";
 import { Card, CardContent, Divider, Stack, Typography } from "@wso2/oxygen-ui";
 import { getStatusMessageDetails } from "./statusMessage";
 
@@ -39,7 +39,7 @@ function DetailRow({ label, value }: { label: string; value: string }) {
 
 export function StatusSection({ status }: StatusSectionProps) {
   const details = getStatusMessageDetails(status.message ?? "");
-  const heading = details.type || status.errorType || "Status";
+  const heading = details.type || status.errorType || t("Status");
   const hasDetailRows = !!(details.direction || details.interveningGuardrail);
 
   return (
@@ -57,10 +57,10 @@ export function StatusSection({ status }: StatusSectionProps) {
             {hasDetailRows && (
               <Stack spacing={0.5}>
                 {details.interveningGuardrail && (
-                  <DetailRow label="Guardrail" value={details.interveningGuardrail} />
+                  <DetailRow label={t("Guardrail")} value={details.interveningGuardrail} />
                 )}
                 {details.direction && (
-                  <DetailRow label="Direction" value={details.direction} />
+                  <DetailRow label={t("Direction")} value={details.direction} />
                 )}
               </Stack>
             )}
@@ -69,7 +69,7 @@ export function StatusSection({ status }: StatusSectionProps) {
               <>
                 <Divider />
                 <Typography variant="caption" color="text.secondary">
-                  Message
+                  {t("Message")}
                 </Typography>
                 <Typography
                   variant="body2"

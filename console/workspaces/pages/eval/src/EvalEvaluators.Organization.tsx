@@ -58,6 +58,7 @@ import {
 } from "@wso2/oxygen-ui-icons-react";
 import { generatePath, Link, useNavigate, useParams } from "react-router-dom";
 import {
+  t,
   absoluteRouteMap,
   type EvaluatorResponse,
 } from "@agent-management-platform/types";
@@ -71,15 +72,15 @@ import { SectionErrorBoundary } from "./subComponents/SectionErrorBoundary";
 type EvaluatorSource = "builtin" | "custom";
 
 const sourceFilterOptions: { label: string; value: EvaluatorSource }[] = [
-  { label: "Built-in", value: "builtin" },
-  { label: "Custom", value: "custom" },
+  { label: t("Built-in"), value: "builtin" },
+  { label: t("Custom"), value: "custom" },
 ];
 
 const sourceLabel = (value: EvaluatorSource) =>
   sourceFilterOptions.find((option) => option.value === value)?.label ?? value;
 
 function getSourceLabel(evaluator: EvaluatorResponse): string {
-  return evaluator.isBuiltin ? "Built-in" : "Custom";
+  return evaluator.isBuiltin ? t("Built-in") : t("Custom");
 }
 
 function getSourceColor(
@@ -153,9 +154,9 @@ export const EvalEvaluatorsOrganization: React.FC = () => {
   const handleDelete = useCallback(
     (evaluator: EvaluatorResponse) => {
       addConfirmation({
-        title: "Delete Evaluator",
-        description: `Are you sure you want to delete "${evaluator.displayName}"? This action cannot be undone.`,
-        confirmButtonText: "Delete",
+        title: t("Delete Evaluator"),
+        description: t("Are you sure you want to delete \"{value1}\"? This action cannot be undone.", { value1: evaluator.displayName }),
+        confirmButtonText: t("Delete"),
         confirmButtonColor: "error",
         confirmButtonIcon: <Trash size={16} />,
         onConfirm: () => {
@@ -175,7 +176,7 @@ export const EvalEvaluatorsOrganization: React.FC = () => {
 
   return (
     <>
-      <PageLayout title="Evaluators" disableIcon>
+      <PageLayout title={t("Evaluators")} disableIcon>
         <Stack spacing={2}>
           <Stack
             direction="row"
@@ -186,7 +187,7 @@ export const EvalEvaluatorsOrganization: React.FC = () => {
           >
             <Box flexGrow={1}>
               <SearchBar
-                placeholder="Search evaluators"
+                placeholder={t("Search evaluators")}
                 size="small"
                 fullWidth
                 value={search}
@@ -238,13 +239,13 @@ export const EvalEvaluatorsOrganization: React.FC = () => {
               startIcon={<Plus />}
               color="primary"
             >
-              Create Evaluator
+              {t("Create Evaluator")}
             </Button>
           </Stack>
 
           {evaluatorsError ? (
             <Alert severity="error">
-              {getErrorMessage(evaluatorsError) || "Failed to load evaluators"}
+              {getErrorMessage(evaluatorsError) || t("Failed to load evaluators")}
             </Alert>
           ) : null}
 
@@ -264,8 +265,8 @@ export const EvalEvaluatorsOrganization: React.FC = () => {
               <ListingTable.Container sx={{ my: 3 }}>
                 <ListingTable.EmptyState
                   illustration={<CircleIcon size={64} />}
-                  title="No evaluators yet"
-                  description="Create a custom evaluator or browse built-in evaluators."
+                  title={t("No evaluators yet")}
+                  description={t("Create a custom evaluator or browse built-in evaluators.")}
                 />
               </ListingTable.Container>
             )}
@@ -274,14 +275,14 @@ export const EvalEvaluatorsOrganization: React.FC = () => {
             <ListingTable.Container sx={{ my: 3 }}>
               <ListingTable.EmptyState
                 illustration={<SearchIcon size={64} />}
-                title="No evaluators match your search"
-                description="Try a different keyword or clear the search filter."
+                title={t("No evaluators match your search")}
+                description={t("Try a different keyword or clear the search filter.")}
               />
             </ListingTable.Container>
           )}
 
           {evaluators.length > 0 && (
-            <SectionErrorBoundary fallbackMessage="Failed to render evaluator list. Click Retry to try again.">
+            <SectionErrorBoundary fallbackMessage={t("Failed to render evaluator list. Click Retry to try again.")}>
               <Box
                 sx={{
                   display: "grid",
@@ -407,7 +408,7 @@ export const EvalEvaluatorsOrganization: React.FC = () => {
                                         variant="caption"
                                         color="text.secondary"
                                       >
-                                        {`+${tags.length - 3} more`}
+                                        {t("+{value1} more", { value1: tags.length - 3 })}
                                       </Typography>
                                     </Tooltip>
                                   )}
@@ -448,7 +449,7 @@ export const EvalEvaluatorsOrganization: React.FC = () => {
                                   startIcon={<EditIcon size={14} />}
                                   onClick={handleEditClick}
                                 >
-                                  Edit
+                                  {t("Edit")}
                                 </Button>
                                 <Button
                                   size="small"
@@ -457,7 +458,7 @@ export const EvalEvaluatorsOrganization: React.FC = () => {
                                   startIcon={<Trash size={14} />}
                                   onClick={handleDeleteClick}
                                 >
-                                  Delete
+                                  {t("Delete")}
                                 </Button>
                               </Form.DisappearingCardButtonContent>
                             </Form.CardActions>
@@ -496,7 +497,7 @@ export const EvalEvaluatorsOrganization: React.FC = () => {
       >
         <Alert onClose={resetDeleteError} severity="error">
           {(deleteError as { message?: string })?.message ||
-            "Failed to delete evaluator"}
+            t("Failed to delete evaluator")}
         </Alert>
       </Snackbar>
     </>

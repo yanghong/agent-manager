@@ -15,6 +15,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import {
   Box,
   Chip,
@@ -73,7 +74,7 @@ export function EndpointRow({
               color={endpoint.name ? "text.primary" : "text.secondary"}
               sx={endpoint.name ? undefined : { fontStyle: "italic" }}
             >
-              {endpoint.name || "Unnamed endpoint"}
+              {endpoint.name || t("Unnamed endpoint")}
             </Typography>
             {endpoint.environments.map((envId) => (
               <Chip
@@ -85,10 +86,10 @@ export function EndpointRow({
               />
             ))}
             {hasAuth ? (
-              <Tooltip title={`Authenticated via ${endpoint.authHeader}`}>
+              <Tooltip title={t("Authenticated via {value1}", { value1: endpoint.authHeader })}>
                 <Chip
                   icon={<Lock size={12} />}
-                  label="Auth"
+                  label={t("Auth")}
                   size="small"
                   variant="outlined"
                 />
@@ -113,29 +114,29 @@ export function EndpointRow({
               </Typography>
             ) : null}
             <Typography variant="caption" color="text.secondary">
-              {toolCount} tools · {resourceCount} resources · {promptCount}{" "}
-              prompts
+              {toolCount} {t("tools ·")} {resourceCount} {t("resources ·")} {promptCount}{" "}
+              {t("prompts")}
             </Typography>
           </Stack>
         </Stack>
 
         <Stack direction="row" spacing={0.5}>
           {onEdit ? (
-            <Tooltip title="Edit endpoint">
+            <Tooltip title={t("Edit endpoint")}>
               <IconButton
                 size="small"
                 onClick={onEdit}
-                aria-label="Edit endpoint"
+                aria-label={t("Edit endpoint")}
               >
                 <Edit size={16} />
               </IconButton>
             </Tooltip>
           ) : null}
-          <Tooltip title="Remove endpoint">
+          <Tooltip title={t("Remove endpoint")}>
             <IconButton
               size="small"
               onClick={onRemove}
-              aria-label="Remove endpoint"
+              aria-label={t("Remove endpoint")}
             >
               <Trash2 size={16} />
             </IconButton>

@@ -26,7 +26,7 @@ import {
   Routes,
   useParams,
 } from "react-router-dom";
-import { absoluteRouteMap } from "@agent-management-platform/types";
+import { t, absoluteRouteMap } from "@agent-management-platform/types";
 import { ViewLLMProvider } from "./subComponents/ViewLLMProvider";
 
 export const LLMProvidersOrganization: React.FC = () => {
@@ -36,7 +36,7 @@ export const LLMProvidersOrganization: React.FC = () => {
       <Route
         index
         element={
-          <PageLayout title="LLM Service Providers" disableIcon>
+          <PageLayout title={t("LLM Service Providers")} disableIcon>
             <LLMProviderTable />
           </PageLayout>
         }

@@ -29,7 +29,7 @@ import {
 import { AlertTriangle, CheckCircle, ExternalLink } from "@wso2/oxygen-ui-icons-react";
 import { generatePath, useParams } from "react-router-dom";
 import { useListThunderInstances } from "@agent-management-platform/api-client";
-import { absoluteRouteMap } from "@agent-management-platform/types";
+import { absoluteRouteMap, t } from "@agent-management-platform/types";
 import { copyToClipboard } from "@agent-management-platform/shared-component";
 import { PageLayout, useSnackBar } from "@agent-management-platform/views";
 import { ThunderInstanceOverviewTab } from "./ThunderInstanceOverviewTab";
@@ -46,8 +46,8 @@ export const ViewThunderInstance: React.FC = () => {
       void copyToClipboard(value).then((succeeded) => {
         pushSnackBar(
           succeeded
-            ? { message: `${label} copied to clipboard`, type: "success" }
-            : { message: `Failed to copy ${label}`, type: "error" },
+            ? { message: t("{value1} copied to clipboard", { value1: label }), type: "success" }
+            : { message: t("Failed to copy {value1}", { value1: label }), type: "error" },
         );
       });
     },
@@ -65,8 +65,8 @@ export const ViewThunderInstance: React.FC = () => {
       <PageLayout
         title="ThunderID"
         backHref={backHref}
-        backLabel="Back to Environment"
-        description={`The agent identity used to manage agents, users, roles, and groups for the ${envName} environment.`}
+        backLabel={t("Back to Environment")}
+        description={t("The agent identity used to manage agents, users, roles, and groups for the {value1} environment.", { value1: envName })}
         disableIcon
         isLoading={isLoading}
         actions={
@@ -80,16 +80,16 @@ export const ViewThunderInstance: React.FC = () => {
               target="_blank"
               rel="noopener noreferrer"
             >
-              Go to the Console
+              {t("Go to the Console")}
             </Button>
           ) : undefined
         }
         titleTail={
           instance && !error ? (
-            <Tooltip title="Thunder identity provider is active for this environment">
+            <Tooltip title={t("Thunder identity provider is active for this environment")}>
               <Chip
                 icon={<CheckCircle size={14} />}
-                label="Active"
+                label={t("Active")}
                 size="small"
                 color="success"
                 variant="outlined"
@@ -123,13 +123,13 @@ export const ViewThunderInstance: React.FC = () => {
 
         {!!error && (
           <Alert severity="error" icon={<AlertTriangle size={18} />}>
-            Failed to load agent identity. Please try again.
+            {t("Failed to load agent identity. Please try again.")}
           </Alert>
         )}
 
         {!isLoading && !error && !instance && (
           <Alert severity="warning" icon={<AlertTriangle size={18} />}>
-            Agent identity for environment &quot;{envName}&quot; was not found.
+            {t("Agent identity for environment \"{envName}\" was not found.", { envName })}
           </Alert>
         )}
 

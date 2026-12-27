@@ -44,7 +44,7 @@ import {
   useListDataPlanes,
   useCheckThunderUrlAvailability,
 } from "@agent-management-platform/api-client";
-import { globalConfig, type DataPlane } from "@agent-management-platform/types";
+import { t, globalConfig, type DataPlane } from "@agent-management-platform/types";
 import {
   getAgentManagerUrl,
   getAmpVersionHelm,
@@ -78,22 +78,22 @@ const ISOLATION_TIER_OPTIONS: {
   docsUrl?: string;
   docsLabel?: string;
 }[] = [
-  { value: "runc", label: "Sandbox Level 1 — runc (default)" },
+  { value: "runc", label: t("Sandbox Level 1 — runc (default)") },
   {
     value: "gvisor",
-    label: "Sandbox Level 2 — gVisor",
+    label: t("Sandbox Level 2 — gVisor"),
     warning:
-      "gVisor environments need a dedicated x86_64 node with the gVisor (runsc) runtime installed before agents can be deployed. Set up the node first — see the ",
+      t("gVisor environments need a dedicated x86_64 node with the gVisor (runsc) runtime installed before agents can be deployed. Set up the node first — see the "),
     docsUrl: GVISOR_ISOLATION_DOCS_URL,
-    docsLabel: "gVisor setup guide",
+    docsLabel: t("gVisor setup guide"),
   },
   {
     value: "kata",
-    label: "Sandbox Level 3 — Kata Containers",
+    label: t("Sandbox Level 3 — Kata Containers"),
     warning:
-      "Kata environments need a dedicated node with KVM support (nested virtualization) and the Kata runtime installed before agents can be deployed. Set up the node first — see the ",
+      t("Kata environments need a dedicated node with KVM support (nested virtualization) and the Kata runtime installed before agents can be deployed. Set up the node first — see the "),
     docsUrl: KATA_ISOLATION_DOCS_URL,
-    docsLabel: "Kata setup guide",
+    docsLabel: t("Kata setup guide"),
   },
 ];
 
@@ -411,31 +411,26 @@ export function CreateEnvironmentDrawer({
   );
 
   const selectedTier = ISOLATION_TIER_OPTIONS.find(
-    (t) => t.value === (formData.isolationTier ?? "runc"),
+    (tier) => tier.value === (formData.isolationTier ?? "runc"),
   );
 
   return (
     <DrawerWrapper open={open} onClose={onClose}>
       <DrawerHeader
         icon={<Plus size={24} />}
-        title="Create Environment"
+        title={t("Create Environment")}
         onClose={onClose}
       />
       <DrawerContent>
         <Stack spacing={3}>
           <Typography variant="body2" color="text.secondary">
-            Environments are provisioned by a script that creates the
-            environment in Agent Manager, installs its API Platform Gateway, and
-            stands up its dedicated identity (Thunder) instance via Helm. Fill
-            in the details below, then copy and run the command in a terminal
-            with <code>kubectl</code> and <code>helm</code> configured against
-            your cluster.
+            {t("Environments are provisioned by a script that creates the environment in Agent Manager, installs its API Platform Gateway, and stands up its dedicated identity (Thunder) instance via Helm. Fill in the details below, then copy and run the command in a terminal with")} <code>kubectl</code> {t("and")} <code>helm</code> {t("configured against your cluster.")}
           </Typography>
 
           <Stack spacing={2}>
             {planes.length > 1 && (
               <FormControl fullWidth error={Boolean(errors.dataplaneRef)}>
-                <FormLabel required>Data Plane</FormLabel>
+                <FormLabel required>{t("Data Plane")}</FormLabel>
                 <Select
                   size="small"
                   value={formData.dataplaneRef}
@@ -459,36 +454,36 @@ export function CreateEnvironmentDrawer({
             )}
 
             <FormControl fullWidth error={Boolean(errors.displayName)}>
-              <FormLabel required>Display Name</FormLabel>
+              <FormLabel required>{t("Display Name")}</FormLabel>
               <TextField
                 size="small"
                 fullWidth
                 value={formData.displayName}
                 onChange={(e) => handleDisplayNameChange(e.target.value)}
-                placeholder="e.g., Production"
+                placeholder={t("e.g., Production")}
                 error={Boolean(errors.displayName)}
                 helperText={errors.displayName}
               />
             </FormControl>
 
             <FormControl fullWidth error={Boolean(errors.name)}>
-              <FormLabel>Name</FormLabel>
+              <FormLabel>{t("Name")}</FormLabel>
               <TextField
                 size="small"
                 fullWidth
                 value={formData.name}
                 onChange={(e) => handleNameChange(e.target.value)}
-                placeholder="e.g., production"
+                placeholder={t("e.g., production")}
                 error={Boolean(errors.name)}
                 helperText={
                   errors.name ??
-                  "The resource name used by the API. Generated automatically and guaranteed unique."
+                  t("The resource name used by the API. Generated automatically and guaranteed unique.")
                 }
               />
             </FormControl>
 
             <FormControl fullWidth>
-              <FormLabel>Isolation Tier</FormLabel>
+              <FormLabel>{t("Isolation Tier")}</FormLabel>
               <Select
                 size="small"
                 value={formData.isolationTier ?? "runc"}
@@ -509,8 +504,7 @@ export function CreateEnvironmentDrawer({
                 })}
               </Select>
               <Typography variant="caption" color="text.secondary">
-                Container runtime isolation for agents deployed to this
-                environment.
+                {t("Container runtime isolation for agents deployed to this environment.")}
               </Typography>
             </FormControl>
 
@@ -518,13 +512,13 @@ export function CreateEnvironmentDrawer({
               fullWidth
               error={Boolean(errors.thunderHandle) || thunderHandleTaken}
             >
-              <FormLabel>Identity Service Handle</FormLabel>
+              <FormLabel>{t("Identity Service Handle")}</FormLabel>
               <TextField
                 size="small"
                 fullWidth
                 value={formData.thunderHandle ?? ""}
                 onChange={(e) => handleThunderHandleChange(e.target.value)}
-                placeholder="Leave blank to auto-generate"
+                placeholder={t("Leave blank to auto-generate")}
                 error={Boolean(errors.thunderHandle) || thunderHandleTaken}
               />
               <Typography
@@ -538,10 +532,10 @@ export function CreateEnvironmentDrawer({
               >
                 {errors.thunderHandle ??
                   (thunderHandleTaken
-                    ? "This handle is already in use — choose a different one."
+                    ? t("This handle is already in use — choose a different one.")
                     : checkingThunderHandle && thunderHandleFormatValid
-                      ? "Checking availability…"
-                      : "Used as the handle in this environment's Thunder identity URL - leave blank to auto-generate.")}
+                      ? t("Checking availability…")
+                      : t("Used as the handle in this environment's Thunder identity URL - leave blank to auto-generate."))}
               </Typography>
               <Typography
                 variant="caption"
@@ -550,9 +544,7 @@ export function CreateEnvironmentDrawer({
               >
                 {/* Matches thunderExternalOrigin (naming.go): TLS deployments serve
                     on the standard port, local/non-TLS dev serves on 8080. */}
-                {`Preview: ${globalConfig.tlsEnabled ? "https" : "http"}://${
-                  formData.thunderHandle || "auto-generated"
-                }.${THUNDER_HOST_PREVIEW_DOMAIN}${globalConfig.tlsEnabled ? "" : ":8080"}`}
+                {t("Preview: {value1}://{value2}.{value3}{value4}", { value1: globalConfig.tlsEnabled ? "https" : "http", value2: formData.thunderHandle || "auto-generated", value3: THUNDER_HOST_PREVIEW_DOMAIN, value4: globalConfig.tlsEnabled ? "" : ":8080" })}
               </Typography>
             </FormControl>
 
@@ -565,7 +557,7 @@ export function CreateEnvironmentDrawer({
                   }
                 />
               }
-              label="Production environment"
+              label={t("Production environment")}
             />
           </Stack>
 
@@ -591,7 +583,7 @@ export function CreateEnvironmentDrawer({
 
           <Stack spacing={1}>
             <Typography variant="body2">
-              Run from the root of your repo clone:
+              {t("Run from the root of your repo clone:")}
             </Typography>
             <Box
               sx={{
@@ -616,7 +608,7 @@ export function CreateEnvironmentDrawer({
                   gap: 0.5,
                 }}
               >
-                <Tooltip title={showToken ? "Hide token" : "Show token"}>
+                <Tooltip title={showToken ? t("Hide token") : t("Show token")}>
                   <IconButton
                     size="small"
                     onClick={handleToggleToken}
@@ -625,7 +617,7 @@ export function CreateEnvironmentDrawer({
                     {showToken ? <EyeOff size={16} /> : <Eye size={16} />}
                   </IconButton>
                 </Tooltip>
-                <Tooltip title={copied ? "Copied!" : "Copy"}>
+                <Tooltip title={copied ? t("Copied!") : t("Copy")}>
                   <IconButton
                     size="small"
                     onClick={handleCopy}
@@ -638,18 +630,17 @@ export function CreateEnvironmentDrawer({
               {displayScript}
             </Box>
             <Typography variant="caption" color="text.secondary">
-              Your access token will be substituted when you copy.
+              {t("Your access token will be substituted when you copy.")}
             </Typography>
           </Stack>
 
           <Alert severity="info">
-            Once the script completes, the new environment will appear in the
-            list. The script is idempotent — safe to re-run.
+            {t("Once the script completes, the new environment will appear in the list. The script is idempotent — safe to re-run.")}
           </Alert>
 
           <Box display="flex" justifyContent="flex-end">
             <Button variant="outlined" color="inherit" onClick={onClose}>
-              Close
+              {t("Close")}
             </Button>
           </Box>
         </Stack>

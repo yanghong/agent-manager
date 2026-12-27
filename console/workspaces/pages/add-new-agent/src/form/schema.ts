@@ -17,7 +17,7 @@
  */
 
 import { z } from 'zod';
-import type { InputInterfaceType } from '@agent-management-platform/types';
+import { t, type InputInterfaceType } from "@agent-management-platform/types";
 import type { AuthenticationType } from '@agent-management-platform/shared-component';
 
 export type InterfaceType = InputInterfaceType;
@@ -65,13 +65,13 @@ const baseAgentFields = {
   displayName: z
     .string()
     .trim()
-    .min(1, 'Name is required')
-    .min(3, 'Name must be at least 3 characters')
-    .max(100, 'Name must be at most 100 characters'),
+    .min(1, t("Name is required"))
+    .min(3, t("Name must be at least 3 characters"))
+    .max(100, t("Name must be at most 100 characters")),
   name: z
     .string()
     .trim()
-    .max(50, 'Name must be at most 50 characters'),
+    .max(50, t("Name must be at most 50 characters")),
   description: z.string().trim().optional(),
   // Per-entry validation is enforced inline by LabelsEditor (mirroring the
   // backend rules), so the schema only constrains the overall shape.
@@ -102,11 +102,11 @@ export const createAgentSchema = z.object({
   repositoryUrl: z
     .string()
     .trim()
-    .min(1, 'Repository URL is required')
-    .max(2048, 'Repository URL must be at most 2048 characters')
-    .url('Must be a valid URL')
+    .min(1, t("Repository URL is required"))
+    .max(2048, t("Repository URL must be at most 2048 characters"))
+    .url(t("Must be a valid URL"))
     .refine((value) => gitHubRepoUrlRe.test(value), {
-      message: 'Must be a GitHub repository URL, e.g. https://github.com/owner/repo',
+      message: t("Must be a GitHub repository URL, e.g. https://github.com/owner/repo"),
     }),
   // A branch name is an argument to git, so the allowlist covers the characters
   // real branch names use and nothing else. The second refine carries the ref
@@ -115,10 +115,10 @@ export const createAgentSchema = z.object({
   branch: z
     .string()
     .trim()
-    .min(1, 'Branch is required')
-    .max(255, 'Branch must be at most 255 characters')
+    .min(1, t("Branch is required"))
+    .max(255, t("Branch must be at most 255 characters"))
     .refine((value) => /^[A-Za-z0-9._@+/-]+$/.test(value), {
-      message: 'Branch can only contain letters, numbers, ., _, @, +, - and /',
+      message: t("Branch can only contain letters, numbers, ., _, @, +, - and /"),
     })
     .refine(
       (value) =>
@@ -130,39 +130,39 @@ export const createAgentSchema = z.object({
         !value.includes('@{') &&
         !value.endsWith('.') &&
         !value.endsWith('.lock'),
-      { message: 'Branch is not a valid git branch name' }
+      { message: t("Branch is not a valid git branch name") }
     ),
   appPath: z
     .string()
     .trim()
-    .min(1, 'App path is required')
+    .min(1, t("App path is required"))
     .refine((value) => value.startsWith('/'), {
-      message: 'App path must start with /',
+      message: t("App path must start with /"),
     })
     .refine((value) => !/\.\./.test(value), {
-      message: 'Path traversal is not allowed',
+      message: t("Path traversal is not allowed"),
     })
     .refine((value) => /^\/[A-Za-z0-9._\-/]*$/.test(value), {
-      message: 'App path can only contain letters, numbers, ., _, -, and /',
+      message: t("App path can only contain letters, numbers, ., _, -, and /"),
     })
     .refine(
       (value) => {
         if (value === '/') return true;
         return !value.endsWith('/');
       },
-      { message: 'App path must be a valid path (use / for root directory)' }
+      { message: t("App path must be a valid path (use / for root directory)") }
     ),
   gitSecretRef: z.string().trim().optional(),
   // runCommand is the container's start command by design -- the buildpack makes
   // it PID 1 under a shell -- so it is deliberately left unconstrained.
   runCommand: z.string().trim().optional(),
-  language: z.string().trim().min(1, 'Language is required'),
+  language: z.string().trim().min(1, t("Language is required")),
   languageVersion: z.string().trim().optional(),
   dockerfilePath: z
     .string()
     .trim()
     .refine((value) => value === '' || isBuildPath(value), {
-      message: 'Dockerfile path must start with / and contain only letters, numbers, ., _, - and /',
+      message: t("Dockerfile path must start with / and contain only letters, numbers, ., _, - and /"),
     })
     .optional(),
   interfaceType: z.enum(['DEFAULT', 'CUSTOM']),
@@ -177,14 +177,14 @@ export const createAgentSchema = z.object({
     .string()
     .trim()
     .refine((value) => value === '' || isBuildPath(value), {
-      message: 'Base path must start with / and contain only letters, numbers, ., _, - and /',
+      message: t("Base path must start with / and contain only letters, numbers, ., _, - and /"),
     })
     .optional(),
   openApiPath: z
     .string()
     .trim()
     .refine((value) => value === '' || isBuildPath(value), {
-      message: 'OpenAPI path must start with / and contain only letters, numbers, ., _, - and /',
+      message: t("OpenAPI path must start with / and contain only letters, numbers, ., _, - and /"),
     })
     .optional(),
   env: z
@@ -193,44 +193,44 @@ export const createAgentSchema = z.object({
         key: z
           .string()
           .trim()
-          .min(1, 'Environment variable key is required')
-          .max(64, 'Environment variable key must be at most 64 characters')
-          .regex(/^[A-Za-z_][A-Za-z0-9_]*$/, 'Env keys must match /^[A-Za-z_][A-Za-z0-9_]*$/')
+          .min(1, t("Environment variable key is required"))
+          .max(64, t("Environment variable key must be at most 64 characters"))
+          .regex(/^[A-Za-z_][A-Za-z0-9_]*$/, t("Env keys must match /^[A-Za-z_][A-Za-z0-9_]*$/"))
           .optional(),
         value: z
           .string()
           .trim()
-          .max(2048, 'Environment variable value must be at most 2048 characters')
+          .max(2048, t("Environment variable value must be at most 2048 characters"))
           .optional(),
         isSensitive: z.boolean().default(false),
       })
     )
-    .max(50, 'A maximum of 50 environment variables is allowed'),
+    .max(50, t("A maximum of 50 environment variables is allowed")),
   files: z
     .array(
       z.object({
         key: z
           .string()
           .trim()
-          .min(1, 'File name is required')
-          .max(253, 'File name must be at most 253 characters')
+          .min(1, t("File name is required"))
+          .max(253, t("File name must be at most 253 characters"))
           .optional(),
         mountPath: z
           .string()
           .trim()
-          .min(1, 'Mount path is required')
-          .refine((p) => !p || p.startsWith('/'), { message: 'Mount path must be an absolute path (start with /)' })
-          .refine((p) => !p || !p.includes('..'), { message: 'Path traversal (..) is not allowed' })
-          .refine((p) => !p || /^\/[A-Za-z0-9._\-/]*$/.test(p), { message: 'Mount path contains invalid characters' })
+          .min(1, t("Mount path is required"))
+          .refine((p) => !p || p.startsWith('/'), { message: t("Mount path must be an absolute path (start with /)") })
+          .refine((p) => !p || !p.includes('..'), { message: t("Path traversal (..) is not allowed") })
+          .refine((p) => !p || /^\/[A-Za-z0-9._\-/]*$/.test(p), { message: t("Mount path contains invalid characters") })
           .optional(),
         value: z
           .string()
-          .max(1048576, 'File content must be at most 1MB')
+          .max(1048576, t("File content must be at most 1MB"))
           .optional(),
         isSensitive: z.boolean().default(false),
       })
     )
-    .max(20, 'A maximum of 20 file mounts is allowed'),
+    .max(20, t("A maximum of 20 file mounts is allowed")),
 }).refine(
   (data) => {
     if (data.interfaceType === 'CUSTOM' && !data.port) {
@@ -238,7 +238,7 @@ export const createAgentSchema = z.object({
     }
     return true;
   },
-  { message: 'Port is required when using custom interface', path: ['port'] }
+  { message: t("Port is required when using custom interface"), path: ['port'] }
 ).refine(
   (data) => {
     if (data.interfaceType === 'CUSTOM' && data.port !== undefined) {
@@ -247,7 +247,7 @@ export const createAgentSchema = z.object({
     }
     return true;
   },
-  { message: 'Port must be between 1 and 65535', path: ['port'] }
+  { message: t("Port must be between 1 and 65535"), path: ['port'] }
 ).refine(
   (data) => {
     if (data.interfaceType === 'CUSTOM' && !data.basePath) {
@@ -255,7 +255,7 @@ export const createAgentSchema = z.object({
     }
     return true;
   },
-  { message: 'Base path is required when using custom interface', path: ['basePath'] }
+  { message: t("Base path is required when using custom interface"), path: ['basePath'] }
 ).refine(
   (data) => {
     if (data.interfaceType === 'CUSTOM' && !data.openApiPath) {
@@ -263,7 +263,7 @@ export const createAgentSchema = z.object({
     }
     return true;
   },
-  { message: 'OpenAPI spec path is required when using custom interface', path: ['openApiPath'] }
+  { message: t("OpenAPI spec path is required when using custom interface"), path: ['openApiPath'] }
 ).refine(
   (data) => {
     // Validate Python-specific fields: runCommand is required for Python
@@ -272,7 +272,7 @@ export const createAgentSchema = z.object({
     }
     return true;
   },
-  { message: 'Start Command is required for Python agents', path: ['runCommand'] }
+  { message: t("Start Command is required for Python agents"), path: ['runCommand'] }
 ).refine(
   (data) => {
     // Validate Python-specific fields: languageVersion is required for Python
@@ -281,7 +281,7 @@ export const createAgentSchema = z.object({
     }
     return true;
   },
-  { message: 'Python version is required for Python agents', path: ['languageVersion'] }
+  { message: t("Python version is required for Python agents"), path: ['languageVersion'] }
 ).refine(
   (data) => {
     // Validate Docker-specific fields: dockerfilePath is required for Docker
@@ -290,7 +290,7 @@ export const createAgentSchema = z.object({
     }
     return true;
   },
-  { message: 'Dockerfile path is required for Docker agents', path: ['dockerfilePath'] }
+  { message: t("Dockerfile path is required for Docker agents"), path: ['dockerfilePath'] }
 ).refine(
   (data) => {
     // Validate dockerfilePath must start with /
@@ -299,7 +299,7 @@ export const createAgentSchema = z.object({
     }
     return true;
   },
-  { message: 'Dockerfile path must start with /', path: ['dockerfilePath'] }
+  { message: t("Dockerfile path must start with /"), path: ['dockerfilePath'] }
 );
 
 // Union type for form values

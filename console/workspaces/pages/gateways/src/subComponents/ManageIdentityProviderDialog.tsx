@@ -47,6 +47,7 @@ import {
   useUpsertIdentityProvider,
 } from "@agent-management-platform/api-client";
 import {
+  t,
   globalConfig,
   type GatewayEnvironmentResponse,
   type IdentityProvider,
@@ -277,7 +278,7 @@ export function ManageIdentityProviderDialog({
       setJwksUri(result.jwksUri);
     } catch {
       setDiscoveryError(
-        "Could not discover OIDC configuration from that URL. Check the URL or enter the issuer and JWKS URI manually.",
+        t("Could not discover OIDC configuration from that URL. Check the URL or enter the issuer and JWKS URI manually."),
       );
     }
   }, [discoveryUrl, discover]);
@@ -315,14 +316,14 @@ export function ManageIdentityProviderDialog({
 
   const environmentField = (
     <FormControl fullWidth disabled={isDelete}>
-      <FormLabel required>Environment</FormLabel>
+      <FormLabel required>{t("Environment")}</FormLabel>
       <Select
         size="small"
         value={envName}
         displayEmpty
         onChange={(e) => setEnvName(e.target.value as string)}
         renderValue={(v) => {
-          if (!v) return "Select an environment";
+          if (!v) return t("Select an environment");
           const env = envOptions.find((en) => en.name === v);
           return env?.displayName || env?.name || (v as string);
         }}
@@ -338,7 +339,7 @@ export function ManageIdentityProviderDialog({
 
   const gatewayField = (
     <FormControl fullWidth disabled={isDelete || (!isGatewayLocked && !envName)}>
-      <FormLabel required>Gateway</FormLabel>
+      <FormLabel required>{t("Gateway")}</FormLabel>
       {isGatewayLocked ? (
         <TextField
           size="small"
@@ -354,7 +355,7 @@ export function ManageIdentityProviderDialog({
           displayEmpty
           onChange={(e) => setGatewayId(e.target.value as string)}
           renderValue={(v) => {
-            if (!v) return "Select a gateway";
+            if (!v) return t("Select a gateway");
             const gw = gateways.find((g) => g.uuid === v);
             return gw?.displayName || gw?.name || (v as string);
           }}
@@ -373,7 +374,7 @@ export function ManageIdentityProviderDialog({
     <DrawerWrapper open={open} onClose={onClose}>
       <DrawerHeader
         icon={isDelete ? <Trash size={24} /> : <KeyRound size={24} />}
-        title={isDelete ? "Remove Identity Provider" : "Add Identity Provider"}
+        title={isDelete ? t("Remove Identity Provider") : t("Add Identity Provider")}
         onClose={onClose}
       />
       <DrawerContent>
@@ -381,15 +382,12 @@ export function ManageIdentityProviderDialog({
           <Typography variant="body2" color="text.secondary">
             {managedMode ? (
               <>
-                Identity providers are owned by the gateway. Agent Manager patches the gateway
-                configuration and applies the change for you.
+                {t("Identity providers are owned by the gateway. Agent Manager patches the gateway configuration and applies the change for you.")}
               </>
             ) : (
               <>
-                Identity providers are owned by the gateway. This command patches the gateway
-                configuration and syncs Agent Manager. Run it in a terminal with{" "}
-                <code>kubectl</code>, <code>helm</code>, and <code>jq</code> configured against
-                your cluster — for the quickstart, run it inside the dev container shell.
+                {t("Identity providers are owned by the gateway. This command patches the gateway configuration and syncs Agent Manager. Run it in a terminal with")}{" "}
+                <code>kubectl</code>, <code>helm</code>{t(", and")} <code>jq</code> {t("configured against your cluster — for the quickstart, run it inside the dev container shell.")}
               </>
             )}
           </Typography>
@@ -411,13 +409,13 @@ export function ManageIdentityProviderDialog({
             )}
 
             <FormControl fullWidth disabled={isDelete}>
-              <FormLabel required>Name</FormLabel>
+              <FormLabel required>{t("Name")}</FormLabel>
               <TextField
                 size="small"
                 fullWidth
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g., AcmeIdP"
+                placeholder={t("e.g., AcmeIdP")}
                 disabled={isDelete}
               />
             </FormControl>
@@ -425,33 +423,32 @@ export function ManageIdentityProviderDialog({
             {!isDelete && (
               <>
                 <FormControl fullWidth>
-                  <FormLabel>Discover from URL (optional)</FormLabel>
+                  <FormLabel>{t("Discover from URL (optional)")}</FormLabel>
                   <Stack direction="row" spacing={1}>
                     <TextField
                       size="small"
                       fullWidth
                       value={discoveryUrl}
                       onChange={(e) => setDiscoveryUrl(e.target.value)}
-                      placeholder="https://idp.example.com (or .well-known URL)"
+                      placeholder={t("https://idp.example.com (or .well-known URL)")}
                     />
                     <Button
                       variant="outlined"
                       onClick={handleDiscover}
                       disabled={!discoveryUrl.trim() || discover.isPending}
                     >
-                      {discover.isPending ? "Fetching…" : "Fetch"}
+                      {discover.isPending ? t("Fetching…") : t("Fetch")}
                     </Button>
                   </Stack>
                   <Typography variant="caption" color="text.secondary">
-                    Auto-fills the issuer and JWKS URI from the provider&apos;s OpenID
-                    configuration.
+                    {t("Auto-fills the issuer and JWKS URI from the provider's OpenID configuration.")}
                   </Typography>
                 </FormControl>
 
                 {discoveryError && <Alert severity="warning">{discoveryError}</Alert>}
 
                 <FormControl fullWidth>
-                  <FormLabel required>Issuer</FormLabel>
+                  <FormLabel required>{t("Issuer")}</FormLabel>
                   <TextField
                     size="small"
                     fullWidth
@@ -479,7 +476,7 @@ export function ManageIdentityProviderDialog({
                       onChange={(e) => setSkipTlsVerify(e.target.checked)}
                     />
                   }
-                  label="Skip TLS verification when fetching JWKS (trusted internal only)"
+                  label={t("Skip TLS verification when fetching JWKS (trusted internal only)")}
                 />
               </>
             )}
@@ -487,7 +484,7 @@ export function ManageIdentityProviderDialog({
 
           {!managedMode && (
           <Stack spacing={1}>
-            <Typography variant="body2">Run this command:</Typography>
+            <Typography variant="body2">{t("Run this command:")}</Typography>
             <Box
               sx={{
                 position: "relative",
@@ -503,12 +500,12 @@ export function ManageIdentityProviderDialog({
               }}
             >
               <Box sx={{ position: "absolute", top: 6, right: 6, display: "flex", gap: 0.5 }}>
-                <Tooltip title={showToken ? "Hide token" : "Show token"}>
+                <Tooltip title={showToken ? t("Hide token") : t("Show token")}>
                   <IconButton size="small" onClick={handleToggleToken} sx={{ color: "grey.400" }}>
                     {showToken ? <EyeOff size={16} /> : <Eye size={16} />}
                   </IconButton>
                 </Tooltip>
-                <Tooltip title={copied ? "Copied!" : "Copy"}>
+                <Tooltip title={copied ? t("Copied!") : t("Copy")}>
                   <IconButton
                     size="small"
                     onClick={handleCopy}
@@ -521,21 +518,20 @@ export function ManageIdentityProviderDialog({
               {displayScript}
             </Box>
             <Typography variant="caption" color="text.secondary">
-              Your access token will be substituted when you copy.
+              {t("Your access token will be substituted when you copy.")}
             </Typography>
           </Stack>
           )}
 
           {!managedMode && (
             <Alert severity="info">
-              Once the script completes, the list reflects the change. The script is idempotent —
-              safe to re-run.
+              {t("Once the script completes, the list reflects the change. The script is idempotent — safe to re-run.")}
             </Alert>
           )}
 
           <Box display="flex" justifyContent="flex-end" gap={1}>
             <Button variant="outlined" color="inherit" onClick={onClose}>
-              {managedMode ? "Cancel" : "Close"}
+              {managedMode ? t("Cancel") : t("Close")}
             </Button>
             {managedMode && (
               <Button
@@ -546,11 +542,11 @@ export function ManageIdentityProviderDialog({
               >
                 {isSubmitting
                   ? isDelete
-                    ? "Removing…"
-                    : "Saving…"
+                    ? t("Removing…")
+                    : t("Saving…")
                   : isDelete
-                    ? "Remove"
-                    : "Add"}
+                    ? t("Remove")
+                    : t("Add")}
               </Button>
             )}
           </Box>

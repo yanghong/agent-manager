@@ -36,9 +36,10 @@ import {
   useFormValidation,
 } from "@agent-management-platform/views";
 import { useUpdateGateway } from "@agent-management-platform/api-client";
-import type {
-  GatewayResponse,
-  UpdateGatewayRequest,
+import {
+  t,
+  type GatewayResponse,
+  type UpdateGatewayRequest,
 } from "@agent-management-platform/types";
 import { editGatewaySchema, type EditGatewayFormValues } from "../form/schema";
 
@@ -140,7 +141,7 @@ export function EditGatewayDrawer({
 
   const errorMessage = useMemo(() => {
     if (updateError) {
-      return (updateError as Error)?.message ?? "Failed to update gateway";
+      return (updateError as Error)?.message ?? t("Failed to update gateway");
     }
     return null;
   }, [updateError]);
@@ -152,7 +153,7 @@ export function EditGatewayDrawer({
     <DrawerWrapper open={open} onClose={onClose}>
       <DrawerHeader
         icon={<Edit size={24} />}
-        title="Edit Gateway"
+        title={t("Edit Gateway")}
         onClose={onClose}
       />
       <DrawerContent>
@@ -173,10 +174,10 @@ export function EditGatewayDrawer({
             </Collapse>
 
             <Form.Section>
-              <Form.Header>Gateway Details</Form.Header>
+              <Form.Header>{t("Gateway Details")}</Form.Header>
               <Form.Stack spacing={2}>
                 <FormControl fullWidth error={Boolean(errors.displayName)}>
-                  <FormLabel required>Display Name</FormLabel>
+                  <FormLabel required>{t("Display Name")}</FormLabel>
                   <TextField
                     fullWidth
                     size="small"
@@ -184,7 +185,7 @@ export function EditGatewayDrawer({
                     onChange={(e) =>
                       handleFieldChange("displayName", e.target.value)
                     }
-                    placeholder="e.g., Production Gateway"
+                    placeholder={t("e.g., Production Gateway")}
                     error={Boolean(errors.displayName)}
                     helperText={errors.displayName}
                     disabled={isPending}
@@ -200,7 +201,7 @@ export function EditGatewayDrawer({
                 onClick={onClose}
                 disabled={isPending}
               >
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button
                 type="submit"
@@ -208,7 +209,7 @@ export function EditGatewayDrawer({
                 color="primary"
                 disabled={isPending}
               >
-                {isPending ? "Saving..." : "Save"}
+                {isPending ? t("Saving...") : t("Save")}
               </Button>
             </Box>
           </Stack>

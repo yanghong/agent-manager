@@ -25,6 +25,7 @@ import {
   useParams,
 } from "react-router-dom";
 import {
+  t,
   absoluteRouteMap,
   type GatewayResponse,
 } from "@agent-management-platform/types";
@@ -55,7 +56,7 @@ export const GatewaysOrganization: React.FC = () => {
         <Route
           index
           element={
-            <PageLayout title="Gateways" disableIcon>
+            <PageLayout title={t("Gateways")} disableIcon>
               <AIGatewaysTable onEditGateway={handleEditGateway} />
             </PageLayout>
           }

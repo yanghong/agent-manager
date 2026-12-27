@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { Stack, Typography, IconButton, Box, Collapse } from "@wso2/oxygen-ui";
 import { ChevronRight, ChevronDown } from "@wso2/oxygen-ui-icons-react";
 import { useState } from "react";
@@ -128,7 +129,7 @@ function TreeNode({ data, keyName, level = 0 }: TreeNodeProps) {
             sx={{ fontStyle: "italic" }}
             color="text.secondary"
           >
-            {entries.length} {isArray ? "items" : "properties"}
+            {entries.length} {isArray ? t("items") : t("properties")}
           </Typography>
         )}
         {(isEmpty || !isExpanded) && (

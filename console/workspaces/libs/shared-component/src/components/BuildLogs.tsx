@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { getConsoleLocale, t } from "@agent-management-platform/types";
 import {
   useGetBuild,
   useGetBuildLogs,
@@ -29,6 +30,7 @@ import { Clock, FileText, Logs } from "@wso2/oxygen-ui-icons-react";
 import { Alert, Box, Skeleton, Stack, Typography } from "@wso2/oxygen-ui";
 import { BuildSteps } from "./BuildSteps";
 import { formatDistanceToNow } from "date-fns";
+import { zhCN } from "date-fns/locale/zh-CN";
 
 import { getErrorMessage } from "../utils/errorHelpers";
 import { useMemo, useState } from "react";
@@ -94,32 +96,32 @@ export function BuildLogs({
   const getEmptyStateMessage = () => {
     if (error) {
       return {
-        title: "Unable to Load Logs",
+        title: t("Unable to Load Logs"),
         subtitle:
-          "There was an error retrieving the logs. Please try refreshing. If the issue persists, contact support.",
+          t("There was an error retrieving the logs. Please try refreshing. If the issue persists, contact support."),
       };
     }
 
     if (build?.status === "Running" || build?.status === "Pending") {
       return {
-        title: "Logs Being Generated",
+        title: t("Logs Being Generated"),
         subtitle:
-          "Build is in progress. Logs will appear shortly. Try refreshing in a few moments.",
+          t("Build is in progress. Logs will appear shortly. Try refreshing in a few moments."),
       };
     }
 
     if (build?.status === "Failed") {
       return {
-        title: "Unable to Retrieve Logs",
+        title: t("Unable to Retrieve Logs"),
         subtitle:
-          "The build logs could not be loaded. Please try refreshing or check back later.",
+          t("The build logs could not be loaded. Please try refreshing or check back later."),
       };
     }
 
     return {
-      title: "Logs Not Loaded",
+      title: t("Logs Not Loaded"),
       subtitle:
-        "Build logs are not currently available. Please try refreshing the page. If the issue persists, there may be a temporary system issue.",
+        t("Build logs are not currently available. Please try refreshing the page. If the issue persists, there may be a temporary system issue."),
     };
   };
 
@@ -134,7 +136,7 @@ export function BuildLogs({
     <Stack direction="column" height="100%">
       <DrawerHeader
         icon={<Logs size={24} />}
-        title="Build Details"
+        title={t("Build Details")}
         onClose={onClose}
         isFullscreen={isFullscreen}
         onToggleFullscreen={handleToggleFullscreen}
@@ -145,7 +147,12 @@ export function BuildLogs({
             <Stack direction="row" gap={1} alignItems="center">
               <Clock size={16} />
               <Typography variant="body2" color="text.secondary">
-                Triggered {formatDistanceToNow(new Date(build.startedAt), { addSuffix: true })}
+                {t("Triggered {value1}", {
+                  value1: formatDistanceToNow(new Date(build.startedAt), {
+                    addSuffix: true,
+                    locale: getConsoleLocale() === "zh-CN" ? zhCN : undefined,
+                  }),
+                })}
               </Typography>
             </Stack>
           )}

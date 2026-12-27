@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { useCallback } from "react";
 import { Trash } from "@wso2/oxygen-ui-icons-react";
 import { useDeleteAgentKindVersion } from "@agent-management-platform/api-client";
@@ -37,9 +38,9 @@ export function useDeleteVersionAction(
 
   const confirmDeleteVersion = useCallback((versionTag: string) => {
     addConfirmation({
-      title: "Delete Version",
-      description: `Are you sure you want to delete version "${versionTag}"? This action cannot be undone.`,
-      confirmButtonText: "Delete",
+      title: t("Delete Version"),
+      description: t("Are you sure you want to delete version \"{value1}\"? This action cannot be undone.", { value1: versionTag }),
+      confirmButtonText: t("Delete"),
       confirmButtonColor: "error",
       confirmButtonIcon: <Trash size={16} />,
       onConfirm: () => deleteAgentKindVersion(

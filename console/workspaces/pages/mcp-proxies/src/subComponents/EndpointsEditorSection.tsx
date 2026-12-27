@@ -18,7 +18,7 @@
 import { useCallback, useMemo } from "react";
 import { Box, Button, Stack, Tooltip, Typography } from "@wso2/oxygen-ui";
 import { Plus } from "@wso2/oxygen-ui-icons-react";
-import type { Environment } from "@agent-management-platform/types";
+import { t, type Environment } from "@agent-management-platform/types";
 import { EndpointFormFields, type EndpointDraft } from "./EndpointFormFields";
 import { EndpointRow } from "./EndpointRow";
 
@@ -213,7 +213,7 @@ export function EndpointsEditorSection({
           <Tooltip
             title={
               noEnvironmentsLeft
-                ? "All environments already have an endpoint."
+                ? t("All environments already have an endpoint.")
                 : ""
             }
             disableHoverListener={!noEnvironmentsLeft}
@@ -225,7 +225,7 @@ export function EndpointsEditorSection({
                 onClick={() => onAddOpenChange(true)}
                 disabled={noEnvironmentsLeft || environments.length === 0}
               >
-                Add Endpoint
+                {t("Add Endpoint")}
               </Button>
             </span>
           </Tooltip>
@@ -234,8 +234,10 @@ export function EndpointsEditorSection({
 
       {environments.length > 1 ? (
         <Typography variant="caption" color="text.secondary">
-          {usedEnvIds.size} of {environments.length} environments have an
-          endpoint.
+          {t("{assigned} of {total} environments have an endpoint.", {
+            assigned: usedEnvIds.size,
+            total: environments.length,
+          })}
         </Typography>
       ) : null}
     </>

@@ -42,11 +42,12 @@ import {
   useCreateMCPProxyScope,
   useUpdateAgentIdentityRole,
 } from "@agent-management-platform/api-client";
-import type {
-  AgentIdentityRoleListResponse,
-  Environment,
-  MCPProxyScopeResponse,
-  ThunderRole,
+import {
+  t,
+  type AgentIdentityRoleListResponse,
+  type Environment,
+  type MCPProxyScopeResponse,
+  type ThunderRole,
 } from "@agent-management-platform/types";
 import { z } from "zod";
 
@@ -68,10 +69,10 @@ const createScopeSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(1, "Name is required")
+    .min(1, t("Name is required"))
     .regex(
       SCOPE_ACTION_PATTERN,
-      "Only letters, numbers, '.', '_' and '-' are allowed (max 100 characters)",
+      t("Only letters, numbers, '.', '_' and '-' are allowed (max 100 characters)"),
     ),
   description: z.string().trim().optional(),
 });
@@ -205,7 +206,7 @@ export function CreateScopeDrawer({
           },
         });
       } catch {
-        setSubmitError("Failed to create scope. Please try again.");
+        setSubmitError(t("Failed to create scope. Please try again."));
         return;
       }
 
@@ -267,7 +268,7 @@ export function CreateScopeDrawer({
 
   return (
     <DrawerWrapper open={open} onClose={onClose}>
-      <DrawerHeader icon={<Plus size={24} />} title="Create Scope" onClose={onClose} />
+      <DrawerHeader icon={<Plus size={24} />} title={t("Create Scope")} onClose={onClose} />
       <DrawerContent>
         <form onSubmit={handleSubmit}>
           <Stack spacing={3}>
@@ -278,20 +279,17 @@ export function CreateScopeDrawer({
             )}
 
             <Typography variant="body2" color="text.secondary">
-              A scope is a named permission callers must hold to invoke the
-              tools it&apos;s attached to. Leave the tools empty to declare the
-              scope now and bind it later — until then it is grantable to roles
-              but required by no tool.
+              {t("A scope is a named permission callers must hold to invoke the tools it's attached to. Leave the tools empty to declare the scope now and bind it later — until then it is grantable to roles but required by no tool.")}
             </Typography>
 
             <FormControl fullWidth error={Boolean(errors.name)}>
-              <FormLabel required>Name</FormLabel>
+              <FormLabel required>{t("Name")}</FormLabel>
               <TextField
                 fullWidth
                 size="small"
                 value={formData.name}
                 onChange={(e) => handleFieldChange("name", e.target.value)}
-                placeholder="e.g., read-only"
+                placeholder={t("e.g., read-only")}
                 error={Boolean(errors.name)}
                 helperText={errors.name}
                 disabled={isSubmitting}
@@ -299,7 +297,7 @@ export function CreateScopeDrawer({
             </FormControl>
 
             <FormControl fullWidth error={Boolean(errors.description)}>
-              <FormLabel>Description</FormLabel>
+              <FormLabel>{t("Description")}</FormLabel>
               <TextField
                 fullWidth
                 size="small"
@@ -314,7 +312,7 @@ export function CreateScopeDrawer({
             </FormControl>
 
             <FormControl fullWidth>
-              <FormLabel>Tools</FormLabel>
+              <FormLabel>{t("Tools")}</FormLabel>
               <Autocomplete
                 multiple
                 size="small"
@@ -350,7 +348,7 @@ export function CreateScopeDrawer({
                         >
                           <ShieldX size={14} />
                           <Typography component="span" variant="caption">
-                            Blocked by Manage Tools
+                            {t("Blocked by Manage Tools")}
                           </Typography>
                         </Stack>
                       </Stack>
@@ -363,9 +361,9 @@ export function CreateScopeDrawer({
                   ))
                 }
                 renderInput={(params) => (
-                  <TextField {...params} placeholder="Search tools..." />
+                  <TextField {...params} placeholder={t("Search tools...")} />
                 )}
-                noOptionsText="No tools discovered on this endpoint"
+                noOptionsText={t("No tools discovered on this endpoint")}
                 disabled={isSubmitting}
               />
             </FormControl>
@@ -373,12 +371,12 @@ export function CreateScopeDrawer({
             <Stack spacing={1.5}>
               <FormLabel>
                 {environments.length > 1
-                  ? "Assigned Roles for each environment"
-                  : "Assigned Roles"}
+                  ? t("Assigned Roles for each environment")
+                  : t("Assigned Roles")}
               </FormLabel>
               {environments.length === 0 ? (
                 <Typography variant="body2" color="text.secondary">
-                  This endpoint isn&apos;t deployed to any environment yet.
+                  {t("This endpoint isn't deployed to any environment yet.")}
                 </Typography>
               ) : (
                 environments.map((env, index) => (
@@ -407,12 +405,12 @@ export function CreateScopeDrawer({
                         ))
                       }
                       renderInput={(params) => (
-                        <TextField {...params} placeholder="Search roles..." />
+                        <TextField {...params} placeholder={t("Search roles...")} />
                       )}
                       noOptionsText={
                         roleQueries[index]?.isError
-                          ? "Failed to load roles"
-                          : "No roles available"
+                          ? t("Failed to load roles")
+                          : t("No roles available")
                       }
                       disabled={isSubmitting}
                     />
@@ -420,8 +418,7 @@ export function CreateScopeDrawer({
                 ))
               )}
               <Typography variant="caption" color="text.secondary">
-                Roles to grant this scope to, per environment this MCP Server is
-                deployed to.
+                {t("Roles to grant this scope to, per environment this MCP Server is deployed to.")}
               </Typography>
             </Stack>
 
@@ -432,7 +429,7 @@ export function CreateScopeDrawer({
                 onClick={onClose}
                 disabled={isSubmitting}
               >
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button
                 type="submit"
@@ -440,7 +437,7 @@ export function CreateScopeDrawer({
                 color="primary"
                 disabled={!isValid || isSubmitting}
               >
-                {isSubmitting ? "Creating..." : "Create Scope"}
+                {isSubmitting ? t("Creating...") : t("Create Scope")}
               </Button>
             </Box>
           </Stack>

@@ -17,10 +17,11 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type {
-  LLMProviderResponse,
-  RouteException,
-  UpdateLLMProviderRequest,
+import {
+  t,
+  type LLMProviderResponse,
+  type RouteException,
+  type UpdateLLMProviderRequest,
 } from "@agent-management-platform/types";
 import {
   AccessControlPanel,
@@ -118,7 +119,7 @@ export function LLMProviderAccessControlTab({
   useEffect(() => {
     if (specError) {
       setStatus({
-        message: "Failed to load OpenAPI spec.",
+        message: t("Failed to load OpenAPI spec."),
         severity: "error",
       });
     }
@@ -224,12 +225,12 @@ export function LLMProviderAccessControlTab({
         openapi: openapiText,
       };
       setStatus({
-        message: "Access control updated successfully.",
+        message: t("Access control updated successfully."),
         severity: "success",
       });
     } catch {
       setStatus({
-        message: "Failed to update access control.",
+        message: t("Failed to update access control."),
         severity: "error",
       });
     }
@@ -242,19 +243,19 @@ export function LLMProviderAccessControlTab({
         const imported = parseOpenApiText(text);
         if (!imported.length) {
           setStatus({
-            message: "No resources found in specification.",
+            message: t("No resources found in specification."),
             severity: "error",
           });
           return;
         }
         setOpenapiText(text);
         setStatus({
-          message: "Specification imported. Click Save to apply.",
+          message: t("Specification imported. Click Save to apply."),
           severity: "success",
         });
       } catch {
         setStatus({
-          message: "Failed to import specification.",
+          message: t("Failed to import specification."),
           severity: "error",
         });
       }
@@ -308,8 +309,8 @@ export function LLMProviderAccessControlTab({
       onClearStatus={() => setStatus(null)}
       showImportButton
       onImportSpec={handleImportSpec}
-      availableEmptyTitle="No available resources"
-      availableEmptyDescription="Import a specification or use a template with OpenAPI to see resources here."
+      availableEmptyTitle={t("No available resources")}
+      availableEmptyDescription={t("Import a specification or use a template with OpenAPI to see resources here.")}
     />
   );
 }

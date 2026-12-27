@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { zhCN } from "date-fns/locale/zh-CN";
 import React from "react";
 import {
     Box,
@@ -29,6 +30,7 @@ import {
 } from "@wso2/oxygen-ui";
 import { CheckCircle, ExternalLink, GitHub, XCircle } from "@wso2/oxygen-ui-icons-react";
 import {
+    t, getConsoleLocale,
     BUILD_STATUS_COLOR_MAP,
     type Build,
     type BuildResponse,
@@ -61,6 +63,17 @@ function buildRepoTreeUrl(url: string, branch: string, appPath: string | null): 
     return `${url}/tree/${branch}`;
 }
 
+const buildStatusLabels: Record<string, string> = {
+    Completed: t("Completed"),
+    Succeeded: t("Succeeded"),
+    Running: t("Running"),
+    Pending: t("Pending"),
+    Failed: t("Failed"),
+    Triggered: t("Triggered"),
+    InProgress: t("InProgress"),
+    Cancelled: t("Cancelled"),
+};
+
 function statusTextColor(status?: BuildStatus): string {
     const color = status ? BUILD_STATUS_COLOR_MAP[status] : undefined;
     return color && color !== "default" ? `${color}.main` : "text.secondary";
@@ -92,7 +105,7 @@ function SourceInfo({
 }: SourceInfoProps) {
     return (
         <>
-            <UppercaseCaptionLabel sx={{ flexShrink: 0 }}>Source</UppercaseCaptionLabel>
+            <UppercaseCaptionLabel sx={{ flexShrink: 0 }}>{t("Source")}</UppercaseCaptionLabel>
 
             <GitHub size={14} style={{ flexShrink: 0 }} />
 
@@ -117,7 +130,7 @@ function SourceInfo({
                     rel="noopener noreferrer"
                     onClick={(e) => e.stopPropagation()}
                     sx={{ p: 0.25, flexShrink: 0 }}
-                    aria-label="Open source repository"
+                    aria-label={t("Open source repository")}
                 >
                     <ExternalLink size={13} />
                 </IconButton>
@@ -151,14 +164,14 @@ function BuildStatusInfo({ isBuildsLoading, latestBuild }: BuildStatusInfoProps)
     if (!latestBuild) {
         return (
             <Typography variant="body2" color="text.secondary" sx={{ flexShrink: 0 }}>
-                No builds yet
+                {t("No builds yet")}
             </Typography>
         );
     }
 
     return (
         <Tooltip
-            title={`Triggered ${formatDistanceToNow(new Date(latestBuild.startedAt), { addSuffix: true })}`}
+            title={t("Triggered {value1}", { value1: formatDistanceToNow(new Date(latestBuild.startedAt), { addSuffix: true, locale: getConsoleLocale() === "zh-CN" ? zhCN : undefined }) })}
         >
             <Box
                 display="flex"
@@ -168,7 +181,9 @@ function BuildStatusInfo({ isBuildsLoading, latestBuild }: BuildStatusInfoProps)
             >
                 <BuildStatusIcon status={latestBuild.status} />
                 <Typography variant="body2" fontWeight={600} color="inherit">
-                    {latestBuild.status}
+                    {latestBuild.status && (
+                        buildStatusLabels[latestBuild.status] ?? latestBuild.status
+                    )}
                 </Typography>
             </Box>
         </Tooltip>
@@ -219,7 +234,7 @@ export const AgentInfoCard: React.FC<AgentInfoCardProps> = ({
                 </Box>
 
                 <Typography variant="body2" color="text.secondary" sx={{ flexShrink: 0 }}>
-                    Latest Build:
+                    {t("Latest Build:")}
                 </Typography>
 
                 <Box

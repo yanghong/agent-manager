@@ -20,10 +20,7 @@ import {
   useGetAgent,
   useListEnvironmentIdentityProviders,
 } from "@agent-management-platform/api-client";
-import type {
-  ConfigurationResponse,
-  UpdateAgentDeploySettingsRequest,
-} from "@agent-management-platform/types";
+import { t, type ConfigurationResponse, type UpdateAgentDeploySettingsRequest } from "@agent-management-platform/types";
 import {
   Accordion,
   AccordionDetails,
@@ -272,9 +269,9 @@ export const SecurityConfigSections = forwardRef<SecurityConfigHandle, SecurityC
       <>
         {/* ── CORS ─────────────────────────────────────────────────── */}
         <Form.Section>
-          <Form.Header>CORS Configuration</Form.Header>
+          <Form.Header>{t('CORS Configuration')}</Form.Header>
           <Form.Subheader>
-            Control which origins, methods, and headers may access this endpoint.
+            {t('Control which origins, methods, and headers may access this endpoint.')}
           </Form.Subheader>
           <Form.Stack spacing={1}>
             <FormControlLabel
@@ -285,7 +282,7 @@ export const SecurityConfigSections = forwardRef<SecurityConfigHandle, SecurityC
                   disabled={disabled}
                 />
               }
-              label="Enable CORS"
+              label={t('Enable CORS')}
             />
             <Collapse in={corsEnabled}>
               <Accordion
@@ -300,7 +297,7 @@ export const SecurityConfigSections = forwardRef<SecurityConfigHandle, SecurityC
                 }}
               >
                 <AccordionSummary expandIcon={<ChevronDown size={16} />}>
-                  <Typography variant="body2">Advanced</Typography>
+                  <Typography variant="body2">{t('Advanced')}</Typography>
                 </AccordionSummary>
                 <AccordionDetails>
                   <Form.Stack spacing={2}>
@@ -321,7 +318,7 @@ export const SecurityConfigSections = forwardRef<SecurityConfigHandle, SecurityC
                             disabled={disabled}
                           />
                         }
-                        label="Allow all origins"
+                        label={t('Allow all origins')}
                       />
                       <FormControlLabel
                         control={
@@ -331,12 +328,12 @@ export const SecurityConfigSections = forwardRef<SecurityConfigHandle, SecurityC
                             disabled={disabled || hasWildcardOrigin}
                           />
                         }
-                        label="Allow credentials"
+                        label={t('Allow credentials')}
                       />
                     </Box>
                     {!corsAllowAll && (
                       <FormControl fullWidth>
-                        <FormLabel>Allowed origins</FormLabel>
+                        <FormLabel>{t('Allowed origins')}</FormLabel>
                         <Autocomplete
                           multiple
                           freeSolo
@@ -354,13 +351,13 @@ export const SecurityConfigSections = forwardRef<SecurityConfigHandle, SecurityC
                             ))
                           }
                           renderInput={(params) => (
-                            <TextField {...params} size="small" placeholder="Add origin and press Enter" />
+                            <TextField {...params} size="small" placeholder={t('Add origin and press Enter')} />
                           )}
                         />
                       </FormControl>
                     )}
                     <FormControl fullWidth>
-                      <FormLabel>Allowed methods</FormLabel>
+                      <FormLabel>{t('Allowed methods')}</FormLabel>
                       <Autocomplete
                         multiple
                         freeSolo
@@ -378,12 +375,12 @@ export const SecurityConfigSections = forwardRef<SecurityConfigHandle, SecurityC
                           ))
                         }
                         renderInput={(params) => (
-                          <TextField {...params} size="small" placeholder="Add method and press Enter" />
+                          <TextField {...params} size="small" placeholder={t('Add method and press Enter')} />
                         )}
                       />
                     </FormControl>
                     <FormControl fullWidth>
-                      <FormLabel>Allowed headers</FormLabel>
+                      <FormLabel>{t('Allowed headers')}</FormLabel>
                       <Autocomplete
                         multiple
                         freeSolo
@@ -401,7 +398,7 @@ export const SecurityConfigSections = forwardRef<SecurityConfigHandle, SecurityC
                           ))
                         }
                         renderInput={(params) => (
-                          <TextField {...params} size="small" placeholder="Add header and press Enter" />
+                          <TextField {...params} size="small" placeholder={t('Add header and press Enter')} />
                         )}
                       />
                     </FormControl>
@@ -414,9 +411,9 @@ export const SecurityConfigSections = forwardRef<SecurityConfigHandle, SecurityC
 
         {/* ── Endpoint Authentication ──────────────────────────────── */}
         <Form.Section>
-          <Form.Header>Endpoint Authentication</Form.Header>
+          <Form.Header>{t('Endpoint Authentication')}</Form.Header>
           <Form.Subheader>
-            Choose how callers authenticate against this agent endpoint.
+            {t('Choose how callers authenticate against this agent endpoint.')}
           </Form.Subheader>
           <Form.Stack spacing={1}>
             <FormControl>
@@ -433,12 +430,12 @@ export const SecurityConfigSections = forwardRef<SecurityConfigHandle, SecurityC
                 <FormControlLabel
                   value="none"
                   control={<Radio disabled={disabled} />}
-                  label="No authentication"
+                  label={t('No authentication')}
                 />
                 <FormControlLabel
                   value="apikey"
                   control={<Radio disabled={disabled} />}
-                  label="API key"
+                  label={t('API key')}
                 />
                 <FormControlLabel
                   value="oauth"
@@ -446,7 +443,7 @@ export const SecurityConfigSections = forwardRef<SecurityConfigHandle, SecurityC
                   label={
                     hasIdentityProviders
                       ? "OAuth"
-                      : "OAuth — configure an identity provider first"
+                      : t('OAuth — configure an identity provider first')
                   }
                 />
               </RadioGroup>
@@ -454,7 +451,7 @@ export const SecurityConfigSections = forwardRef<SecurityConfigHandle, SecurityC
 
             <Collapse in={authMode === "apikey"}>
               <FormControl fullWidth sx={{ mt: 1 }}>
-                <FormLabel>Header</FormLabel>
+                <FormLabel>{t('Header')}</FormLabel>
                 <TextField value="X-API-Key" size="small" fullWidth disabled />
               </FormControl>
             </Collapse>
@@ -464,13 +461,12 @@ export const SecurityConfigSections = forwardRef<SecurityConfigHandle, SecurityC
                 {!hasIdentityProviders && (
                   <Alert severity="warning">
                     <Typography variant="caption">
-                      No identity providers for this environment. Add one under Security &rarr;
-                      Identity Providers first.
+                      {t('No identity providers for this environment. Add one under Security → Identity Providers first.')}
                     </Typography>
                   </Alert>
                 )}
                 <FormControl fullWidth error={oauthInvalid}>
-                  <FormLabel required>Identity Providers</FormLabel>
+                  <FormLabel required>{t('Identity Providers')}</FormLabel>
                   <Autocomplete
                     multiple
                     options={identityProviderOptions}
@@ -492,17 +488,17 @@ export const SecurityConfigSections = forwardRef<SecurityConfigHandle, SecurityC
                         {...params}
                         size="small"
                         error={oauthInvalid}
-                        placeholder={oauthIssuers.length === 0 ? "Select identity providers" : ""}
+                        placeholder={oauthIssuers.length === 0 ? t('Select identity providers') : ""}
                       />
                     )}
                   />
                   {oauthInvalid && (
-                    <FormHelperText>Select at least one identity provider.</FormHelperText>
+                    <FormHelperText>{t('Select at least one identity provider.')}</FormHelperText>
                   )}
                 </FormControl>
 
                 <FormControl fullWidth>
-                  <FormLabel>Audiences</FormLabel>
+                  <FormLabel>{t('Audiences')}</FormLabel>
                   <Autocomplete
                     multiple
                     freeSolo
@@ -525,20 +521,19 @@ export const SecurityConfigSections = forwardRef<SecurityConfigHandle, SecurityC
                         {...params}
                         size="small"
                         placeholder={
-                          oauthAudiences.length === 0 ? "Add accepted audience (aud) values" : ""
+                          oauthAudiences.length === 0 ? t('Add accepted audience (aud) values') : ""
                         }
                       />
                     )}
                   />
                   <FormHelperText>
-                    Accepted token audiences (aud claim). Leave empty to disable audience
-                    validation.
+                    {t('Accepted token audiences (aud claim). Leave empty to disable audience validation.')}
                   </FormHelperText>
                 </FormControl>
 
                 <Box display="flex" gap={2}>
                   <FormControl fullWidth>
-                    <FormLabel>Header name</FormLabel>
+                    <FormLabel>{t('Header name')}</FormLabel>
                     <TextField
                       size="small"
                       fullWidth
@@ -549,7 +544,7 @@ export const SecurityConfigSections = forwardRef<SecurityConfigHandle, SecurityC
                     />
                   </FormControl>
                   <FormControl fullWidth>
-                    <FormLabel>Auth header prefix</FormLabel>
+                    <FormLabel>{t('Auth header prefix')}</FormLabel>
                     <TextField
                       size="small"
                       fullWidth
@@ -569,29 +564,28 @@ export const SecurityConfigSections = forwardRef<SecurityConfigHandle, SecurityC
                       disabled={disabled}
                     />
                   }
-                  label="Forward token to upstream"
+                  label={t('Forward token to upstream')}
                 />
                 <Typography variant="caption" color="text.secondary" sx={{ mt: -1 }}>
-                  Forward the token header to the upstream service after validation. Disable to
-                  strip it before proxying.
+                  {t('Forward the token header to the upstream service after validation. Disable to strip it before proxying.')}
                 </Typography>
               </Form.Stack>
             </Collapse>
           </Form.Stack>
         </Form.Section>
         <Form.Section>
-          <Form.Header>Request Timeout</Form.Header>
+          <Form.Header>{t('Request Timeout')}</Form.Header>
           <Form.Subheader>
-            Maximum duration an active connection can stay open between the agent and client
+            {t('Maximum duration an active connection can stay open between the agent and client')}
           </Form.Subheader>
           <Grid container spacing={2}>
             <Grid size={{ xs: 12, sm: 6 }}>
               <FormControl fullWidth size="small" error={timeoutInvalid}>
-                <FormLabel>Duration</FormLabel>
+                <FormLabel>{t('Duration')}</FormLabel>
                 <TextField
                   size="small"
                   type="number"
-                  placeholder="e.g. 30"
+                  placeholder={t('e.g. 30')}
                   value={timeoutDuration}
                   onChange={(e) => setTimeoutDuration(e.target.value)}
                   onBlur={handleTimeoutBlur}
@@ -599,8 +593,7 @@ export const SecurityConfigSections = forwardRef<SecurityConfigHandle, SecurityC
                   error={timeoutInvalid}
                   helperText={
                     timeoutInvalid
-                      ? `Enter a duration between ${MIN_RESILIENCE_TIMEOUT_SECONDS}s and `
-                        + `${MAX_RESILIENCE_TIMEOUT_SECONDS / 60}m`
+                      ? t('Enter a duration between {min}s and {max}m', { min: MIN_RESILIENCE_TIMEOUT_SECONDS, max: MAX_RESILIENCE_TIMEOUT_SECONDS / 60 })
                       : undefined
                   }
                   slotProps={{ input: { inputProps: { min: 1, step: 1 } } }}
@@ -609,15 +602,15 @@ export const SecurityConfigSections = forwardRef<SecurityConfigHandle, SecurityC
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
               <FormControl fullWidth size="small">
-                <FormLabel>Unit</FormLabel>
+                <FormLabel>{t('Unit')}</FormLabel>
                 <Select
                   size="small"
                   value={timeoutUnit}
                   onChange={(e) => setTimeoutUnit(e.target.value as TimeoutUnit)}
                   disabled={disabled}
                 >
-                  <MenuItem value="seconds">Seconds</MenuItem>
-                  <MenuItem value="minutes">Minutes</MenuItem>
+                  <MenuItem value="seconds">{t('Seconds')}</MenuItem>
+                  <MenuItem value="minutes">{t('Minutes')}</MenuItem>
                 </Select>
               </FormControl>
             </Grid>

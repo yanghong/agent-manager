@@ -17,6 +17,7 @@
  */
 
 
+import { zhCN } from "date-fns/locale/zh-CN";
 import React, { useMemo, useState } from "react";
 import { formatDistanceToNow } from "date-fns";
 import { Link, generatePath, useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -34,7 +35,7 @@ import {
   Typography,
 } from "@wso2/oxygen-ui";
 import { PageLayout, DescriptionCard, PageMetaItem } from "@agent-management-platform/views";
-import { absoluteRouteMap } from "@agent-management-platform/types";
+import { t, getConsoleLocale, absoluteRouteMap } from "@agent-management-platform/types";
 import { LabelChips, SwaggerSpecViewer, parseOpenApiSpecContent } from "@agent-management-platform/shared-component";
 import { useGetAgentKind, useGetBuild, useListKindAgents, useListProjects, useGetAgentKindVersion } from "@agent-management-platform/api-client";
 import { SectionCard } from "./SectionCard";
@@ -151,8 +152,8 @@ export const CatalogKindDetails: React.FC = () => {
 
   if (isLoading) {
     return (
-      <PageLayout title={kindId ?? "Agent Kind Details"} backHref={backHref}
-        backLabel="Back to Agent Catalog" variant="card" avatar={KIND_AVATAR}>
+      <PageLayout title={kindId ?? t("Agent Kind Details")} backHref={backHref}
+        backLabel={t("Back to Agent Catalog")} variant="card" avatar={KIND_AVATAR}>
         <Box sx={{ p: 2 }}>
           <Skeleton variant="rounded" height={32} sx={{ mb: 2, maxWidth: 320 }} />
           <Skeleton variant="rounded" height={48} sx={{ mb: 1 }} />
@@ -165,34 +166,34 @@ export const CatalogKindDetails: React.FC = () => {
 
   if (!kind) {
     return (
-      <PageLayout title="Agent Kind Details" backHref={backHref}
-        backLabel="Back to Agent Catalog" variant="card" avatar={KIND_AVATAR}>
-        <Alert severity="error">Agent kind &quot;{kindId}&quot; was not found.</Alert>
+      <PageLayout title={t("Agent Kind Details")} backHref={backHref}
+        backLabel={t("Back to Agent Catalog")} variant="card" avatar={KIND_AVATAR}>
+        <Alert severity="error">{t("Agent kind \"")}{kindId}{t("\" was not found.")}</Alert>
       </PageLayout>
     );
   }
 
   const releasedLabel = selectedVersion
-    ? `Released on ${new Date(selectedVersion.createdAt).toLocaleDateString(undefined,
-      { year: "numeric", month: "long", day: "numeric" })}`
+    ? t("Released on {value1}", { value1: new Date(selectedVersion.createdAt).toLocaleDateString(getConsoleLocale(),
+      { year: "numeric", month: "long", day: "numeric" }) })
     : undefined;
 
   return (
     <PageLayout
       title={kind.displayName}
       backHref={backHref}
-      backLabel="Back to Agent Catalog"
+      backLabel={t("Back to Agent Catalog")}
       variant="card"
       avatar={KIND_AVATAR}
       meta={
         <>
           {kind.labels && Object.keys(kind.labels).length > 0 && (
-            <PageMetaItem icon={<Tag size={12} />} label="Custom tags">
+            <PageMetaItem icon={<Tag size={12} />} label={t("Custom tags")}>
               <LabelChips labels={kind.labels} />
             </PageMetaItem>
           )}
           <PageMetaItem icon={<Clock size={12} />}>
-            {releasedLabel ?? "View details of this Agent Kind."}
+            {releasedLabel ?? t("View details of this Agent Kind.")}
           </PageMetaItem>
         </>
       }
@@ -215,7 +216,7 @@ export const CatalogKindDetails: React.FC = () => {
             target="_blank"
             rel="noopener noreferrer"
           >
-            View Source Agent
+            {t("View Source Agent")}
           </Button>
         ),
         <React.Fragment key="add-instance-action">
@@ -228,7 +229,7 @@ export const CatalogKindDetails: React.FC = () => {
             aria-haspopup="true"
             aria-expanded={Boolean(addInstanceAnchorEl)}
           >
-            Add Instance
+            {t("Add Instance")}
           </Button>
           <Menu
             id="add-instance-menu"
@@ -239,7 +240,7 @@ export const CatalogKindDetails: React.FC = () => {
             transformOrigin={{ vertical: "top", horizontal: "right" }}
           >
             {isProjectsLoading ? (
-              <MenuItem disabled>Loading projects...</MenuItem>
+              <MenuItem disabled>{t("Loading projects...")}</MenuItem>
             ) : sortedProjects.length > 0 ? (
               sortedProjects.map((project) => (
                 <MenuItem key={project.name} onClick={() =>
@@ -248,7 +249,7 @@ export const CatalogKindDetails: React.FC = () => {
                 </MenuItem>
               ))
             ) : (
-              <MenuItem disabled>No projects found</MenuItem>
+              <MenuItem disabled>{t("No projects found")}</MenuItem>
             )}
           </Menu>
         </React.Fragment>,
@@ -259,20 +260,20 @@ export const CatalogKindDetails: React.FC = () => {
         {kind.description && <DescriptionCard content={kind.description} />}
 
         {/* Configuration Schema */}
-        <SectionCard title="Configuration Schema">
+        <SectionCard title={t("Configuration Schema")}>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-            Set when this version was published — publish a new version to change it.
+            {t("Set when this version was published — publish a new version to change it.")}
           </Typography>
           {selectedVersion && selectedVersion.configSchema.length > 0 ? (
             <ListingTable.Container>
               <ListingTable>
                 <ListingTable.Head>
                   <ListingTable.Row>
-                    <ListingTable.Cell width="25%">Name</ListingTable.Cell>
-                    <ListingTable.Cell width="35%">Description</ListingTable.Cell>
-                    <ListingTable.Cell width="15%">Mandatory</ListingTable.Cell>
-                    <ListingTable.Cell width="15%">Secret</ListingTable.Cell>
-                    <ListingTable.Cell width="10%">Default</ListingTable.Cell>
+                    <ListingTable.Cell width="25%">{t("Name")}</ListingTable.Cell>
+                    <ListingTable.Cell width="35%">{t("Description")}</ListingTable.Cell>
+                    <ListingTable.Cell width="15%">{t("Mandatory")}</ListingTable.Cell>
+                    <ListingTable.Cell width="15%">{t("Secret")}</ListingTable.Cell>
+                    <ListingTable.Cell width="10%">{t("Default")}</ListingTable.Cell>
                   </ListingTable.Row>
                 </ListingTable.Head>
                 <ListingTable.Body>
@@ -288,12 +289,12 @@ export const CatalogKindDetails: React.FC = () => {
                       </ListingTable.Cell>
                       <ListingTable.Cell>
                         <Typography variant="body2" color="text.secondary">
-                          {item.isMandatory ? "Yes" : "No"}
+                          {item.isMandatory ? t("Yes") : t("No")}
                         </Typography>
                       </ListingTable.Cell>
                       <ListingTable.Cell>
                         <Typography variant="body2" color="text.secondary">
-                          {item.isSecret ? "Yes" : "No"}
+                          {item.isSecret ? t("Yes") : t("No")}
                         </Typography>
                       </ListingTable.Cell>
                       <ListingTable.Cell>
@@ -307,12 +308,12 @@ export const CatalogKindDetails: React.FC = () => {
               </ListingTable>
             </ListingTable.Container>
           ) : (
-            <Alert severity="info">No configuration schema defined for this version.</Alert>
+            <Alert severity="info">{t("No configuration schema defined for this version.")}</Alert>
           )}
         </SectionCard>
 
         {/* Usage — agents deployed from this kind */}
-        <SectionCard title="Usage">
+        <SectionCard title={t("Usage")}>
           {isKindAgentsLoading ? (
             <Skeleton variant="rounded" height={120} />
           ) : kindAgents && kindAgents.length > 0 ? (
@@ -320,9 +321,9 @@ export const CatalogKindDetails: React.FC = () => {
               <ListingTable>
                 <ListingTable.Head>
                   <ListingTable.Row>
-                    <ListingTable.Cell>Agent</ListingTable.Cell>
-                    <ListingTable.Cell>Project</ListingTable.Cell>
-                    <ListingTable.Cell>Created</ListingTable.Cell>
+                    <ListingTable.Cell>{t("Agent")}</ListingTable.Cell>
+                    <ListingTable.Cell>{t("Project")}</ListingTable.Cell>
+                    <ListingTable.Cell>{t("Created")}</ListingTable.Cell>
                     <ListingTable.Cell />
                   </ListingTable.Row>
                 </ListingTable.Head>
@@ -351,7 +352,7 @@ export const CatalogKindDetails: React.FC = () => {
                         <ListingTable.Cell>
                           {agent.createdAt ? (
                             <Typography variant="body2" color="text.secondary">
-                              {formatDistanceToNow(new Date(agent.createdAt), { addSuffix: true })}
+                              {formatDistanceToNow(new Date(agent.createdAt), { addSuffix: true, locale: getConsoleLocale() === "zh-CN" ? zhCN : undefined })}
                             </Typography>
                           ) : (
                             <Typography variant="body2" color="text.secondary">—</Typography>
@@ -364,7 +365,7 @@ export const CatalogKindDetails: React.FC = () => {
                             endIcon={<ExternalLink size={16} />}
                             onClick={(e) => { e.stopPropagation(); window.open(agentHref, "_blank", "noopener,noreferrer"); }}
                           >
-                            View Agent
+                            {t("View Agent")}
                           </Button>
                         </ListingTable.Cell>
                       </ListingTable.Row>
@@ -374,12 +375,12 @@ export const CatalogKindDetails: React.FC = () => {
               </ListingTable>
             </ListingTable.Container>
           ) : (
-            <Alert severity="info">No agents are currently using this kind.</Alert>
+            <Alert severity="info">{t("No agents are currently using this kind.")}</Alert>
           )}
         </SectionCard>
 
         {/* API Specification */}
-        <SectionCard title="API Specification">
+        <SectionCard title={t("API Specification")}>
           {isVersionLoading || isBuildLoading ? (
             <Skeleton variant="rounded" height={300} />
           ) : (apiSpec ? (
@@ -391,7 +392,7 @@ export const CatalogKindDetails: React.FC = () => {
               hideAuthorizeButton
             />
           ) : (
-            <Alert severity="info">No API specification available for this version.</Alert>
+            <Alert severity="info">{t("No API specification available for this version.")}</Alert>
           ))}
         </SectionCard>
       </Stack>

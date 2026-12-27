@@ -53,7 +53,7 @@ import {
   type GuardrailDefinition,
   type GuardrailsCatalogResponse,
 } from "@agent-management-platform/api-client";
-import { globalConfig } from "@agent-management-platform/types";
+import { globalConfig, t } from "@agent-management-platform/types";
 import PolicyParameterEditor from "../PolicyParameterEditor/PolicyParameterEditor";
 import type { ParameterValues } from "../../utils/policyParameterEditor";
 import {
@@ -98,7 +98,7 @@ const PolicyDetailView: React.FC<{
     return (
       <Stack spacing={2} sx={{ mt: 1 }}>
         <Typography variant="body2" color="text.secondary">
-          Loading definition...
+          {t("Loading definition...")}
         </Typography>
         <Skeleton variant="text" width="60%" height={28} />
         <Skeleton variant="text" width="90%" height={16} />
@@ -121,7 +121,7 @@ const PolicyDetailView: React.FC<{
           startIcon={<ArrowLeft size={16} />}
           onClick={onBack}
         >
-          Back
+          {t("Back")}
         </Button>
       </Stack>
     );
@@ -133,7 +133,7 @@ const PolicyDetailView: React.FC<{
         <ListingTable.Container>
           <ListingTable.EmptyState
             illustration={<ShieldAlert size={64} />}
-            title="No definition available"
+            title={t("No definition available")}
             description={`This ${policyNoun} does not have a configuration schema.`}
           />
         </ListingTable.Container>
@@ -142,7 +142,7 @@ const PolicyDetailView: React.FC<{
           startIcon={<ArrowLeft size={16} />}
           onClick={onBack}
         >
-          Back
+          {t("Back")}
         </Button>
       </Stack>
     );
@@ -157,7 +157,7 @@ const PolicyDetailView: React.FC<{
           startIcon={<ArrowLeft size={16} />}
           onClick={onBack}
         >
-          Back
+          {t("Back")}
         </Button>
       </Box>
       <PolicyParameterEditor

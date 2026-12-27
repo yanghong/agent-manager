@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import React from 'react';
 import { Box, Typography } from '@wso2/oxygen-ui';
 
@@ -24,10 +25,10 @@ export const LLMProvidersComponent: React.FC = () => {
   return (
     <Box sx={{ p: 3 }}>
       <Typography variant="h5" gutterBottom>
-        Component-level LLM Provider management
+        {t("Component-level LLM Provider management")}
       </Typography>
       <Typography variant="body1" color="text.secondary">
-        This is an empty placeholder view for managing LLM providers at the component level.
+        {t("This is an empty placeholder view for managing LLM providers at the component level.")}
       </Typography>
     </Box>
   );

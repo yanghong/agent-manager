@@ -22,6 +22,7 @@ import {
   useListGateways,
 } from "@agent-management-platform/api-client";
 import {
+  t,
   type Environment,
   type GatewayResponse,
   type MCPServerInfoFetchResponse,
@@ -298,9 +299,9 @@ export function EndpointFormFields({
 
   const performFetch = useCallback(async () => {
     const urlValidationError = validateEndpointUrl(trimmedUrl, {
-      requiredMessage: "Enter a valid MCP Server endpoint URL.",
-      invalidMessage: "Enter a valid MCP Server endpoint URL.",
-      protocolMessage: "Enter a valid MCP Server endpoint URL.",
+      requiredMessage: t("Enter a valid MCP Server endpoint URL."),
+      invalidMessage: t("Enter a valid MCP Server endpoint URL."),
+      protocolMessage: t("Enter a valid MCP Server endpoint URL."),
     });
     if (urlValidationError) {
       setUrlError(urlValidationError);
@@ -315,13 +316,13 @@ export function EndpointFormFields({
       setAuthValue("");
       setAdvancedOpen(true);
       setAuthError(
-        "Re-enter the authentication value to re-fetch server info.",
+        t("Re-enter the authentication value to re-fetch server info."),
       );
       return;
     }
     if (Boolean(effectiveAuthHeader) !== Boolean(effectiveAuthValue)) {
       setAdvancedOpen(true);
-      setAuthError("Enter both an authentication header and value.");
+      setAuthError(t("Enter both an authentication header and value."));
       return;
     }
     setAuthError(null);
@@ -358,13 +359,13 @@ export function EndpointFormFields({
       ) {
         setAdvancedOpen(true);
         setAuthError(
-          "This server requires authentication. Enter the credentials above.",
+          t("This server requires authentication. Enter the credentials above."),
         );
       } else {
         const message =
           err instanceof Error
             ? err.message
-            : "Failed to fetch MCP server info. Please check the URL and try again.";
+            : t("Failed to fetch MCP server info. Please check the URL and try again.");
         pushSnackBar({ message, type: "error" });
       }
     }
@@ -454,18 +455,18 @@ export function EndpointFormFields({
   return (
     <Form.Stack spacing={2.5}>
       <FormControl fullWidth>
-        <FormLabel>Endpoint Name</FormLabel>
+        <FormLabel>{t("Endpoint Name")}</FormLabel>
         <TextField
           fullWidth
           value={name}
           onChange={(event) => setName(event.target.value)}
-          placeholder="Primary"
-          helperText="Optional. A handle is derived from the name (or URL) when left blank."
+          placeholder={t("Primary")}
+          helperText={t("Optional. A handle is derived from the name (or URL) when left blank.")}
         />
       </FormControl>
 
       <FormControl fullWidth error={Boolean(urlError)}>
-        <FormLabel required>MCP Server Endpoint URL</FormLabel>
+        <FormLabel required>{t("MCP Server Endpoint URL")}</FormLabel>
         <TextField
           fullWidth
           value={url}
@@ -474,7 +475,7 @@ export function EndpointFormFields({
             clearFetched();
             setUrlError(null);
           }}
-          placeholder="Enter URL of your MCP Server"
+          placeholder={t("Enter URL of your MCP Server")}
           error={Boolean(urlError)}
           helperText={urlError}
         />
@@ -489,9 +490,9 @@ export function EndpointFormFields({
         <AccordionSummary expandIcon={<ChevronDown size={18} />}>
           <Stack direction="row" alignItems="center" spacing={1}>
             <Typography variant="subtitle2" fontWeight={600}>
-              Advanced Configurations
+              {t("Advanced Configurations")}
             </Typography>
-            <Tooltip title="Configure an optional authentication header sent to the MCP server.">
+            <Tooltip title={t("Configure an optional authentication header sent to the MCP server.")}>
               <HelpCircle size={16} />
             </Tooltip>
           </Stack>
@@ -532,7 +533,7 @@ export function EndpointFormFields({
             caption={
               authError ??
               (isCredentialMasked
-                ? "Leave unchanged to keep the stored value."
+                ? t("Leave unchanged to keep the stored value.")
                 : null)
             }
             captionColor={authError ? "error" : "text.secondary"}
@@ -546,7 +547,7 @@ export function EndpointFormFields({
           setResilienceTimeout(value);
           setResilienceTimeoutError(
             value.trim() && !DURATION_PATTERN.test(value.trim())
-              ? "Enter a duration like 5s, 500ms, or 1m"
+              ? t("Enter a duration like 5s, 500ms, or 1m")
               : null,
           );
         }}
@@ -556,7 +557,7 @@ export function EndpointFormFields({
           setResilienceIdleTimeout(value);
           setResilienceIdleTimeoutError(
             value.trim() && !DURATION_PATTERN.test(value.trim())
-              ? "Enter a duration like 5s, 500ms, or 1m"
+              ? t("Enter a duration like 5s, 500ms, or 1m")
               : null,
           );
         }}
@@ -575,7 +576,7 @@ export function EndpointFormFields({
         />
       ) : (
         <FormControl fullWidth>
-          <Form.Subheader>Deployment Configuration</Form.Subheader>
+          <Form.Subheader>{t("Deployment Configuration")}</Form.Subheader>
           {!isLoadingGateways && gatewaysFetchError ? (
             <Alert severity="error" sx={{ mt: 0.5 }}>
               {getErrorMessage(gatewaysFetchError)}
@@ -598,7 +599,7 @@ export function EndpointFormFields({
                 color="text.secondary"
                 sx={{ mt: 0.5 }}
               >
-                An environment can be assigned to only one endpoint.
+                {t("An environment can be assigned to only one endpoint.")}
               </Typography>
             </>
           ) : (
@@ -607,7 +608,7 @@ export function EndpointFormFields({
               color="text.secondary"
               sx={{ mt: 0.5 }}
             >
-              All environments are already assigned
+              {t("All environments are already assigned")}
             </Typography>
           )}
         </FormControl>
@@ -620,14 +621,14 @@ export function EndpointFormFields({
             <Stack direction="row" spacing={1.5} alignItems="center">
               <CircularProgress size={18} />
               <Typography variant="body2" color="text.secondary">
-                Fetching server info...
+                {t("Fetching server info...")}
               </Typography>
             </Stack>
           ) : fetchedInfo ? (
             <Stack spacing={2}>
               <Stack direction="row" spacing={1} alignItems="center">
                 <Typography variant="h6" fontWeight={600}>
-                  {serverName || "MCP Server"}
+                  {serverName || t("MCP Server")}
                 </Typography>
                 {serverVersion ? (
                   <Chip
@@ -653,7 +654,7 @@ export function EndpointFormFields({
 
       <Box display="flex" justifyContent="flex-end" gap={1}>
         <Button variant="outlined" onClick={onCancel} disabled={isFetching}>
-          Cancel
+          {t("Cancel")}
         </Button>
         {/* Add/Update requires a completed fetch (canAdd depends on isFetched), so
             any field change that clears the fetch disables it until the debounced
@@ -663,7 +664,7 @@ export function EndpointFormFields({
           onClick={handleAdd}
           disabled={!canSave || isFetching}
         >
-          {isEditing ? "Update Endpoint" : "Add Endpoint"}
+          {isEditing ? t("Update Endpoint") : t("Add Endpoint")}
         </Button>
       </Box>
     </Form.Stack>

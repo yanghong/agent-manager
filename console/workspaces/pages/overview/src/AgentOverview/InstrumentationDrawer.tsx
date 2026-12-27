@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { Box, Typography, Select, MenuItem, SelectChangeEvent, Stack } from "@wso2/oxygen-ui";
 import { Settings } from "@wso2/oxygen-ui-icons-react";
 import { SetupStep } from "./SetupStep";
@@ -71,14 +72,14 @@ export const InstrumentationDrawer = ({
     <DrawerWrapper open={open} onClose={onClose} maxWidth={700}>
       <DrawerHeader
         icon={<Settings size={24} />}
-        title="Setup Agent"
+        title={t("Setup Agent")}
         onClose={onClose}
       />
       <DrawerContent>
         <Stack direction="row" justifyContent="space-between" alignItems="center">
-          <Typography variant="h5">Zero-code Instrumentation Guide</Typography>
+          <Typography variant="h5">{t("Zero-code Instrumentation Guide")}</Typography>
           <Stack direction="row" alignItems="center" gap={1}>
-            <Typography variant="body2">Language:</Typography>
+            <Typography variant="body2">{t("Language:")}</Typography>
           <Select
             value={selectedLanguage}
             onChange={handleLanguageChange}
@@ -101,11 +102,11 @@ export const InstrumentationDrawer = ({
             <>
               <SetupStep
                 stepNumber={1}
-                title="Install AMP Instrumentation Package"
+                title={t("Install AMP Instrumentation Package")}
                 code="pip install amp-instrumentation"
                 language="bash"
                 fieldId="install"
-                description="Provides the ability to instrument your agent and export traces."
+                description={t("Provides the ability to instrument your agent and export traces.")}
               />
               <TokenGenerationStep
                 stepNumber={2}
@@ -118,50 +119,50 @@ export const InstrumentationDrawer = ({
               />
               <SetupStep
                 stepNumber={3}
-                title="Set environment variables"
+                title={t("Set environment variables")}
                 code={`export AMP_OTEL_ENDPOINT="${instrumentationUrl}"
 export AMP_AGENT_API_KEY="${effectiveApiKey}"`}
                 language="bash"
                 fieldId="env"
-                description="Sets the agent endpoint and agent-specific API key so traces can be exported securely."
+                description={t("Sets the agent endpoint and agent-specific API key so traces can be exported securely.")}
               />
               <SetupStep
                 stepNumber={4}
-                title="Run Agent with Instrumentation Enabled"
+                title={t("Run Agent with Instrumentation Enabled")}
                 code="amp-instrument <run_command>"
                 language="bash"
                 fieldId="run"
-                description="Replace <run_command> with your agent's start command. For example: amp-instrument python app.py"
+                description={t("Replace <run_command> with your agent's start command. For example: amp-instrument python app.py")}
               />
             </>
           ) : (
             <>
               <SetupStep
                 stepNumber={1}
-                title="Import Amp Module"
+                title={t("Import Amp Module")}
                 code="import ballerinax/amp as _;"
                 language="ballerina"
                 fieldId="import"
-                description="Add the import to your Ballerina program."
+                description={t("Add the import to your Ballerina program.")}
               />
               <SetupStep
                 stepNumber={2}
-                title="Add the following configuration to Ballerina.toml"
+                title={t("Add the following configuration to Ballerina.toml")}
                 code={`[build-options]
 observabilityIncluded = true`}
                 language="toml"
                 fieldId="ballerina-toml"
-                description="Ensure the following configuration is present when building the program."
+                description={t("Ensure the following configuration is present when building the program.")}
               />
               <SetupStep
                 stepNumber={3}
-                title="Update Config.toml"
+                title={t("Update Config.toml")}
                 code={`[ballerina.observe]
 tracingEnabled = true
 tracingProvider = "amp"`}
                 language="toml"
                 fieldId="config-toml"
-                description="Enable tracing and set the provider to Amp."
+                description={t("Enable tracing and set the provider to Amp.")}
               />
               <TokenGenerationStep
                 stepNumber={4}
@@ -174,12 +175,12 @@ tracingProvider = "amp"`}
               />
               <SetupStep
                 stepNumber={5}
-                title="Set Environment Variables"
+                title={t("Set Environment Variables")}
                 code={`export BAL_CONFIG_VAR_BALLERINAX_AMP_OTELENDPOINT="${instrumentationUrl}"
 export BAL_CONFIG_VAR_BALLERINAX_AMP_APIKEY="${effectiveApiKey}"`}
                 language="bash"
                 fieldId="env-vars"
-                description="Configure the exporter using environment variables."
+                description={t("Configure the exporter using environment variables.")}
               />
             </>
           )}

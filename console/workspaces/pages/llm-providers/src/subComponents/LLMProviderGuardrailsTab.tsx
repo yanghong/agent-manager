@@ -22,11 +22,12 @@ import {
   useLLMPoliciesCatalog,
   type GuardrailDefinition,
 } from "@agent-management-platform/api-client";
-import type {
-  LLMPolicy,
-  LLMPolicyPath,
-  LLMProviderResponse,
-  UpdateLLMProviderRequest,
+import {
+  t,
+  type LLMPolicy,
+  type LLMPolicyPath,
+  type LLMProviderResponse,
+  type UpdateLLMProviderRequest,
 } from "@agent-management-platform/types";
 import {
   Accordion,
@@ -189,7 +190,7 @@ export function LLMProviderGuardrailsTab({
   useEffect(() => {
     if (specError) {
       setStatus({
-        message: "Failed to load OpenAPI spec.",
+        message: t("Failed to load OpenAPI spec."),
         severity: "error",
       });
     }
@@ -250,7 +251,7 @@ export function LLMProviderGuardrailsTab({
     if (!result.success) {
       const first = result.error.issues[0];
       setStatus({
-        message: first?.message ?? "Validation failed",
+        message: first?.message ?? t("Validation failed."),
         severity: "error",
       });
       return;
@@ -266,12 +267,12 @@ export function LLMProviderGuardrailsTab({
       });
       lastSavedRef.current = JSON.stringify(localPolicies);
       setStatus({
-        message: "Guardrails saved successfully.",
+        message: t("Guardrails saved successfully."),
         severity: "success",
       });
     } catch {
       setStatus({
-        message: "Failed to save guardrails.",
+        message: t("Failed to save guardrails."),
         severity: "error",
       });
     }
@@ -468,7 +469,7 @@ export function LLMProviderGuardrailsTab({
             <Alert severity="error" sx={{ width: "100%" }}>
               {providerError instanceof Error
                 ? providerError.message
-                : "Failed to load provider."}
+                : t("Failed to load provider.")}
             </Alert>
           )}
 
@@ -490,10 +491,10 @@ export function LLMProviderGuardrailsTab({
           <Stack spacing={3}>
             <Box>
               <Typography variant="h6" component="h2" sx={{ mb: 0.5 }}>
-                Global Guardrails
+                {t("Global Guardrails")}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                Applies for all resources
+                {t("Applies for all resources")}
               </Typography>
               <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
                 {globalEntries.map((entry) => (
@@ -517,34 +518,34 @@ export function LLMProviderGuardrailsTab({
                   onClick={() => handleOpenDrawer({ type: "global" })}
                   disabled={isUpdating}
                 >
-                  Add Guardrail
+                  {t("Add Guardrail")}
                 </Button>
               </Stack>
             </Box>
 
             <Box>
               <Typography variant="h6" component="h2" sx={{ mb: 2 }}>
-                Resource-wise Guardrails
+                {t("Resource-wise Guardrails")}
               </Typography>
               {specLoading ? (
                 <Stack direction="row" spacing={1} alignItems="center" sx={{ py: 2 }}>
                   <Skeleton variant="circular" width={16} height={16} />
                   <Typography variant="body2" color="text.secondary">
-                    Loading OpenAPI spec…
+                    {t("Loading OpenAPI spec…")}
                   </Typography>
                 </Stack>
               ) : resources.length === 0 ? (
                 <ListingTable.Container>
                   <ListingTable.EmptyState
                     illustration={<ShieldAlert size={64} />}
-                    title="No resources found"
-                    description="Add an OpenAPI specification to define resources for resource-wise guardrails."
+                    title={t("No resources found")}
+                    description={t("Add an OpenAPI specification to define resources for resource-wise guardrails.")}
                   />
                 </ListingTable.Container>
               ) : (
                 <Box>
                   <SearchBar
-                    placeholder="Search resources…"
+                    placeholder={t("Search resources…")}
                     value={resourceSearch}
                     onChange={(e) => setResourceSearch(e.target.value)}
                     sx={{ mb: 1, width: "100%" }}
@@ -553,8 +554,8 @@ export function LLMProviderGuardrailsTab({
                     <ListingTable.Container>
                       <ListingTable.EmptyState
                         illustration={<Search size={64} />}
-                        title="No resources match your search"
-                        description="Try a different keyword or clear the search filter."
+                        title={t("No resources match your search")}
+                        description={t("Try a different keyword or clear the search filter.")}
                       />
                     </ListingTable.Container>
                   ) : (
@@ -595,7 +596,7 @@ export function LLMProviderGuardrailsTab({
                           </AccordionSummary>
                           <AccordionDetails>
                             <Typography variant="subtitle2" sx={{ mb: 1 }}>
-                              Guardrails
+                              {t("Guardrails")}
                             </Typography>
                             <Stack
                               direction="row"
@@ -606,7 +607,7 @@ export function LLMProviderGuardrailsTab({
                             >
                               {resourceGuardrails.length === 0 ? (
                                 <Typography variant="body2" color="text.secondary">
-                                  No guardrails added yet.
+                                  {t("No guardrails added yet.")}
                                 </Typography>
                               ) : (
                                 resourceGuardrails.map((entry) => (
@@ -641,7 +642,7 @@ export function LLMProviderGuardrailsTab({
                               }
                               disabled={isUpdating}
                             >
-                              Add Guardrail
+                              {t("Add Guardrail")}
                             </Button>
                           </AccordionDetails>
                         </Accordion>
@@ -673,14 +674,14 @@ export function LLMProviderGuardrailsTab({
           onClick={handleDiscard}
           disabled={!isDirty || isUpdating}
         >
-          Discard
+          {t("Discard")}
         </Button>
         <Button
           variant="contained"
           onClick={() => void handleSave()}
           disabled={!isDirty || isUpdating}
         >
-          {isUpdating ? "Saving..." : "Save"}
+          {isUpdating ? t("Saving...") : t("Save")}
         </Button>
       </Stack>
 
@@ -690,12 +691,12 @@ export function LLMProviderGuardrailsTab({
         onSubmit={handleDrawerSubmit}
         providerId={providerData?.uuid}
         policyNoun="guardrail"
-        loadingLabel="Loading guardrails..."
-        searchPlaceholder="Search guardrails..."
-        catalogErrorLabel="Failed to load guardrails."
-        emptySearchTitle="No guardrails match your search"
-        emptyCatalogTitle="No guardrails available"
-        emptyCatalogDescription="No guardrail policies are available in the catalog."
+        loadingLabel={t("Loading guardrails...")}
+        searchPlaceholder={t("Search guardrails...")}
+        catalogErrorLabel={t("Failed to load guardrails.")}
+        emptySearchTitle={t("No guardrails match your search")}
+        emptyCatalogTitle={t("No guardrails available")}
+        emptyCatalogDescription={t("No guardrail policies are available in the catalog.")}
         disabledPolicyKeys={
           editingContext
             ? []
@@ -721,11 +722,11 @@ export function LLMProviderGuardrailsTab({
             ? `${editingContext.guardrailName}@${editingContext.guardrailVersion}`
             : undefined
         }
-        title={editingContext ? "Edit Guardrail" : "Guardrails"}
+        title={editingContext ? t("Edit Guardrail") : t("Guardrails")}
         subtitle={
           editingContext
-            ? "Update the guardrail configuration."
-            : "Choose a guardrail to configure advanced options."
+            ? t("Update the guardrail configuration.")
+            : t("Choose a guardrail to configure advanced options.")
         }
         minWidth={600}
         maxWidth={600}

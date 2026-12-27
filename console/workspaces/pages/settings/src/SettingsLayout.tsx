@@ -15,6 +15,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import React, { type ReactNode } from "react";
 import {
   Box,
@@ -67,7 +68,7 @@ export const SettingsLayout: React.FC<{ children: ReactNode }> = ({
   const userMgmtItems: SubNavItem[] = [];
   if (identityVisibility.users) {
     userMgmtItems.push({
-      label: "Users",
+      label: t("Users"),
       href: generatePath(identityNode.users.path, { orgId }),
       wildPath: identityNode.users.wildPath,
       icon: <Users size={18} />,
@@ -75,7 +76,7 @@ export const SettingsLayout: React.FC<{ children: ReactNode }> = ({
   }
   if (identityVisibility.groups) {
     userMgmtItems.push({
-      label: "Groups",
+      label: t("Groups"),
       href: generatePath(identityNode.groups.path, { orgId }),
       wildPath: identityNode.groups.wildPath,
       icon: <Folder size={18} />,
@@ -83,7 +84,7 @@ export const SettingsLayout: React.FC<{ children: ReactNode }> = ({
   }
   if (identityVisibility.roles) {
     userMgmtItems.push({
-      label: "Roles",
+      label: t("Roles"),
       href: generatePath(identityNode.roles.path, { orgId }),
       wildPath: identityNode.roles.wildPath,
       icon: <Shield size={18} />,
@@ -91,11 +92,11 @@ export const SettingsLayout: React.FC<{ children: ReactNode }> = ({
   }
 
   const sections: SubNavSection[] = userMgmtItems.length > 0
-    ? [{ title: "User Management", items: userMgmtItems }]
+    ? [{ title: t("User Management"), items: userMgmtItems }]
     : [];
 
   return (
-    <PageLayout title="Settings" disableIcon>
+    <PageLayout title={t("Settings")} disableIcon>
       <Card sx={{ display: "flex", overflow: "hidden", minHeight: "calc(70vh - 64px)" }}>
         <Box
           component="nav"

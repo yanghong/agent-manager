@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { useRef } from "react";
 import { Box, Button } from "@wso2/oxygen-ui";
 import { Plus as Add } from "@wso2/oxygen-ui-icons-react";
@@ -146,7 +147,7 @@ export function FileMountSection({
           size="small"
           onClick={handleAdd}
         >
-          Add File
+          {t("Add File")}
         </Button>
       </Box>
     </Box>

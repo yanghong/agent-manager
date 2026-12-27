@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import React from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { PageLayout } from "@agent-management-platform/views";
@@ -24,7 +25,7 @@ import { AgentDetailPage } from "./subComponents/agentIdentity/AgentDetailPage";
 import { AgentIdentityEnvironmentSelector } from "./subComponents/agentIdentity/AgentIdentityEnvironmentSelector";
 import { AgentIdentityEnvironmentGate } from "./subComponents/agentIdentity/AgentIdentityEnvironmentGate";
 
-const TITLE = "Agents";
+const TITLE = t('Agents');
 
 function AgentsListPage() {
   return (
@@ -32,7 +33,7 @@ function AgentsListPage() {
       {() => (
         <PageLayout
           title={TITLE}
-          description="Agents provisioned in the selected environment's identity provider."
+          description={t('Agents provisioned in the selected environment\'s identity provider.')}
           disableIcon
           actions={<AgentIdentityEnvironmentSelector />}
         >

@@ -20,10 +20,11 @@ import {
     useListAgentMCPConfigs,
     useListAgentModelConfigs,
 } from "@agent-management-platform/api-client";
-import type {
-    AgentModelConfigListResponse,
-    ListAgentModelConfigsPathParams,
-    ListAgentModelConfigsQuery,
+import {
+    t,
+    type AgentModelConfigListResponse,
+    type ListAgentModelConfigsPathParams,
+    type ListAgentModelConfigsQuery,
 } from "@agent-management-platform/types";
 import {
     buildAddLLMProviderHref,
@@ -112,10 +113,10 @@ export const EnvConfigsSection: React.FC<EnvConfigsSectionProps> = ({
                 envId={envId}
                 configs={modelData?.configs ?? []}
                 listError={isModelListError}
-                title="LLM Providers"
+                title={t("LLM Providers")}
                 viewAllHref={buildConfigureTabHref(orgId, projectId, agentId, "llm")}
                 addHref={buildAddLLMProviderHref(orgId, projectId, agentId)}
-                addLabel="Configure LLM"
+                addLabel={t("Configure LLM")}
                 previewLimit={PREVIEW_LIMIT}
                 CardComponent={LLMProviderConfigCard}
             />
@@ -126,10 +127,10 @@ export const EnvConfigsSection: React.FC<EnvConfigsSectionProps> = ({
                 envId={envId}
                 configs={mcpData?.configs ?? []}
                 listError={isMcpListError}
-                title="MCP Servers"
+                title={t("MCP Servers")}
                 viewAllHref={buildConfigureTabHref(orgId, projectId, agentId, "tools")}
                 addHref={buildConfigureTabHref(orgId, projectId, agentId, "tools")}
-                addLabel="Configure MCP"
+                addLabel={t("Configure MCP")}
                 previewLimit={PREVIEW_LIMIT}
                 CardComponent={MCPProxyConfigCard}
             />

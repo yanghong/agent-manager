@@ -20,7 +20,7 @@ import React, { useCallback, useMemo } from "react";
 import { EnvironmentSelector } from "@agent-management-platform/shared-component";
 import { NoDataFound, PageLayout, TimeRangeSelector, useTimeRangeParams } from "@agent-management-platform/views";
 import { useParams, useSearchParams } from "react-router-dom";
-import { TraceListTimeRange } from "@agent-management-platform/types";
+import { t, TraceListTimeRange } from "@agent-management-platform/types";
 import { useGetAgentMetrics, useListAgentDeployments, isObserverConfigured } from "@agent-management-platform/api-client";
 import { MetricsView } from "./components/MetricsView/MetricsView";
 import {
@@ -32,13 +32,13 @@ import {
 import { PauseCircle, RefreshCcw } from "@wso2/oxygen-ui-icons-react";
 
 const TIME_RANGE_OPTIONS = [
-  { value: TraceListTimeRange.TEN_MINUTES, label: "10 Minutes" },
-  { value: TraceListTimeRange.THIRTY_MINUTES, label: "30 Minutes" },
-  { value: TraceListTimeRange.ONE_HOUR, label: "1 Hour" },
-  { value: TraceListTimeRange.SIX_HOURS, label: "6 Hours" },
-  { value: TraceListTimeRange.TWELVE_HOURS, label: "12 Hours" },
-  { value: TraceListTimeRange.ONE_DAY, label: "1 Day" },
-  { value: TraceListTimeRange.SEVEN_DAYS, label: "7 Days" },
+  { value: TraceListTimeRange.TEN_MINUTES, label: t("10 Minutes") },
+  { value: TraceListTimeRange.THIRTY_MINUTES, label: t("30 Minutes") },
+  { value: TraceListTimeRange.ONE_HOUR, label: t("1 Hour") },
+  { value: TraceListTimeRange.SIX_HOURS, label: t("6 Hours") },
+  { value: TraceListTimeRange.TWELVE_HOURS, label: t("12 Hours") },
+  { value: TraceListTimeRange.ONE_DAY, label: t("1 Day") },
+  { value: TraceListTimeRange.SEVEN_DAYS, label: t("7 Days") },
 ];
 
 export const MetricsComponent: React.FC = () => {
@@ -114,11 +114,9 @@ export const MetricsComponent: React.FC = () => {
   // state instead.
   if (!isObserverConfigured()) {
     return (
-      <PageLayout title="System Metrics" disableIcon>
+      <PageLayout title={t("System Metrics")} disableIcon>
         <Alert severity="error" sx={{ mt: 2 }}>
-          <strong>Observer not configured.</strong> Ask your platform
-          administrator to set <code>AM_OBSERVER_PUBLIC_URL</code> on the
-          agent-manager service.
+          <strong>{t("Observer not configured.")}</strong> {t("Ask your platform administrator to set")} <code>AM_OBSERVER_PUBLIC_URL</code> {t("on the agent-manager service.")}
         </Alert>
       </PageLayout>
     );
@@ -126,7 +124,7 @@ export const MetricsComponent: React.FC = () => {
 
   return (
     <PageLayout
-      title="System Metrics"
+      title={t("System Metrics")}
       disableIcon
       actions={
         <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap">
@@ -145,7 +143,7 @@ export const MetricsComponent: React.FC = () => {
             size="small"
             disabled={isRefetching}
             onClick={handleRefresh}
-            aria-label="Refresh"
+            aria-label={t("Refresh")}
           >
             {isRefetching ? (
               <CircularProgress size={16} />
@@ -159,8 +157,8 @@ export const MetricsComponent: React.FC = () => {
       {isSuspended ? (
         <NoDataFound
           iconElement={PauseCircle}
-          message="Environment Suspended"
-          subtitle="Metrics are unavailable while the environment is suspended."
+          message={t("Environment Suspended")}
+          subtitle={t("Metrics are unavailable while the environment is suspended.")}
         />
       ) : (
         <MetricsView

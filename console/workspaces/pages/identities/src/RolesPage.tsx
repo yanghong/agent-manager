@@ -33,6 +33,7 @@ import {
 } from "@agent-management-platform/api-client";
 import { useConfirmationDialog } from "@agent-management-platform/shared-component";
 import {
+  t,
   absoluteRouteMap,
   globalConfig,
   type ThunderRole,
@@ -92,9 +93,9 @@ export const RolesPage: React.FC = () => {
 
   const handleDelete = (role: ThunderRole) => {
     addConfirmation({
-      title: "Delete Role",
-      description: `Are you sure you want to delete "${role.name}"? This action cannot be undone.`,
-      confirmButtonText: "Delete",
+      title: t('Delete Role'),
+      description: t('Are you sure you want to delete "{name}"? This action cannot be undone.', { name: role.name }),
+      confirmButtonText: t('Delete'),
       confirmButtonColor: "error",
       confirmButtonIcon: <Trash size={16} />,
       onConfirm: () => deleteRole({ orgName: orgId, roleId: role.id }),
@@ -105,7 +106,7 @@ export const RolesPage: React.FC = () => {
     <>
       {error != null && (
         <Alert severity="error" sx={{ mb: 2 }}>
-          Failed to load roles
+          {t('Failed to load roles')}
         </Alert>
       )}
 
@@ -113,7 +114,7 @@ export const RolesPage: React.FC = () => {
         <ListingTable.Container>
           <ListingTable.Toolbar
             showSearch
-            searchPlaceholder="Search roles..."
+            searchPlaceholder={t('Search roles...')}
             actions={
               <Button
                 variant="contained"
@@ -121,7 +122,7 @@ export const RolesPage: React.FC = () => {
                 onClick={() => navigate(createPath)}
                 disabled={!isUserManagementEnabled}
               >
-                Create Role
+                {t('Create Role')}
               </Button>
             }
           />
@@ -129,21 +130,21 @@ export const RolesPage: React.FC = () => {
             search ? (
               <ListingTable.EmptyState
                 illustration={<Shield size={64} />}
-                title="No roles found"
-                description={`No roles match "${search}". Try a different search term.`}
+                title={t('No roles found')}
+                description={t('No roles match "{search}". Try a different search term.', { search })}
               />
             ) : (
               <ListingTable.EmptyState
                 illustration={<Shield size={64} />}
-                title="No roles yet"
-                description='Click "Create Role" to add one.'
+                title={t('No roles yet')}
+                description={t('Click "Create Role" to add one.')}
               />
             )
           ) : (
             <ListingTable variant="table">
               <ListingTable.Head>
                 <ListingTable.Row>
-                  <ListingTable.Cell>Name</ListingTable.Cell>
+                  <ListingTable.Cell>{t('Name')}</ListingTable.Cell>
                   <ListingTable.Cell align="center" width="80px" />
                 </ListingTable.Row>
               </ListingTable.Head>
@@ -172,7 +173,7 @@ export const RolesPage: React.FC = () => {
                       <ListingTable.Cell align="center">
                         <ListingTable.RowActions visibility="hover">
                           {!role.isReadOnly && (
-                            <Tooltip title="Delete role">
+                            <Tooltip title={t('Delete role')}>
                               <IconButton
                                 size="small"
                                 color="error"

@@ -28,6 +28,7 @@ import {
   useUpdateMCPProxy,
 } from "@agent-management-platform/api-client";
 import {
+  t,
   absoluteRouteMap,
   type Environment,
   type MCPEndpointConfig,
@@ -72,12 +73,12 @@ import { useCopyWithFeedback } from "./useCopyWithFeedback";
 // environment, below) are shareable/deep-linkable and survive a page reload
 // instead of resetting to Overview/first-environment.
 const TAB_DEFS = [
-  { label: "Overview", slug: "overview" },
-  { label: "Connection", slug: "connection" },
-  { label: "Manage Tools", slug: "manage-tools" },
-  { label: "Security", slug: "security" },
-  { label: "Rewrite", slug: "rewrite" },
-  { label: "Policies", slug: "policies" },
+  { label: t("Overview"), slug: "overview" },
+  { label: t("Connection"), slug: "connection" },
+  { label: t("Manage Tools"), slug: "manage-tools" },
+  { label: t("Security"), slug: "security" },
+  { label: t("Rewrite"), slug: "rewrite" },
+  { label: t("Policies"), slug: "policies" },
 ] as const;
 
 export function ViewMCPProxy() {
@@ -227,7 +228,7 @@ export function ViewMCPProxy() {
     [orgId, proxy, selectedEndpointId, updateMCPProxy],
   );
 
-  const displayName = proxy?.name ?? proxy?.id ?? proxyId ?? "MCP Server";
+  const displayName = proxy?.name ?? proxy?.id ?? proxyId ?? t("MCP Server");
   const hasEndpoints = endpoints.length > 0;
   // The proxy fetch's own isLoading flips to false as soon as `proxy` arrives,
   // but selecting the first endpoint (when the URL doesn't already name one)
@@ -250,7 +251,7 @@ export function ViewMCPProxy() {
         variant="card"
         title={displayName}
         backHref={backHref}
-        backLabel="Back to MCP Servers"
+        backLabel={t("Back to MCP Servers")}
         isLoading={isLoading}
         titleTail={
           proxy?.version ? (
@@ -280,7 +281,7 @@ export function ViewMCPProxy() {
               startIcon={<Edit size={16} />}
               onClick={() => setEditDrawerOpen(true)}
             >
-              Edit MCP Server
+              {t("Edit MCP Server")}
             </Button>
           ) : undefined
         }
@@ -296,7 +297,7 @@ export function ViewMCPProxy() {
           <Alert severity="error" icon={<AlertTriangle size={18} />}>
             {error instanceof Error
               ? error.message
-              : "Failed to load MCP Server. Please try again."}
+              : t("Failed to load MCP Server. Please try again.")}
           </Alert>
         ) : null}
 
@@ -311,7 +312,7 @@ export function ViewMCPProxy() {
                       color="text.secondary"
                       sx={{ fontWeight: 500 }}
                     >
-                      Context
+                      {t("Context")}
                     </Typography>
                     <Stack direction="row" alignItems="center" spacing={0.5}>
                       <Typography
@@ -324,12 +325,12 @@ export function ViewMCPProxy() {
                         {proxy.context || "—"}
                       </Typography>
                       {proxy.context && (
-                        <Tooltip title="Copy Context">
+                        <Tooltip title={t("Copy Context")}>
                           <IconButton
                             size="small"
-                            aria-label="Copy Context"
+                            aria-label={t("Copy Context")}
                             onClick={() =>
-                              handleCopy(proxy.context as string, "Context")
+                              handleCopy(proxy.context as string, t("Context"))
                             }
                           >
                             <Copy size={14} />
@@ -349,7 +350,7 @@ export function ViewMCPProxy() {
                       color="text.secondary"
                       sx={{ fontWeight: 500 }}
                     >
-                      MCP Spec Version
+                      {t("MCP Spec Version")}
                     </Typography>
                     <Typography
                       variant="body2"
@@ -381,7 +382,7 @@ export function ViewMCPProxy() {
                       const option = endpointOptions.find(
                         (o) => o.id === value,
                       );
-                      return `${option?.label ?? value} Endpoint`;
+                      return t("{value1} Endpoint", { value1: option?.label ?? value });
                     }}
                   >
                     {endpointOptions.map((option) => (
@@ -412,7 +413,7 @@ export function ViewMCPProxy() {
                     color="text.secondary"
                     sx={{ whiteSpace: "nowrap" }}
                   >
-                    Showing{" "}
+                    {t("Showing")}{" "}
                     <Typography
                       component="span"
                       variant="caption"
@@ -487,8 +488,7 @@ export function ViewMCPProxy() {
             ) : (
               <Card variant="outlined" sx={{ p: 3 }}>
                 <Alert severity="info">
-                  This MCP Server has no endpoints configured. Use &quot;Edit MCP
-                  Server&quot; above to add one.
+                  {t("This MCP Server has no endpoints configured. Use \"Edit MCP Server\" above to add one.")}
                 </Alert>
               </Card>
             )}

@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { Box, Button, Card, CardContent, Typography } from "@wso2/oxygen-ui";
 import { Plus as Add } from "@wso2/oxygen-ui-icons-react";
 import { FileMountEditor } from "@agent-management-platform/views";
@@ -61,7 +62,7 @@ export const FileMount = ({
       <CardContent>
         <Box display="flex" flexDirection="row" alignItems="center" gap={1}>
           <Typography variant="h5">
-            File Mounts (Optional)
+            {t("File Mounts (Optional)")}
           </Typography>
         </Box>
         <Box display="flex" flexDirection="column" py={2} gap={2}>
@@ -70,7 +71,7 @@ export const FileMount = ({
               fileMounts.flatMap((f, i) => (i !== index && f.key ? [f.key] : [])),
             );
             const keyError = item.key && siblingKeys.has(item.key)
-              ? "Duplicate file name"
+              ? t("Duplicate file name")
               : undefined;
             return (
               <FileMountEditor
@@ -98,7 +99,7 @@ export const FileMount = ({
           size="small"
           onClick={handleAdd}
         >
-          Add File
+          {t("Add File")}
         </Button>
       </CardContent>
     </Card>

@@ -28,7 +28,7 @@ import {
 } from "@wso2/oxygen-ui";
 import { ChartTooltip, RadarChart } from "@wso2/oxygen-ui-charts-react";
 import { Activity } from "@wso2/oxygen-ui-icons-react";
-import { type EvaluationLevel } from "@agent-management-platform/types";
+import { t, type EvaluationLevel } from "@agent-management-platform/types";
 import { LEVEL_CONFIG, levelChipSx } from "./levelConfig";
 import ScoreChip from "./ScoreChip";
 
@@ -78,7 +78,7 @@ interface AgentPerformanceCardProps {
 const AgentPerformanceCard: React.FC<AgentPerformanceCardProps> = ({
   radarChartData,
   radars,
-  title = "Agent Performance",
+  title = t("Agent Performance"),
   renderTooltipContent,
 }) => {
   const theme = useTheme();
@@ -109,14 +109,14 @@ const AgentPerformanceCard: React.FC<AgentPerformanceCardProps> = ({
           >
             <Activity size={36} />
             <Typography variant="body2" fontWeight={500}>
-              No performance data
+              {t("No performance data")}
             </Typography>
             <Typography
               variant="caption"
               color="text.secondary"
               textAlign="center"
             >
-              Run evaluations to see per-evaluator scores here.
+              {t("Run evaluations to see per-evaluator scores here.")}
             </Typography>
           </Box>
         ) : (
@@ -178,7 +178,7 @@ const AgentPerformanceCard: React.FC<AgentPerformanceCardProps> = ({
                       </Stack>
                       {dataPoint._isNoData ? (
                         <Typography variant="caption" color="text.secondary">
-                          All {cfg.unit} skipped
+                          {cfg.allSkipped}
                         </Typography>
                       ) : (
                         <Typography variant="caption" color="text.secondary">

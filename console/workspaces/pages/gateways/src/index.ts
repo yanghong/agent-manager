@@ -16,12 +16,12 @@
  */
 
 import { DoorClosedLocked } from "@wso2/oxygen-ui-icons-react";
-import type { PageMetadata } from "@agent-management-platform/types";
+import { t, type PageMetadata } from "@agent-management-platform/types";
 import { GatewaysOrganization } from "./Gateways.Organization";
 
 export const metaData: PageMetadata = {
-  title: "Gateways",
-  description: "A page component for Gateway management",
+  title: t("Gateways"),
+  description: t("A page component for Gateway management"),
   icon: DoorClosedLocked,
   path: "/gateways",
   component: GatewaysOrganization,

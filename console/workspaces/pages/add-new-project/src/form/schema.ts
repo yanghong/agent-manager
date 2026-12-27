@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { z } from 'zod';
 
 export interface AddProjectFormValues {
@@ -29,17 +30,17 @@ export const addProjectSchema = z.object({
   displayName: z
     .string()
     .trim()
-    .min(1, 'Display name is required')
-    .min(3, 'Display name must be at least 3 characters')
-    .max(100, 'Display name must be at most 100 characters'),
+    .min(1, t("Display name is required"))
+    .min(3, t("Display name must be at least 3 characters"))
+    .max(100, t("Display name must be at most 100 characters")),
   name: z
     .string()
     .trim()
-    .max(50, 'Name must be at most 50 characters'),
+    .max(50, t("Name must be at most 50 characters")),
   description: z.string().trim().optional(),
   deploymentPipeline: z
     .string()
     .trim()
-    .min(1, 'Deployment pipeline is required'),
+    .min(1, t("Deployment pipeline is required")),
 });
 

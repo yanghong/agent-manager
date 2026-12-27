@@ -21,6 +21,7 @@ import { Alert, Form } from "@wso2/oxygen-ui";
 import { PageLayout, useFormValidation } from "@agent-management-platform/views";
 import { generatePath, useNavigate, useParams } from "react-router-dom";
 import {
+  t,
   absoluteRouteMap,
   OrgProjPathParams,
 } from "@agent-management-platform/types";
@@ -122,7 +123,7 @@ export const InternalAgentFlow: React.FC = () => {
 
     if ((llmProviders.length > 0 || mcpProxies.length > 0) && !initialEnvironmentName) {
       setLastSubmittedValidationErrors({
-        llmProvider: "Unable to resolve the initial deployment environment for LLM provider / MCP Server configuration.",
+        llmProvider: t("Unable to resolve the initial deployment environment for LLM provider / MCP Server configuration."),
       });
       return;
     }
@@ -172,11 +173,11 @@ export const InternalAgentFlow: React.FC = () => {
 
   return (
     <PageLayout
-      title="Create a Platform-Hosted Agent"
-      description="Specify the source repository, select the agent type, and deploy it on the platform."
+      title={t("Create a Platform-Hosted Agent")}
+      description={t("Specify the source repository, select the agent type, and deploy it on the platform.")}
       disableIcon
       backHref={backHref}
-      backLabel="Back to Source Type Selection"
+      backLabel={t("Back to Source Type Selection")}
     >
       <Form.Stack spacing={3}>
         <InternalAgentForm
@@ -196,7 +197,7 @@ export const InternalAgentFlow: React.FC = () => {
 
         {!!error && (
           <Alert severity="error" sx={{ mt: 2 }}>
-            {error instanceof Error ? error.message : "Failed to create agent"}
+            {error instanceof Error ? error.message : t("Failed to create agent")}
           </Alert>
         )}
 

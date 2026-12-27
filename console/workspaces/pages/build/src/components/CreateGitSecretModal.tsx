@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { useState, useCallback } from 'react';
 import {
   Button,
@@ -43,15 +44,15 @@ const gitSecretSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(1, 'Name is required')
-    .min(2, 'Name must be at least 2 characters')
-    .max(25, 'Name must be at most 25 characters')
+    .min(1, t('Name is required'))
+    .min(2, t('Name must be at least 2 characters'))
+    .max(25, t('Name must be at most 25 characters'))
     .refine(
       (value) => /^[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9]$/.test(value) || value.length === 1,
-      { message: 'Name must start and end with alphanumeric characters' }
+      { message: t('Name must start and end with alphanumeric characters') }
     ),
-  username: z.string().trim().min(1, 'Username is required'),
-  password: z.string().min(1, 'Password/PAT is required'),
+  username: z.string().trim().min(1, t('Username is required')),
+  password: z.string().min(1, t('Password/PAT is required')),
 });
 
 type FormState = z.infer<typeof gitSecretSchema>;
@@ -117,45 +118,44 @@ export const CreateGitSecretModal = ({
 
   return (
     <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
-      <DialogTitle>Create Git Secret</DialogTitle>
+      <DialogTitle>{t('Create Git Secret')}</DialogTitle>
       <DialogContent>
         <Form.Stack spacing={3} sx={{ mt: 1 }}>
           <Typography variant="body2" color="text.secondary">
-            Create a secret to authenticate with private Git repositories. This secret
-            will be available for all projects in your organization.
+            {t('Create a secret to authenticate with private Git repositories. This secret will be available for all projects in your organization.')}
           </Typography>
 
           {!!error && (
             <Alert severity="error">
-              Failed to create git secret. Please try again.
+              {t('Failed to create git secret. Please try again.')}
             </Alert>
           )}
 
-          <Form.ElementWrapper label="Secret Name" name="name">
+          <Form.ElementWrapper label={t('Secret Name')} name="name">
             <TextField
               id="name"
-              placeholder="e.g., my-github-pat"
+              placeholder={t('e.g., my-github-pat')}
               value={formState.name}
               onChange={(e) => handleFieldChange('name', e.target.value)}
               error={!!errors.name}
-              helperText={errors.name || 'A unique name for this secret'}
+              helperText={errors.name || t('A unique name for this secret')}
               fullWidth
             />
           </Form.ElementWrapper>
 
-          <Form.ElementWrapper label="Username" name="username">
+          <Form.ElementWrapper label={t('Username')} name="username">
             <TextField
               id="username"
-              placeholder="e.g., your-github-username"
+              placeholder={t('e.g., your-github-username')}
               value={formState.username}
               onChange={(e) => handleFieldChange('username', e.target.value)}
               error={!!errors.username}
-              helperText={errors.username || 'Your Git username'}
+              helperText={errors.username || t('Your Git username')}
               fullWidth
             />
           </Form.ElementWrapper>
 
-          <Form.ElementWrapper label="Personal Access Token" name="password">
+          <Form.ElementWrapper label={t('Personal Access Token')} name="password">
             <TextField
               id="password"
               placeholder="ghp_xxxxxxxxxxxx"
@@ -165,7 +165,7 @@ export const CreateGitSecretModal = ({
               error={!!errors.password}
               helperText={
                 errors.password ||
-                'Your personal access token (PAT) with repo access'
+                t('Your personal access token (PAT) with repo access')
               }
               fullWidth
             />
@@ -174,14 +174,14 @@ export const CreateGitSecretModal = ({
       </DialogContent>
       <DialogActions>
         <Button onClick={handleClose} disabled={isPending}>
-          Cancel
+          {t('Cancel')}
         </Button>
         <Button
           variant="contained"
           onClick={handleSubmit}
           disabled={isPending}
         >
-          {isPending ? 'Creating...' : 'Create Secret'}
+          {isPending ? t('Creating...') : t('Create Secret')}
         </Button>
       </DialogActions>
     </Dialog>

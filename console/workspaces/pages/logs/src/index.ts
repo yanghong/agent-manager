@@ -17,12 +17,12 @@
  */
 
 import { LogsComponent } from './Logs.Component';
-import type { PageMetadata } from '@agent-management-platform/types';
+import { t, type PageMetadata } from '@agent-management-platform/types';
 import { Logs } from '@wso2/oxygen-ui-icons-react';
 
 export const metaData: PageMetadata = {
-  title: 'Runtime Logs',
-  description: 'A page component for Logs',
+  title: t("Runtime Logs"),
+  description: t("A page component for Logs"),
   icon: Logs,
   path: '/logs',
   component: LogsComponent,

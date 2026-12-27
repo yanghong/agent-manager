@@ -18,7 +18,7 @@
 
 import { Box, Typography } from "@wso2/oxygen-ui";
 import { CollapsibleSection, OverviewSectionCard } from "@agent-management-platform/shared-component";
-import type { AgentModelConfigListItem } from "@agent-management-platform/types";
+import { t, type AgentModelConfigListItem } from "@agent-management-platform/types";
 import { AddConfigCard } from "./AddConfigCard";
 import { useEnvFilteredConfigs, type ConfigResolution } from "./useEnvFilteredConfigs";
 
@@ -89,7 +89,7 @@ export const EnvConfigGroup: React.FC<EnvConfigGroupProps> = ({
             <OverviewSectionCard title={title} actionHref={viewAllHref} sx={{ mb: 1.5 }}>
                 {hasAnyError ? (
                     <Typography variant="body2" color="error">
-                        Unable to load {title.toLowerCase()}. Try again later.
+                        {t("Unable to load {name}. Try again later.", { name: title.toLowerCase() })}
                     </Typography>
                 ) : (
                     <>
@@ -110,7 +110,7 @@ export const EnvConfigGroup: React.FC<EnvConfigGroupProps> = ({
                         </Box>
                         {extraCount > 0 && (
                             <Typography variant="caption" color="text.disabled" sx={{ display: "block" }}>
-                                +{extraCount} more
+                                +{extraCount} {t("more")}
                             </Typography>
                         )}
                     </>

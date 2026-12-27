@@ -49,6 +49,7 @@ import {
   useConfirmationDialog,
 } from "@agent-management-platform/shared-component";
 import {
+  t,
   absoluteRouteMap,
   type GatewayResponse,
 } from "@agent-management-platform/types";
@@ -126,7 +127,7 @@ export function AIGatewaysTable({ onEditGateway }: AIGatewaysTableProps) {
     if (unassigned.length) {
       grouped.push({
         key: "__unassigned__",
-        title: "Unassigned",
+        title: t("Unassigned"),
         gateways: unassigned,
       });
     }
@@ -137,7 +138,7 @@ export function AIGatewaysTable({ onEditGateway }: AIGatewaysTableProps) {
     <Stack direction="row" spacing={1} alignItems="center">
       <Box flexGrow={1}>
         <SearchBar
-          placeholder="Search Gateways..."
+          placeholder={t("Search Gateways...")}
           size="small"
           fullWidth
           value={searchQuery}
@@ -188,7 +189,7 @@ export function AIGatewaysTable({ onEditGateway }: AIGatewaysTableProps) {
 
         <ListingTable.Cell align="center">
           <Chip
-            label={isActive ? "Active" : "Inactive"}
+            label={isActive ? t("Active") : t("Inactive")}
             size="small"
             variant="outlined"
             color={isActive ? "success" : "default"}
@@ -203,7 +204,7 @@ export function AIGatewaysTable({ onEditGateway }: AIGatewaysTableProps) {
 
         <ListingTable.Cell align="center">
           <ListingTable.RowActions visibility="hover">
-            <Tooltip title="Edit">
+            <Tooltip title={t("Edit")}>
               <IconButton
                 size="small"
                 onClick={(e) => {
@@ -214,16 +215,16 @@ export function AIGatewaysTable({ onEditGateway }: AIGatewaysTableProps) {
                 <Edit size={16} />
               </IconButton>
             </Tooltip>
-            <Tooltip title="Delete">
+            <Tooltip title={t("Delete")}>
               <IconButton
                 color="error"
                 size="small"
                 onClick={(e) => {
                   e.stopPropagation();
                   addConfirmation({
-                    title: "Delete Gateway",
-                    description: `Are you sure you want to delete ${displayName}?`,
-                    confirmButtonText: "Delete",
+                    title: t("Delete Gateway"),
+                    description: t("Are you sure you want to delete {value1}?", { value1: displayName }),
+                    confirmButtonText: t("Delete"),
                     confirmButtonColor: "error",
                     confirmButtonIcon: <Trash size={16} />,
                     onConfirm: async () => {
@@ -250,7 +251,6 @@ export function AIGatewaysTable({ onEditGateway }: AIGatewaysTableProps) {
   // between renders would remount the search input and drop its focus.
   const renderBody = () => {
     if (error) {
-      const failedResource = gatewaysError ? "gateways" : "environments";
       return (
         <ListingTable.Container>
           <Alert
@@ -258,8 +258,8 @@ export function AIGatewaysTable({ onEditGateway }: AIGatewaysTableProps) {
             icon={<AlertTriangle size={18} />}
             sx={{ alignSelf: "stretch" }}
           >
-            Failed to load {failedResource}.{" "}
-            {error instanceof Error ? error.message : "Please try again."}
+            {gatewaysError ? t("Failed to load gateways.") : t("Failed to load environments.")}{" "}
+            {error instanceof Error ? error.message : t("Please try again.")}
           </Alert>
         </ListingTable.Container>
       );
@@ -318,8 +318,8 @@ export function AIGatewaysTable({ onEditGateway }: AIGatewaysTableProps) {
         <ListingTable.Container>
           <ListingTable.EmptyState
             illustration={<DoorClosedLocked size={64} />}
-            title="No available gateway"
-            description="No gateways have been configured yet."
+            title={t("No available gateway")}
+            description={t("No gateways have been configured yet.")}
           />
         </ListingTable.Container>
       );
@@ -330,8 +330,8 @@ export function AIGatewaysTable({ onEditGateway }: AIGatewaysTableProps) {
         <ListingTable.Container>
           <ListingTable.EmptyState
             illustration={<Search size={64} />}
-            title="No Gateways found."
-            description="Try a different keyword or clear the search filter."
+            title={t("No Gateways found.")}
+            description={t("Try a different keyword or clear the search filter.")}
           />
         </ListingTable.Container>
       );
@@ -343,15 +343,15 @@ export function AIGatewaysTable({ onEditGateway }: AIGatewaysTableProps) {
           <ListingTable variant="card">
             <ListingTable.Head>
               <ListingTable.Row>
-                <ListingTable.Cell>Name</ListingTable.Cell>
+                <ListingTable.Cell>{t("Name")}</ListingTable.Cell>
                 <ListingTable.Cell align="left" width="120px">
-                  Type
+                  {t("Type")}
                 </ListingTable.Cell>
                 <ListingTable.Cell align="center" width="120px">
-                  Status
+                  {t("Status")}
                 </ListingTable.Cell>
                 <ListingTable.Cell align="right" width="140px">
-                  Last Updated
+                  {t("Last Updated")}
                 </ListingTable.Cell>
                 <ListingTable.Cell align="center" width="96px" />
               </ListingTable.Row>

@@ -28,6 +28,7 @@ import {
   Typography,
 } from "@wso2/oxygen-ui";
 import { AlertTriangle, Copy, DoorClosedLocked, KeyRound } from "@wso2/oxygen-ui-icons-react";
+import { zhCN } from "date-fns/locale/zh-CN";
 import { formatDistanceToNow } from "date-fns";
 import { generatePath, useNavigate, useParams } from "react-router-dom";
 import {
@@ -43,6 +44,8 @@ import {
   useListThunderInstances,
 } from "@agent-management-platform/api-client";
 import {
+  getConsoleLocale,
+  t,
   absoluteRouteMap,
   type GatewayResponse,
   type GatewayStatus,
@@ -105,7 +108,7 @@ export function EnvironmentViewPage() {
       pushSnackBar(
         succeeded
           ? { message, type: "success" }
-          : { message: "Failed to copy to clipboard", type: "error" },
+          : { message: t("Failed to copy to clipboard"), type: "error" },
       );
     });
   };
@@ -116,10 +119,10 @@ export function EnvironmentViewPage() {
     <PageLayout
       title={displayName}
       backHref={backHref}
-      backLabel="Back to Environments"
+      backLabel={t("Back to Environments")}
       description={
         env?.createdAt
-          ? `Created ${formatDistanceToNow(new Date(env.createdAt), { addSuffix: true })}`
+          ? t("Created {value1}", { value1: formatDistanceToNow(new Date(env.createdAt), { addSuffix: true, locale: getConsoleLocale() === "zh-CN" ? zhCN : undefined }) })
           : undefined
       }
       isLoading={isLoadingEnv}
@@ -128,12 +131,12 @@ export function EnvironmentViewPage() {
         env ? (
           <Stack direction="row" alignItems="center" spacing={1}>
             <Chip
-              label={env.isProduction ? "Production" : "Non-production"}
+              label={env.isProduction ? t("Production") : t("Non-production")}
               size="small"
               variant="outlined"
               color={env.isProduction ? "primary" : "default"}
             />
-            <Tooltip title="Data plane reference for this environment">
+            <Tooltip title={t("Data plane reference for this environment")}>
               <Chip label={env.dataplaneRef || "—"} size="small" variant="outlined" />
             </Tooltip>
           </Stack>
@@ -142,13 +145,13 @@ export function EnvironmentViewPage() {
     >
       {envError ? (
         <Alert severity="error" icon={<AlertTriangle size={18} />} sx={{ mb: 2 }}>
-          {getErrorMessage(envError) || "Failed to load environment. Please try again."}
+          {getErrorMessage(envError) || t("Failed to load environment. Please try again.")}
         </Alert>
       ) : null}
 
       {!isLoadingEnv && !env && !envError ? (
         <Alert severity="error" sx={{ mb: 2 }}>
-          Environment &ldquo;{envName}&rdquo; not found.
+          {t("Environment “")}{envName}{t("” not found.")}
         </Alert>
       ) : null}
 
@@ -190,7 +193,7 @@ export function EnvironmentViewPage() {
             <Stack spacing={1.5}>
               <Grid container spacing={2}>
                 <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                  <InfoCard label="DNS Prefix" value={env.dnsPrefix} />
+                  <InfoCard label={t("DNS Prefix")} value={env.dnsPrefix} />
                 </Grid>
               </Grid>
             </Stack>
@@ -198,7 +201,7 @@ export function EnvironmentViewPage() {
 
           <Stack spacing={1.5}>
             <Typography variant="overline" color="text.secondary">
-              Gateways
+              {t("Gateways")}
             </Typography>
             {isLoadingGateways ? (
               <Stack spacing={1}>
@@ -210,8 +213,8 @@ export function EnvironmentViewPage() {
               <ListingTable.Container>
                 <ListingTable.EmptyState
                   illustration={<DoorClosedLocked size={56} />}
-                  title="No gateways in this environment"
-                  description="Assign a gateway to this environment to see it here."
+                  title={t("No gateways in this environment")}
+                  description={t("Assign a gateway to this environment to see it here.")}
                 />
               </ListingTable.Container>
             ) : (
@@ -219,10 +222,10 @@ export function EnvironmentViewPage() {
                 <ListingTable variant="table">
                   <ListingTable.Head>
                     <ListingTable.Row>
-                      <ListingTable.Cell>Gateway</ListingTable.Cell>
-                      <ListingTable.Cell>Type</ListingTable.Cell>
-                      <ListingTable.Cell>Virtual Host</ListingTable.Cell>
-                      <ListingTable.Cell align="center">Status</ListingTable.Cell>
+                      <ListingTable.Cell>{t("Gateway")}</ListingTable.Cell>
+                      <ListingTable.Cell>{t("Type")}</ListingTable.Cell>
+                      <ListingTable.Cell>{t("Virtual Host")}</ListingTable.Cell>
+                      <ListingTable.Cell align="center">{t("Status")}</ListingTable.Cell>
                     </ListingTable.Row>
                   </ListingTable.Head>
                   <ListingTable.Body>
@@ -280,7 +283,7 @@ export function EnvironmentViewPage() {
 
           <Stack spacing={1.5}>
             <Typography variant="overline" color="text.secondary">
-              Identity Providers
+              {t("Identity Providers")}
             </Typography>
             {isLoadingProviders ? (
               <Stack spacing={1}>
@@ -290,8 +293,8 @@ export function EnvironmentViewPage() {
               <ListingTable.Container>
                 <ListingTable.EmptyState
                   illustration={<KeyRound size={56} />}
-                  title="No Thunder Id in this environment"
-                  description="Each environment automatically gets a Thunder Id."
+                  title={t("No Thunder Id in this environment")}
+                  description={t("Each environment automatically gets a Thunder Id.")}
                 />
               </ListingTable.Container>
             ) : (
@@ -299,9 +302,9 @@ export function EnvironmentViewPage() {
                 <ListingTable variant="table">
                   <ListingTable.Head>
                     <ListingTable.Row>
-                      <ListingTable.Cell width="240px">Identity Provider</ListingTable.Cell>
-                      <ListingTable.Cell>Issuer</ListingTable.Cell>
-                      <ListingTable.Cell>Token Endpoint</ListingTable.Cell>
+                      <ListingTable.Cell width="240px">{t("Identity Provider")}</ListingTable.Cell>
+                      <ListingTable.Cell>{t("Issuer")}</ListingTable.Cell>
+                      <ListingTable.Cell>{t("Token Endpoint")}</ListingTable.Cell>
                     </ListingTable.Row>
                   </ListingTable.Head>
                   <ListingTable.Body>
@@ -333,8 +336,8 @@ export function EnvironmentViewPage() {
                               <KeyRound size={16} />
                             </Avatar>
                           }
-                          primary="Thunder Id"
-                          secondary="System identity provider"
+                          primary={t("Thunder Id")}
+                          secondary={t("System identity provider")}
                         />
                       </ListingTable.Cell>
                       <ListingTable.Cell>
@@ -347,14 +350,14 @@ export function EnvironmentViewPage() {
                           <Typography variant="caption" sx={{ ...monoEllipsisSx, maxWidth: 320 }}>
                             {thunderInstance.tokenUrl}
                           </Typography>
-                          <Tooltip title="Copy token endpoint">
+                          <Tooltip title={t("Copy token endpoint")}>
                             <IconButton
                               size="small"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleCopy(
                                   thunderInstance.tokenUrl,
-                                  "Token endpoint copied to clipboard",
+                                  t("Token endpoint copied to clipboard"),
                                 );
                               }}
                             >

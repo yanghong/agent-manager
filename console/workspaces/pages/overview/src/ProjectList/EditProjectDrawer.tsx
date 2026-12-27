@@ -28,7 +28,7 @@ import {
 } from "@agent-management-platform/views";
 import { z } from "zod";
 import { useListDeploymentPipelines, useListEnvironments, useUpdateProject } from "@agent-management-platform/api-client";
-import { type DeploymentPipelineResponse, ProjectResponse, UpdateProjectRequest } from "@agent-management-platform/types";
+import { t, type DeploymentPipelineResponse, ProjectResponse, UpdateProjectRequest } from "@agent-management-platform/types";
 import { MarkdownEditor } from "@agent-management-platform/shared-component";
 import { useEffect, useState, useCallback, useMemo } from "react";
 
@@ -94,19 +94,19 @@ const editProjectSchema = z.object({
   displayName: z
     .string()
     .trim()
-    .min(3, 'Display name must be at least 3 characters')
-    .max(100, 'Display name must be at most 100 characters'),
+    .min(3, t("Display name must be at least 3 characters"))
+    .max(100, t("Display name must be at most 100 characters")),
   name: z
     .string()
     .trim()
-    .min(3, 'Name must be at least 3 characters')
-    .regex(/^[a-z0-9-]+$/, 'Name must be lowercase letters, numbers, and hyphens only (no spaces)')
-    .max(50, 'Name must be at most 50 characters'),
+    .min(3, t("Name must be at least 3 characters"))
+    .regex(/^[a-z0-9-]+$/, t("Name must be lowercase letters, numbers, and hyphens only (no spaces)"))
+    .max(50, t("Name must be at most 50 characters")),
   description: z.string().trim().optional(),
   deploymentPipeline: z
     .string()
     .trim()
-    .min(1, 'Deployment pipeline is required'),
+    .min(1, t("Deployment pipeline is required")),
 });
 
 export function EditProjectDrawer({ open, onClose, project, orgId }: EditProjectDrawerProps) {
@@ -218,7 +218,7 @@ export function EditProjectDrawer({ open, onClose, project, orgId }: EditProject
     <DrawerWrapper open={open} onClose={onClose} fullscreen={isFullscreen}>
       <DrawerHeader
         icon={<Edit size={24} />}
-        title="Edit Project"
+        title={t("Edit Project")}
         onClose={onClose}
         isFullscreen={isFullscreen}
         onToggleFullscreen={toggleFullscreen}
@@ -229,13 +229,13 @@ export function EditProjectDrawer({ open, onClose, project, orgId }: EditProject
             <Card variant="outlined">
               <CardContent sx={{ gap: 1, display: "flex", flexDirection: "column" }}>
                 <Box display="flex" flexDirection="column" gap={1}>
-                  <Typography variant="h5">Project Details</Typography>
+                  <Typography variant="h5">{t("Project Details")}</Typography>
                 </Box>
                 <Box display="flex" flexDirection="column" gap={1}>
-                  <Form.ElementWrapper label="Name" name="displayName">
+                  <Form.ElementWrapper label={t("Name")} name="displayName">
                     <TextField
                       id="displayName"
-                      placeholder="e.g., Customer Support Platform"
+                      placeholder={t("e.g., Customer Support Platform")}
                       size="small"
                       fullWidth
                       disabled={isPending}
@@ -245,10 +245,10 @@ export function EditProjectDrawer({ open, onClose, project, orgId }: EditProject
                       helperText={errors.displayName}
                     />
                   </Form.ElementWrapper>
-                  <Form.ElementWrapper label="Description (optional)" name="description">
+                  <Form.ElementWrapper label={t("Description (optional)")} name="description">
                     <MarkdownEditor
                       id="description"
-                      placeholder="Short description of this project. Markdown is supported."
+                      placeholder={t("Short description of this project. Markdown is supported.")}
                       disabled={isPending}
                       value={formData.description || ''}
                       onChange={(value) => handleFieldChange('description', value)}
@@ -256,7 +256,7 @@ export function EditProjectDrawer({ open, onClose, project, orgId }: EditProject
                       helperText={errors.description}
                     />
                   </Form.ElementWrapper>
-                  <Form.ElementWrapper label="Deployment Pipeline" name="deploymentPipeline">
+                  <Form.ElementWrapper label={t("Deployment Pipeline")} name="deploymentPipeline">
                     <Select
                       id="deploymentPipeline"
                       value={formData.deploymentPipeline}
@@ -269,7 +269,7 @@ export function EditProjectDrawer({ open, onClose, project, orgId }: EditProject
                         if (!selected) {
                           return (
                             <Typography variant="body2" color="text.disabled">
-                              Select a pipeline
+                              {t("Select a pipeline")}
                             </Typography>
                           );
                         }
@@ -287,12 +287,12 @@ export function EditProjectDrawer({ open, onClose, project, orgId }: EditProject
                         <MenuItem value="" disabled>
                           <Stack direction="row" alignItems="center" gap={1}>
                             <CircularProgress size={12} />
-                            <Typography variant="caption">Loading pipelines...</Typography>
+                            <Typography variant="caption">{t("Loading pipelines...")}</Typography>
                           </Stack>
                         </MenuItem>
                       )}
                       {!isPipelinesLoading && pipelines.length === 0 && (
-                        <MenuItem value="" disabled>No deployment pipelines available</MenuItem>
+                        <MenuItem value="" disabled>{t("No deployment pipelines available")}</MenuItem>
                       )}
                       {pipelines.map((p) => (
                         <MenuItem key={p.name} value={p.name}>
@@ -311,7 +311,7 @@ export function EditProjectDrawer({ open, onClose, project, orgId }: EditProject
                 onClick={onClose}
                 disabled={isPending}
               >
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button
                 type="submit"
@@ -319,7 +319,7 @@ export function EditProjectDrawer({ open, onClose, project, orgId }: EditProject
                 color="primary"
                 disabled={!isValid || isPending}
               >
-                {isPending ? "Updating..." : "Update Project"}
+                {isPending ? t("Updating...") : t("Update Project")}
               </Button>
             </Box>
           </Box>

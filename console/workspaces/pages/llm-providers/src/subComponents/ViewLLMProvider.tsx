@@ -24,6 +24,7 @@ import {
   useUpdateLLMProvider,
 } from "@agent-management-platform/api-client";
 import {
+  t as translate,
   absoluteRouteMap,
   type UpdateLLMProviderRequest,
 } from "@agent-management-platform/types";
@@ -143,7 +144,7 @@ export const ViewLLMProvider: React.FC = () => {
         absoluteRouteMap.children.org.children.llmProviders.path,
         { orgId: orgId ?? "" },
       )}
-      backLabel="Back to LLM Providers"
+      backLabel={translate("Back to LLM Providers")}
       isLoading={isLoading}
       // The template's own logo identifies the provider better than a letter
       // tile; `transparent` keeps the logo on the card surface.
@@ -188,7 +189,7 @@ export const ViewLLMProvider: React.FC = () => {
             allowScrollButtonsMobile
           >
             {TABS.map((label) => (
-              <Tab key={label} label={label} />
+              <Tab key={label} label={translate(label)} />
             ))}
           </Tabs>
           <Divider />

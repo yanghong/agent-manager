@@ -28,7 +28,7 @@ import {
   Typography,
 } from "@wso2/oxygen-ui";
 import { ArrowRight, PlusCircle } from "@wso2/oxygen-ui-icons-react";
-import type { Environment } from "@agent-management-platform/types";
+import { t, type Environment } from "@agent-management-platform/types";
 import { getIsolationTierMeta } from "@agent-management-platform/shared-component";
 import { chainOptionsFor } from "../utils/chainUtils";
 
@@ -81,7 +81,7 @@ export function PipelineChainEditor(
 
   return (
     <Form.Section>
-      <Form.Header>Promotion Chain</Form.Header>
+      <Form.Header>{t("Promotion Chain")}</Form.Header>
 
       <Box sx={{ overflowX: "auto", pb: 1, mt: 1.5 }}>
         <Stack direction="row" alignItems="center" sx={{ minWidth: "max-content" }} spacing={0.5}>
@@ -97,7 +97,7 @@ export function PipelineChainEditor(
                     label={<Typography>
                       <Typography variant="body2" component="span">{env?.displayName ?? envName}
                       </Typography>
-                      <Typography component="span" variant="caption">{env?.isProduction ? " (Production)" : ""}
+                      <Typography component="span" variant="caption">{env?.isProduction ? t(" (Production)") : ""}
                       </Typography>
                     </Typography>}
                     variant="outlined"
@@ -113,7 +113,7 @@ export function PipelineChainEditor(
           })}
 
           {canAddMore && (
-            <Tooltip title="Add environment">
+            <Tooltip title={t("Add environment")}>
               <IconButton
                 size="medium"
                 onClick={(e) => handleOpenMenu(e, "add")}
@@ -132,7 +132,7 @@ export function PipelineChainEditor(
         onClose={() => setMenuAnchor(null)}
       >
         {menuOptions.length === 0 ? (
-          <MenuItem disabled>No environments available</MenuItem>
+          <MenuItem disabled>{t("No environments available")}</MenuItem>
         ) : (
           menuOptions.map((env) => {
             const tierMeta = getIsolationTierMeta(env.isolationTier);
@@ -144,7 +144,7 @@ export function PipelineChainEditor(
                     <TierIcon size={14} />
                   </Box>
                   <span>
-                    {env.displayName ?? env.name} {env.isProduction ? "(Production)" : ""}
+                    {env.displayName ?? env.name} {env.isProduction ? t("(Production)") : ""}
                   </span>
                 </Stack>
               </MenuItem>

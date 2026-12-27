@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import React, { useCallback, useState } from "react";
 import {
   Box,
@@ -269,7 +270,7 @@ export const PolicyListSection: React.FC<PolicyListSectionProps> = ({
                   {reorderEnabled && (
                     // The position is the enforcement order, and the badge
                     // doubles as the drag handle.
-                    <Tooltip title="Drag to reorder" placement="top" arrow>
+                    <Tooltip title={t("Drag to reorder")} placement="top" arrow>
                       <Box
                         aria-label={`Position ${index + 1}. Drag to reorder.`}
                         onClick={(event) => event.stopPropagation()}
@@ -310,7 +311,7 @@ export const PolicyListSection: React.FC<PolicyListSectionProps> = ({
                   >
                     {label}
                   </Typography>
-                  <Tooltip title="Remove" placement="top" arrow>
+                  <Tooltip title={t("Remove")} placement="top" arrow>
                     <IconButton
                       size="small"
                       color="error"

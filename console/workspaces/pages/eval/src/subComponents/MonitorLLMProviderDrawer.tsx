@@ -16,7 +16,11 @@
  * under the License.
  */
 
-import { type CatalogLLMProviderEntry } from "@agent-management-platform/types";
+import {
+  getConsoleLocale,
+  t,
+  type CatalogLLMProviderEntry,
+} from "@agent-management-platform/types";
 import {
   useCreateLLMProvider,
   useListCatalogLLMProviders,
@@ -60,6 +64,7 @@ import {
   Plus,
   Zap,
 } from "@wso2/oxygen-ui-icons-react";
+import { zhCN } from "date-fns/locale/zh-CN";
 import { formatDistanceToNow } from "date-fns";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
@@ -101,7 +106,7 @@ const RateLimitDisplay: React.FC<{ rateLimiting?: CatalogLLMProviderEntry["rateL
   if (!rateLimiting) {
     return (
       <Typography variant="caption" color="text.secondary">
-        Rate Limiting: <Typography component="span" variant="body2" color="text.disabled">Not configured</Typography>
+        {t("Rate Limiting:")} <Typography component="span" variant="body2" color="text.disabled">{t("Not configured")}</Typography>
       </Typography>
     );
   }
@@ -116,7 +121,7 @@ const RateLimitDisplay: React.FC<{ rateLimiting?: CatalogLLMProviderEntry["rateL
   if (!consumerEnabled && !pl?.globalEnabled) {
     return (
       <Typography variant="caption" color="text.secondary">
-        Rate Limiting: <Typography component="span" variant="body2" color="text.disabled">Configured (disabled)</Typography>
+        {t("Rate Limiting:")} <Typography component="span" variant="body2" color="text.disabled">{t("Configured (disabled)")}</Typography>
       </Typography>
     );
   }
@@ -127,26 +132,26 @@ const RateLimitDisplay: React.FC<{ rateLimiting?: CatalogLLMProviderEntry["rateL
   const limits: { icon: React.ReactNode; label: string; value: string }[] = [];
   if (limitScope?.request) {
     const w = formatResetWindow(limitScope.request.resetDuration, limitScope.request.resetUnit);
-    limits.push({ icon: <Zap size={12} />, label: "Requests", value: `${limitScope.request.limit.toLocaleString()}${w ? `/${w}` : ""}` });
+    limits.push({ icon: <Zap size={12} />, label: t("Requests"), value: `${limitScope.request.limit.toLocaleString(getConsoleLocale())}${w ? `/${w}` : ""}` });
   }
   if (limitScope?.token) {
     const w = formatResetWindow(limitScope.token.resetDuration, limitScope.token.resetUnit);
-    limits.push({ icon: <Hash size={12} />, label: "Tokens", value: `${limitScope.token.limit.toLocaleString()}${w ? `/${w}` : ""}` });
+    limits.push({ icon: <Hash size={12} />, label: t("Tokens"), value: `${limitScope.token.limit.toLocaleString(getConsoleLocale())}${w ? `/${w}` : ""}` });
   }
   if (limitScope?.cost) {
     const w = formatResetWindow(limitScope.cost.resetDuration, limitScope.cost.resetUnit);
-    limits.push({ icon: <Coins size={12} />, label: "Budget", value: `${formatCost(limitScope.cost.limit)}${w ? `/${w}` : ""}` });
+    limits.push({ icon: <Coins size={12} />, label: t("Budget"), value: `${formatCost(limitScope.cost.limit)}${w ? `/${w}` : ""}` });
   }
 
   return (
     <Stack spacing={0.5}>
       <Stack direction="row" spacing={0.5} alignItems="center">
         <Typography variant="caption" color="text.secondary">
-          {isOrgWide ? "Your Quota (org-wide limit):" : "Your Quota:"}
+          {isOrgWide ? t("Your Quota (org-wide limit):") : t("Your Quota:")}
         </Typography>
         {isOrgWide && (
           <Tooltip
-            title="No per-consumer limit is configured. The org-wide provider limit applies to all consumers."
+            title={t("No per-consumer limit is configured. The org-wide provider limit applies to all consumers.")}
             placement="top"
             arrow
           >
@@ -171,7 +176,7 @@ const RateLimitDisplay: React.FC<{ rateLimiting?: CatalogLLMProviderEntry["rateL
           ))}
         </Stack>
       ) : (
-        <Typography variant="body2" color="text.secondary">Enabled (no numeric limits set)</Typography>
+        <Typography variant="body2" color="text.secondary">{t("Enabled (no numeric limits set)")}</Typography>
       )}
     </Stack>
   );
@@ -207,7 +212,7 @@ function ProviderCardContent({
         <Stack direction="row" spacing={0.25} alignItems="center">
           <Typography variant="h6">{entry.name}&nbsp;</Typography>
           {templateInfo && (
-            <Tooltip title="Provider template" placement="top" arrow>
+            <Tooltip title={t("Provider template")} placement="top" arrow>
               <Chip
                 label={templateInfo.displayName}
                 size="small"
@@ -228,15 +233,15 @@ function ProviderCardContent({
         </Stack>
         {latest?.deployedAt && (
           <Typography variant="caption" color="text.secondary">
-            Deployed{" "}
-            {formatDistanceToNow(new Date(latest.deployedAt), { addSuffix: true })}
+            {t("Deployed")}{" "}
+            {formatDistanceToNow(new Date(latest.deployedAt), { addSuffix: true, locale: getConsoleLocale() === "zh-CN" ? zhCN : undefined })}
           </Typography>
         )}
         <Divider orientation="vertical" />
         <Stack direction="column" spacing={0.5}>
           <RateLimitDisplay rateLimiting={entry.rateLimiting} />
           <Typography variant="caption" color="text.secondary">
-            Guardrails:{" "}
+            {t("Guardrails:")}{" "}
             <Typography
               component="span"
               variant="body2"
@@ -250,13 +255,13 @@ function ProviderCardContent({
                   {entry.policies.length > 3 && (
                     <Tooltip title={entry.policies.join(", ")} placement="top" arrow>
                       <Typography variant="caption" color="text.secondary">
-                        {` +${entry.policies.length - 3} more..`}
+                        {t(" +{value1} more..", { value1: entry.policies.length - 3 })}
                       </Typography>
                     </Tooltip>
                   )}
                 </Stack>
               ) : (
-                "None"
+                t("None")
               )}
             </Typography>
           </Typography>
@@ -300,9 +305,9 @@ export function MonitorLLMProviderDrawer({
 
   const templateMap = useMemo(() => {
     const map = new Map<string, { displayName: string; logoUrl?: string }>();
-    for (const t of templatesData?.templates ?? []) {
-      map.set(t.name, { displayName: t.name, logoUrl: t.metadata?.logoUrl });
-      map.set(t.id, { displayName: t.name, logoUrl: t.metadata?.logoUrl });
+    for (const template of templatesData?.templates ?? []) {
+      map.set(template.name, { displayName: template.name, logoUrl: template.metadata?.logoUrl });
+      map.set(template.id, { displayName: template.name, logoUrl: template.metadata?.logoUrl });
     }
     return map;
   }, [templatesData]);
@@ -428,18 +433,17 @@ export function MonitorLLMProviderDrawer({
     <DrawerWrapper open={open} onClose={onClose} maxWidth={520}>
       <DrawerHeader
         icon={<DoorClosedLocked size={24} />}
-        title={mode === "create" ? "Create LLM Provider" : "Select LLM Provider"}
+        title={mode === "create" ? t("Create LLM Provider") : t("Select LLM Provider")}
         onClose={onClose}
       />
       <DrawerContent>
         {mode === "list" ? (
           <Stack spacing={2}>
             <Typography variant="body2" color="text.secondary">
-              Select the LLM provider for all LLM-judge evaluators in this
-              monitor.
+              {t("Select the LLM provider for all LLM-judge evaluators in this monitor.")}
             </Typography>
             <SearchBar
-              placeholder="Search providers"
+              placeholder={t("Search providers")}
               size="small"
               fullWidth
               value={search}
@@ -454,13 +458,13 @@ export function MonitorLLMProviderDrawer({
               <ListingTable.EmptyState
                 title={
                   search.trim()
-                    ? "No providers match your search"
-                    : "No LLM providers configured"
+                    ? t("No providers match your search")
+                    : t("No LLM providers configured")
                 }
                 description={
                   search.trim()
-                    ? "Try a different keyword."
-                    : "Add an LLM service provider to get started."
+                    ? t("Try a different keyword.")
+                    : t("Add an LLM service provider to get started.")
                 }
               />
             )}
@@ -495,7 +499,7 @@ export function MonitorLLMProviderDrawer({
               onClick={() => setMode("create")}
               sx={{ alignSelf: "flex-start" }}
             >
-              Add LLM Provider
+              {t("Add LLM Provider")}
             </Button>
           </Stack>
         ) : (
@@ -507,12 +511,10 @@ export function MonitorLLMProviderDrawer({
               onClick={() => setMode("list")}
               sx={{ alignSelf: "flex-start" }}
             >
-              Back to providers
+              {t("Back to providers")}
             </Button>
             <Typography variant="body2" color="text.secondary">
-              Create an LLM provider for this monitor&apos;s LLM-judge
-              evaluators. It will be added to your organization&apos;s
-              provider catalog.
+              {t("Create an LLM provider for this monitor's LLM-judge evaluators. It will be added to your organization's provider catalog.")}
             </Typography>
             <AddLLMProviderForm
               orgId={orgId ?? ""}
@@ -524,7 +526,7 @@ export function MonitorLLMProviderDrawer({
                   ? getErrorMessage(createProviderError)
                   : null
               }
-              submitLabel="Create & use provider"
+              submitLabel={t("Create & use provider")}
               showAdvancedBasicDetails={false}
               showGuardrails={false}
               onCancel={() => setMode("list")}

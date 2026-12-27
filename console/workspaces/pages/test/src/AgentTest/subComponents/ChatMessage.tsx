@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { useGetAgent } from "@agent-management-platform/api-client";
 import { MarkdownView } from "@agent-management-platform/views";
 import { Box, Card, CardContent, Stack, Typography } from "@wso2/oxygen-ui";
@@ -68,7 +69,7 @@ export function ChatMessage({ role, content }: ChatMessageProps) {
             )}
             {role === "user" && (
               <Typography variant="caption" color="primary.contrastText">
-                You
+                {t('You')}
               </Typography>
             )}
             <Box

@@ -18,7 +18,7 @@
 
 import { Grid, IconButton, InputAdornment, Stack, Tooltip, Typography } from "@wso2/oxygen-ui";
 import { Copy } from "@wso2/oxygen-ui-icons-react";
-import type { ThunderInstanceResponse } from "@agent-management-platform/types";
+import { t, type ThunderInstanceResponse } from "@agent-management-platform/types";
 import { TextInput } from "@agent-management-platform/views";
 import { InfoCard } from "@agent-management-platform/shared-component";
 
@@ -43,10 +43,10 @@ function EndpointField({
           sx: { fontFamily: "monospace", fontSize: "0.8125rem" },
           endAdornment: (
             <InputAdornment position="end">
-              <Tooltip title={`Copy ${label}`}>
+              <Tooltip title={t("Copy {value1}", { value1: label })}>
                 <IconButton
                   size="small"
-                  aria-label={`Copy ${label}`}
+                  aria-label={t("Copy {value1}", { value1: label })}
                   onClick={() => onCopy(value, label)}
                 >
                   <Copy size={14} />
@@ -71,14 +71,14 @@ export function ThunderInstanceOverviewTab({ instance, onCopy }: ThunderInstance
       {/* Infrastructure */}
       <Stack spacing={1.5}>
         <Typography variant="subtitle2" fontWeight={600}>
-          Infrastructure
+          {t("Infrastructure")}
         </Typography>
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <InfoCard label="Kubernetes Namespace" value={instance.namespace} monospace />
+            <InfoCard label={t("Kubernetes Namespace")} value={instance.namespace} monospace />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <InfoCard label="Environment" value={instance.envName} monospace />
+            <InfoCard label={t("Environment")} value={instance.envName} monospace />
           </Grid>
         </Grid>
       </Stack>
@@ -86,12 +86,12 @@ export function ThunderInstanceOverviewTab({ instance, onCopy }: ThunderInstance
       {/* OAuth2 Endpoints */}
       <Stack spacing={1.5}>
         <Typography variant="subtitle2" fontWeight={600}>
-          OAuth2 Endpoints
+          {t("OAuth2 Endpoints")}
         </Typography>
         <Stack spacing={2}>
-          <EndpointField label="Token Endpoint" value={instance.tokenUrl} onCopy={onCopy} />
-          <EndpointField label="JWKS Endpoint" value={instance.jwksUrl} onCopy={onCopy} />
-          <EndpointField label="Issuer URL" value={instance.issuerUrl} onCopy={onCopy} />
+          <EndpointField label={t("Token Endpoint")} value={instance.tokenUrl} onCopy={onCopy} />
+          <EndpointField label={t("JWKS Endpoint")} value={instance.jwksUrl} onCopy={onCopy} />
+          <EndpointField label={t("Issuer URL")} value={instance.issuerUrl} onCopy={onCopy} />
         </Stack>
       </Stack>
     </Stack>

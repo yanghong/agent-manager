@@ -72,6 +72,7 @@ import {
   useUpdateAgentMCPConfig,
 } from "@agent-management-platform/api-client";
 import {
+  t,
   absoluteRouteMap,
   type EnvironmentVariableConfig,
   type EnvProviderConfigMappings,
@@ -208,7 +209,7 @@ const ConnectIdentityCredentials: React.FC<{
   if (binding?.status === "failed") {
     return (
       <Typography variant="body2" color="text.secondary">
-        Provisioning failed — check the identity settings for details.
+        {t("Provisioning failed — check the identity settings for details.")}
       </Typography>
     );
   }
@@ -216,7 +217,7 @@ const ConnectIdentityCredentials: React.FC<{
   if (!binding?.clientId && !revealed) {
     return (
       <Typography variant="body2" color="text.secondary">
-        Provisioning in progress…
+        {t("Provisioning in progress…")}
       </Typography>
     );
   }
@@ -224,7 +225,7 @@ const ConnectIdentityCredentials: React.FC<{
   return (
     <Stack spacing={1.5}>
       <TextInput
-        label="Client ID"
+        label={t("Client ID")}
         value={revealed?.clientId ?? binding?.clientId ?? ""}
         copyable
         fullWidth
@@ -233,7 +234,7 @@ const ConnectIdentityCredentials: React.FC<{
         sx={monospaceInputSx}
       />
       <TextInput
-        label="Client Secret"
+        label={t("Client Secret")}
         value={revealed?.clientSecret ?? "••••••••"}
         type={revealed ? "password" : "text"}
         showPasswordToggle={Boolean(revealed)}
@@ -246,8 +247,8 @@ const ConnectIdentityCredentials: React.FC<{
       <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
         <Typography variant="body2" color="text.secondary">
           {revealed
-            ? "This secret will not be shown again — copy it now."
-            : "The client secret is only shown once, right after regenerating."}
+            ? t("This secret will not be shown again — copy it now.")
+            : t("The client secret is only shown once, right after regenerating.")}
         </Typography>
         {provisioned && (
           <Button
@@ -260,7 +261,7 @@ const ConnectIdentityCredentials: React.FC<{
             }
             sx={{ flexShrink: 0 }}
           >
-            {isRegenerating ? "Regenerating..." : "Regenerate Secret"}
+            {isRegenerating ? t("Regenerating...") : t("Regenerate Secret")}
           </Button>
         )}
       </Stack>
@@ -287,7 +288,7 @@ const ConnectIdentityEndpoints: React.FC<{ orgId: string; envId: string }> = ({
   if (!thunderInstance) {
     return (
       <Typography variant="body2" color="text.secondary">
-        No identity provider found for this environment.
+        {t("No identity provider found for this environment.")}
       </Typography>
     );
   }
@@ -295,7 +296,7 @@ const ConnectIdentityEndpoints: React.FC<{ orgId: string; envId: string }> = ({
   return (
     <Stack spacing={1.5}>
       <TextInput
-        label="Issuer URL"
+        label={t("Issuer URL")}
         value={thunderInstance.issuerUrl}
         copyable
         fullWidth
@@ -303,7 +304,7 @@ const ConnectIdentityEndpoints: React.FC<{ orgId: string; envId: string }> = ({
         slotProps={{ input: { readOnly: true } }}
       />
       <TextInput
-        label="Token Endpoint"
+        label={t("Token Endpoint")}
         value={thunderInstance.tokenUrl}
         copyable
         fullWidth
@@ -311,7 +312,7 @@ const ConnectIdentityEndpoints: React.FC<{ orgId: string; envId: string }> = ({
         slotProps={{ input: { readOnly: true } }}
       />
       <TextInput
-        label="JWKS Endpoint"
+        label={t("JWKS Endpoint")}
         value={thunderInstance.jwksUrl}
         copyable
         fullWidth
@@ -616,10 +617,10 @@ export const ViewMCPServerComponent = () => {
   if (isLoading) {
     return (
       <PageLayout
-        title="Tool Configuration"
+        title={t("Tool Configuration")}
         backHref={backHref}
         disableIcon
-        backLabel="Back to Configure"
+        backLabel={t("Back to Configure")}
       >
         <Stack spacing={2}>
           <Skeleton variant="rounded" height={56} />
@@ -633,22 +634,22 @@ export const ViewMCPServerComponent = () => {
   if (isError || !config) {
     return (
       <PageLayout
-        title="Tool Configuration"
+        title={t("Tool Configuration")}
         backHref={backHref}
         disableIcon
-        backLabel="Back to Configure"
+        backLabel={t("Back to Configure")}
       >
         <Alert severity="error" icon={<AlertTriangle size={18} />}>
           {error instanceof Error
             ? error.message
-            : "Configuration not found or failed to load."}
+            : t("Configuration not found or failed to load.")}
         </Alert>
       </PageLayout>
     );
   }
 
   const pageTitle =
-    config.name || configProxy?.name || configProxyName || "Tool Configuration";
+    config.name || configProxy?.name || configProxyName || t("Tool Configuration");
   const showPanel =
     (isExternal && !!providerConfig) ||
     (!isExternal && (envVarRows.length > 0 || usesIdentitySecurity));
@@ -664,7 +665,7 @@ export const ViewMCPServerComponent = () => {
       >
         <DrawerHeader
           icon={<BookOpen size={24} />}
-          title="Connect to MCP Server"
+          title={t("Connect to MCP Server")}
           onClose={() => setPanelOpen(false)}
         />
         <DrawerContent>
@@ -674,10 +675,7 @@ export const ViewMCPServerComponent = () => {
             ) : (
               <Alert severity="error" icon={<AlertTriangle size={18} />}>
                 <Typography variant="body2">
-                  Couldn&apos;t load this MCP server&apos;s security settings, so
-                  the connection details shown here may not match how this tool
-                  is actually secured. Reload the page or try again once the
-                  server is reachable.
+                  {t("Couldn't load this MCP server's security settings, so the connection details shown here may not match how this tool is actually secured. Reload the page or try again once the server is reachable.")}
                 </Typography>
               </Alert>
             )
@@ -685,22 +683,19 @@ export const ViewMCPServerComponent = () => {
             <Stack spacing={3}>
               <Alert severity="info">
                 <Typography variant="body2">
-                  This tool uses OAuth (AgentID) security. Use the client
-                  credentials and identity provider endpoints below to
-                  request a token, passing the MCP URL as the{" "}
-                  <code>resource</code> parameter, then call the MCP URL with
-                  the token as a Bearer header.
+                  {t("This tool uses OAuth (AgentID) security. Use the client credentials and identity provider endpoints below to request a token, passing the MCP URL as the")}{" "}
+                  <code>resource</code> {t("parameter, then call the MCP URL with the token as a Bearer header.")}
                 </Typography>
               </Alert>
 
               {Boolean(providerConfig.url) && (
                 <Form.Section>
-                  <Form.Subheader>Connection</Form.Subheader>
+                  <Form.Subheader>{t("Connection")}</Form.Subheader>
                   <TextInput
-                    label="MCP URL"
+                    label={t("MCP URL")}
                     value={providerConfig.url ?? ""}
                     copyable
-                    copyTooltipText="Copy MCP URL"
+                    copyTooltipText={t("Copy MCP URL")}
                     slotProps={{ input: { readOnly: true } }}
                     size="small"
                   />
@@ -708,7 +703,7 @@ export const ViewMCPServerComponent = () => {
               )}
 
               <Form.Section>
-                <Form.Subheader>Client Credentials</Form.Subheader>
+                <Form.Subheader>{t("Client Credentials")}</Form.Subheader>
                 <ConnectIdentityCredentials
                   key={selectedEnvName}
                   orgId={orgId ?? ""}
@@ -719,15 +714,15 @@ export const ViewMCPServerComponent = () => {
               </Form.Section>
 
               <Form.Section>
-                <Form.Subheader>Identity Provider Endpoints</Form.Subheader>
+                <Form.Subheader>{t("Identity Provider Endpoints")}</Form.Subheader>
                 <ConnectIdentityEndpoints orgId={orgId ?? ""} envId={selectedEnvName} />
               </Form.Section>
 
               {uniqueScopes.length > 0 && (
                 <Form.Section>
                   <Stack direction="row" alignItems="center" justifyContent="space-between">
-                    <Form.Subheader>Available Scopes</Form.Subheader>
-                    <Tooltip title={scopesCopied ? "Copied!" : "Copy scopes"}>
+                    <Form.Subheader>{t("Available Scopes")}</Form.Subheader>
+                    <Tooltip title={scopesCopied ? t("Copied!") : t("Copy scopes")}>
                       <IconButton
                         size="small"
                         onClick={() =>
@@ -737,15 +732,14 @@ export const ViewMCPServerComponent = () => {
                             setTimeout(() => setScopesCopied(false), 2000);
                           })
                         }
-                        aria-label="Copy scopes"
+                        aria-label={t("Copy scopes")}
                       >
                         <Copy size={14} />
                       </IconButton>
                     </Tooltip>
                   </Stack>
                   <Typography variant="body2" color="text.secondary">
-                    Request a token that includes the scopes required by the
-                    tools you plan to call.
+                    {t("Request a token that includes the scopes required by the tools you plan to call.")}
                   </Typography>
                   <Stack direction="row" spacing={0.5} flexWrap="wrap">
                     {uniqueScopes.map((scope) => (
@@ -770,60 +764,56 @@ export const ViewMCPServerComponent = () => {
                   <>
                     <Alert severity="info">
                       <Typography variant="body2">
-                        Configure your external agent with the endpoint and API
-                        key below to call this MCP server through the gateway.
+                        {t("Configure your external agent with the endpoint and API key below to call this MCP server through the gateway.")}
                       </Typography>
                     </Alert>
                     <Alert severity="warning">
                       <Typography variant="body2" fontWeight={600}>
-                        Make sure to copy your API key now. You will not be able
-                        to see it again.
+                        {t("Make sure to copy your API key now. You will not be able to see it again.")}
                       </Typography>
                     </Alert>
                   </>
                 ) : (
                   <Alert severity="info">
                     <Typography variant="body2">
-                      The endpoint is available below. If the MCP server
-                      requires an API key, the key was only displayed when this
-                      configuration was created.
+                      {t("The endpoint is available below. If the MCP server requires an API key, the key was only displayed when this configuration was created.")}
                     </Typography>
                   </Alert>
                 )}
                 <Form.Section>
-                  <Form.Subheader>Connection</Form.Subheader>
+                  <Form.Subheader>{t("Connection")}</Form.Subheader>
                   {Boolean(providerConfig.url) && (
                     <TextInput
-                      label="Endpoint URL"
+                      label={t("Endpoint URL")}
                       value={providerConfig.url ?? ""}
                       copyable
-                      copyTooltipText="Copy Endpoint URL"
+                      copyTooltipText={t("Copy Endpoint URL")}
                       slotProps={{ input: { readOnly: true } }}
                       size="small"
                     />
                   )}
                   <TextInput
-                    label="Header Name"
+                    label={t("Header Name")}
                     value={headerName}
                     copyable
-                    copyTooltipText="Copy Header Name"
+                    copyTooltipText={t("Copy Header Name")}
                     slotProps={{ input: { readOnly: true } }}
                     size="small"
                   />
                   {authEntry?.value && (
                     <TextInput
-                      label="API Key"
+                      label={t("API Key")}
                       type="password"
                       value={authEntry.value}
                       copyable
-                      copyTooltipText="Copy API Key"
+                      copyTooltipText={t("Copy API Key")}
                       slotProps={{ input: { readOnly: true } }}
                       size="small"
                     />
                   )}
                 </Form.Section>
                 <Form.Section>
-                  <Form.Subheader>Example cURL</Form.Subheader>
+                  <Form.Subheader>{t("Example cURL")}</Form.Subheader>
                   <CodeBlock
                     code={curlCode}
                     language="bash"
@@ -839,25 +829,24 @@ export const ViewMCPServerComponent = () => {
             <Stack spacing={3}>
               <Alert severity="info">
                 <Typography variant="body2">
-                  This tool has no security configured. Call the endpoint
-                  directly — no header or API key is required.
+                  {t("This tool has no security configured. Call the endpoint directly — no header or API key is required.")}
                 </Typography>
               </Alert>
               <Form.Section>
-                <Form.Subheader>Connection</Form.Subheader>
+                <Form.Subheader>{t("Connection")}</Form.Subheader>
                 {Boolean(providerConfig.url) && (
                   <TextInput
-                    label="Endpoint URL"
+                    label={t("Endpoint URL")}
                     value={providerConfig.url ?? ""}
                     copyable
-                    copyTooltipText="Copy Endpoint URL"
+                    copyTooltipText={t("Copy Endpoint URL")}
                     slotProps={{ input: { readOnly: true } }}
                     size="small"
                   />
                 )}
               </Form.Section>
               <Form.Section>
-                <Form.Subheader>Example cURL</Form.Subheader>
+                <Form.Subheader>{t("Example cURL")}</Form.Subheader>
                 <CodeBlock
                   code={`curl -N ${providerConfig.url || "<endpoint-url>"}`}
                   language="bash"
@@ -882,7 +871,7 @@ export const ViewMCPServerComponent = () => {
         hasInvalidNames={hasEmptyEnvVarName || isMCPSecurityUnresolved}
         error={updateConfig.isError ? updateConfig.error : undefined}
         description={
-          "These variable names are injected into the agent at runtime with environment-specific values. Rename them here if your code already uses different names, then save."
+          t("These variable names are injected into the agent at runtime with environment-specific values. Rename them here if your code already uses different names, then save.")
         }
         rows={envVarReferenceRows}
         onNameChange={(key, value) =>
@@ -899,10 +888,7 @@ export const ViewMCPServerComponent = () => {
           ) : (
             <Alert severity="error" icon={<AlertTriangle size={18} />}>
               <Typography variant="body2">
-                Couldn&apos;t load this MCP server&apos;s security settings, so
-                the fields and integration guide shown here may not match how
-                this tool is actually secured. Reload the page or try again
-                once the server is reachable before saving.
+                {t("Couldn't load this MCP server's security settings, so the fields and integration guide shown here may not match how this tool is actually secured. Reload the page or try again once the server is reachable before saving.")}
               </Typography>
             </Alert>
           )
@@ -910,25 +896,21 @@ export const ViewMCPServerComponent = () => {
           <Stack spacing={3}>
             <Alert severity="info">
               <Typography variant="body2">
-                This tool uses OAuth (AgentID) security. These values are
-                injected into your agent&apos;s pod at runtime, use them in
-                your code to request a token. Scopes are configured on this
-                MCP Server&apos;s own security settings.
+                {t("This tool uses OAuth (AgentID) security. These values are injected into your agent's pod at runtime, use them in your code to request a token. Scopes are configured on this MCP Server's own security settings.")}
               </Typography>
             </Alert>
             <Form.Section>
               <EnvironmentVariablesReference
                 variant="plain"
-                title="AgentID Variables"
-                description="These names are fixed, only their values change per environment, and they're injected automatically at runtime alongside the URL above."
+                title={t("AgentID Variables")}
+                description={t("These names are fixed, only their values change per environment, and they're injected automatically at runtime alongside the URL above.")}
                 rows={AGENTID_ENV_VAR_ROWS}
               />
             </Form.Section>
             <Form.Section>
-              <Form.Subheader>Integration Guide</Form.Subheader>
+              <Form.Subheader>{t("Integration Guide")}</Form.Subheader>
               <Typography variant="body2" color="text.secondary">
-                Copy this pattern into your agent code to request a token
-                and call the tool with it.
+                {t("Copy this pattern into your agent code to request a token and call the tool with it.")}
               </Typography>
               <CodeBlock
                 language="python"
@@ -939,11 +921,11 @@ export const ViewMCPServerComponent = () => {
           </Stack>
         ) : (
           <Form.Section>
-            <Form.Subheader>Integration Guide</Form.Subheader>
+            <Form.Subheader>{t("Integration Guide")}</Form.Subheader>
             <Typography variant="body2" color="text.secondary">
               {usesAPIKeySecurity
-                ? "Copy this pattern into your agent code to load MCP tools through the injected proxy URL and API key."
-                : "Copy this pattern into your agent code to load MCP tools through the injected proxy URL. This server requires no API key."}
+                ? t("Copy this pattern into your agent code to load MCP tools through the injected proxy URL and API key.")
+                : t("Copy this pattern into your agent code to load MCP tools through the injected proxy URL. This server requires no API key.")}
             </Typography>
             <CodeBlock
               language="python"
@@ -960,7 +942,7 @@ export const ViewMCPServerComponent = () => {
       title={pageTitle}
       backHref={backHref}
       disableIcon
-      backLabel="Back to Configuration Listing"
+      backLabel={t("Back to Configuration Listing")}
       actions={
         showPanel ? (
           <Button
@@ -970,25 +952,25 @@ export const ViewMCPServerComponent = () => {
             onClick={() => setPanelOpen(true)}
           >
             {isExternal
-              ? "Connect to MCP Server"
-              : "Environment Variables & Integration Guide"}
+              ? t("Connect to MCP Server")
+              : t("Environment Variables & Integration Guide")}
           </Button>
         ) : undefined
       }
     >
       <Stack spacing={3}>
         <Form.Section>
-          <Form.Subheader>MCP Server</Form.Subheader>
+          <Form.Subheader>{t("MCP Server")}</Form.Subheader>
           {configProxy ? (
             <Card variant="outlined">
               <CardContent sx={{ position: "relative" }}>
                 {configProxyHref && (
-                  <Tooltip title="View MCP Server" placement="top" arrow>
+                  <Tooltip title={t("View MCP Server")} placement="top" arrow>
                     <IconButton
                       size="small"
                       color="primary"
                       onClick={() => navigate(configProxyHref)}
-                      aria-label={`View MCP Server ${configProxy.name ?? configProxyName} in the organization`}
+                      aria-label={t("View MCP Server {value1} in the organization", { value1: configProxy.name ?? configProxyName })}
                       sx={{ position: "absolute", top: 8, right: 8 }}
                     >
                       <ExternalLink size={16} />
@@ -1004,7 +986,7 @@ export const ViewMCPServerComponent = () => {
             </Card>
           ) : (
             <Typography variant="body2" color="text.secondary">
-              {configProxyName ?? "No MCP server referenced."}
+              {configProxyName ?? t("No MCP server referenced.")}
             </Typography>
           )}
         </Form.Section>
@@ -1016,7 +998,7 @@ export const ViewMCPServerComponent = () => {
               variant="body2"
               color="text.secondary"
             >
-              Environment
+              {t("Environment")}
             </Typography>
             <FormControl size="small" sx={{ minWidth: 260 }}>
               <Select
@@ -1038,23 +1020,23 @@ export const ViewMCPServerComponent = () => {
         )}
 
         <Form.Section>
-          <Form.Subheader>Tools</Form.Subheader>
+          <Form.Subheader>{t("Tools")}</Form.Subheader>
           {isLoadingTools ? (
             <Skeleton variant="rounded" height={160} />
           ) : isToolsError ? (
             <ListingTable.Container>
               <ListingTable.EmptyState
                 illustration={<AlertTriangle size={56} />}
-                title="Failed to load tools"
-                description="Something went wrong while loading this environment's tools. Please try again."
+                title={t("Failed to load tools")}
+                description={t("Something went wrong while loading this environment's tools. Please try again.")}
               />
             </ListingTable.Container>
           ) : toolRows.length === 0 ? (
             <ListingTable.Container>
               <ListingTable.EmptyState
                 illustration={<Wrench size={56} />}
-                title="No tools available"
-                description="This environment's endpoint hasn't reported any tools yet."
+                title={t("No tools available")}
+                description={t("This environment's endpoint hasn't reported any tools yet.")}
               />
             </ListingTable.Container>
           ) : (
@@ -1062,9 +1044,9 @@ export const ViewMCPServerComponent = () => {
               <ListingTable variant="table">
                 <ListingTable.Head>
                   <ListingTable.Row>
-                    <ListingTable.Cell>Tool</ListingTable.Cell>
-                    <ListingTable.Cell width="140px">Status</ListingTable.Cell>
-                    {usesIdentitySecurity && <ListingTable.Cell>Scopes</ListingTable.Cell>}
+                    <ListingTable.Cell>{t("Tool")}</ListingTable.Cell>
+                    <ListingTable.Cell width="140px">{t("Status")}</ListingTable.Cell>
+                    {usesIdentitySecurity && <ListingTable.Cell>{t("Scopes")}</ListingTable.Cell>}
                   </ListingTable.Row>
                 </ListingTable.Head>
                 <ListingTable.Body>
@@ -1079,7 +1061,7 @@ export const ViewMCPServerComponent = () => {
                         <Chip
                           size="small"
                           variant="outlined"
-                          label={tool.blocked ? "Blocked" : "Allowed"}
+                          label={tool.blocked ? t("Blocked") : t("Allowed")}
                           color={tool.blocked ? "error" : "success"}
                         />
                       </ListingTable.Cell>
@@ -1155,9 +1137,9 @@ function getMCPAPIKeyHeaderName(security?: {
 }
 
 function describeMCPEnvVar(key: string): string {
-  if (/url/i.test(key)) return "Base URL of the MCP server endpoint";
+  if (/url/i.test(key)) return t("Base URL of the MCP server endpoint");
   if (isAPIKeyEnvVarKey(key))
-    return "API key for authenticating with the MCP server endpoint";
+    return t("API key for authenticating with the MCP server endpoint");
   return key
     .replace(/([A-Z])/g, " $1")
     .replace(/^./, (str) => str.toUpperCase());

@@ -17,6 +17,7 @@
  */
 
 import { useRef, useState } from 'react';
+import { t } from '@agent-management-platform/types';
 import { Alert, Button } from '@wso2/oxygen-ui';
 import { Upload as UploadIcon } from '@wso2/oxygen-ui-icons-react';
 
@@ -79,7 +80,7 @@ export interface EnvFileUploadButtonProps {
 export function EnvFileUploadButton({
   onParsed,
   disabled = false,
-  label = 'Upload .env file',
+  label = t('Upload .env file'),
 }: EnvFileUploadButtonProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -90,7 +91,9 @@ export function EnvFileUploadButton({
     setUploadError(null);
 
     if (file.size > MAX_FILE_SIZE) {
-      setUploadError(`File exceeds 1 MB limit (${(file.size / 1_000_000).toFixed(1)} MB)`);
+      setUploadError(t('File exceeds 1 MB limit ({size} MB)', {
+        size: (file.size / 1_000_000).toFixed(1),
+      }));
       e.target.value = '';
       return;
     }
@@ -99,13 +102,13 @@ export function EnvFileUploadButton({
     reader.onload = () => {
       const entries = parseEnvFileContent(reader.result as string);
       if (entries.length === 0) {
-        setUploadError('No key-value pairs found in the uploaded file');
+        setUploadError(t('No key-value pairs found in the uploaded file'));
         return;
       }
       onParsed(entries);
     };
     reader.onerror = () => {
-      setUploadError('Failed to read file');
+      setUploadError(t('Failed to read file'));
     };
     reader.readAsText(file, 'utf-8');
     e.target.value = '';

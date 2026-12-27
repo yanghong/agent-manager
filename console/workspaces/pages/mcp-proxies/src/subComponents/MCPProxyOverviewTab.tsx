@@ -16,18 +16,18 @@
  */
 
 import { useMemo } from "react";
-import type {
-  MCPEndpointConfig,
-  MCPProxy,
+import {
+  t,
+  type MCPEndpointConfig,
+  type MCPProxy,
 } from "@agent-management-platform/types";
 import { Card, Chip, Grid, Skeleton, Stack, Typography } from "@wso2/oxygen-ui";
 import { MCPCapabilitiesView } from "../components/MCPCapabilitiesView";
 import {
   getAuthenticationTypeLabel,
-  getCapabilityId,
-  isToolBlockedByAcl,
   resolveAuthenticationType,
-} from "./mcpEndpoints";
+} from "@agent-management-platform/shared-component";
+import { getCapabilityId, isToolBlockedByAcl } from "./mcpEndpoints";
 
 // One chip per environment the selected endpoint is bound to, with its deployment
 // status — the same shape ViewMCPProxy already derives for the chips shown next to
@@ -134,9 +134,9 @@ export function MCPProxyOverviewTab({
                 color="text.secondary"
                 sx={{ fontWeight: 500 }}
               >
-                Auth Type
+                {t("Auth Type")}
               </Typography>
-              <Typography variant="body2">{authTypeLabel}</Typography>
+              <Typography variant="body2">{t(authTypeLabel)}</Typography>
             </Stack>
           </Card>
         </Grid>
@@ -148,15 +148,15 @@ export function MCPProxyOverviewTab({
                 color="text.secondary"
                 sx={{ fontWeight: 500 }}
               >
-                Manage Tools
+                {t("Manage Tools")}
               </Typography>
               {totalToolsCount > 0 ? (
                 <Typography variant="body2">
-                  {allowedToolsCount} allowed · {disabledToolsCount} disabled
+                  {allowedToolsCount} {t("allowed ·")} {disabledToolsCount} {t("disabled")}
                 </Typography>
               ) : (
                 <Typography variant="body2" color="text.secondary">
-                  No tools
+                  {t("No tools")}
                 </Typography>
               )}
             </Stack>
@@ -170,18 +170,18 @@ export function MCPProxyOverviewTab({
                 color="text.secondary"
                 sx={{ fontWeight: 500 }}
               >
-                Deployment
+                {t("Deployment")}
               </Typography>
               {envChips.length === 0 ? (
                 <Typography variant="body2" color="text.secondary">
-                  No environments
+                  {t("No environments")}
                 </Typography>
               ) : (
                 <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
                   {envChips.map((chip) => (
                     <Chip
                       key={chip.id}
-                      label={chip.status ? `${chip.label} · ${chip.status}` : chip.label}
+                      label={chip.status ? `${chip.label} · ${t(chip.status)}` : chip.label}
                       size="small"
                       variant="outlined"
                       color={chip.status === "Deployed" ? "success" : "default"}

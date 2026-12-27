@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t as translate } from "@agent-management-platform/types";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -139,7 +140,7 @@ export const AddLLMProviderForm: React.FC<AddLLMProviderFormProps> = ({
   missingParamsMessage,
   errorMessage,
   isSubmitting,
-  submitLabel = "Add provider",
+  submitLabel = translate("Add provider"),
   showAdvancedBasicDetails = true,
   showGuardrails = true,
   onCancel,
@@ -307,12 +308,12 @@ export const AddLLMProviderForm: React.FC<AddLLMProviderFormProps> = ({
     let hasHardError = false;
 
     if (requiresUpstream && !formData.upstreamUrl.trim()) {
-      setFieldError("upstreamUrl", "Upstream endpoint is required");
+      setFieldError("upstreamUrl", translate("Upstream endpoint is required"));
       hasHardError = true;
     }
 
     if (requiresApiKey && !formData.apiKey?.trim()) {
-      setFieldError("apiKey", "API key / credential is required");
+      setFieldError("apiKey", translate("API key / credential is required"));
       hasHardError = true;
     }
 
@@ -365,7 +366,7 @@ export const AddLLMProviderForm: React.FC<AddLLMProviderFormProps> = ({
       )}
       {/* Template selector */}
       <Form.Section>
-        <Form.Subheader>Basic Details</Form.Subheader>
+        <Form.Subheader>{translate("Basic Details")}</Form.Subheader>
         <Form.Stack spacing={2}>
           <Form.Stack
             direction={{ xs: "column", md: "row" }}
@@ -373,7 +374,7 @@ export const AddLLMProviderForm: React.FC<AddLLMProviderFormProps> = ({
             useFlexGap
           >
             <Box sx={{ flex: 2 }}>
-              <Form.ElementWrapper label="Name" name="displayName">
+              <Form.ElementWrapper label={translate("Name")} name="displayName">
                 <TextField
                   id="displayName"
                   fullWidth
@@ -381,7 +382,7 @@ export const AddLLMProviderForm: React.FC<AddLLMProviderFormProps> = ({
                   onChange={(e) =>
                     handleFieldChange("displayName", e.target.value)
                   }
-                  placeholder="Production OpenAI Provider"
+                  placeholder={translate("Production OpenAI Provider")}
                   error={Boolean(errors.displayName)}
                   helperText={errors.displayName}
                 />
@@ -390,7 +391,7 @@ export const AddLLMProviderForm: React.FC<AddLLMProviderFormProps> = ({
 
             {showAdvancedBasicDetails && (
               <Box sx={{ flex: 1 }}>
-                <Form.ElementWrapper label="Version" name="version">
+                <Form.ElementWrapper label={translate("Version")} name="version">
                   <TextField
                     id="version"
                     fullWidth
@@ -410,7 +411,7 @@ export const AddLLMProviderForm: React.FC<AddLLMProviderFormProps> = ({
           {showAdvancedBasicDetails && (
             <>
               <Form.ElementWrapper
-                label="Description (optional)"
+                label={translate("Description (optional)")}
                 name="description"
               >
                 <TextField
@@ -422,14 +423,14 @@ export const AddLLMProviderForm: React.FC<AddLLMProviderFormProps> = ({
                   onChange={(e) =>
                     handleFieldChange("description", e.target.value)
                   }
-                  placeholder="Primary LLM provider for production"
+                  placeholder={translate("Primary LLM provider for production")}
                   error={Boolean(errors.description)}
                   helperText={errors.description}
                 />
               </Form.ElementWrapper>
 
               <Form.ElementWrapper
-                label="Context path (optional)"
+                label={translate("Context path (optional)")}
                 name="context"
               >
                 <TextField
@@ -441,7 +442,7 @@ export const AddLLMProviderForm: React.FC<AddLLMProviderFormProps> = ({
                   error={Boolean(errors.context)}
                   helperText={
                     errors.context ??
-                    "API context path (must start with /, no trailing slash)"
+                    translate("API context path (must start with /, no trailing slash)")
                   }
                 />
               </Form.ElementWrapper>
@@ -468,7 +469,7 @@ export const AddLLMProviderForm: React.FC<AddLLMProviderFormProps> = ({
       )}
 
       <Form.Section>
-        <Form.Subheader>Provider Template</Form.Subheader>
+        <Form.Subheader>{translate("Provider Template")}</Form.Subheader>
         <Box
           sx={{
             mt: 1.5,
@@ -529,16 +530,16 @@ export const AddLLMProviderForm: React.FC<AddLLMProviderFormProps> = ({
             })}
             {!sortedTemplates.length && !isLoadingTemplates && (
               <Typography variant="body2" color="text.secondary">
-                No provider templates available for this organization.
+                {translate("No provider templates available for this organization.")}
               </Typography>
             )}
         </Box>
       </Form.Section>
       <Collapse in={!!formData.templateId}>
         <Form.Section>
-          <Form.Subheader>Runtime Configuration</Form.Subheader>
+          <Form.Subheader>{translate("Runtime Configuration")}</Form.Subheader>
           <Form.Stack spacing={2}>
-            <Form.ElementWrapper label="Endpoint URL" name="upstreamUrl">
+            <Form.ElementWrapper label={translate("Endpoint URL")} name="upstreamUrl">
               <TextField
                 id="upstreamUrl"
                 fullWidth
@@ -557,8 +558,8 @@ export const AddLLMProviderForm: React.FC<AddLLMProviderFormProps> = ({
                         <Tooltip
                           title={
                             endpointEditable
-                              ? "Lock endpoint"
-                              : "Unlock to override endpoint"
+                              ? translate("Lock endpoint")
+                              : translate("Unlock to override endpoint")
                           }
                         >
                           <IconButton
@@ -580,7 +581,7 @@ export const AddLLMProviderForm: React.FC<AddLLMProviderFormProps> = ({
             </Form.ElementWrapper>
 
             <Form.ElementWrapper
-              label="API key / Credential"
+              label={translate("API key / Credential")}
               name="apiKey"
             >
               <TextField
@@ -589,19 +590,19 @@ export const AddLLMProviderForm: React.FC<AddLLMProviderFormProps> = ({
                 type={showApiKey ? "text" : "password"}
                 value={formData.apiKey}
                 onChange={(e) => handleFieldChange("apiKey", e.target.value)}
-                placeholder="Enter your API key"
+                placeholder={translate("Enter your API key")}
                 error={Boolean(errors.apiKey)}
                 helperText={errors.apiKey}
                 slotProps={{
                   input: {
                     endAdornment: (
                       <InputAdornment position="end">
-                        <Tooltip title={showApiKey ? "Hide" : "Show"}>
+                        <Tooltip title={showApiKey ? translate("Hide") : translate("Show")}>
                           <IconButton
                             size="small"
                             edge="end"
                             aria-label={
-                              showApiKey ? "Hide API key" : "Show API key"
+                              showApiKey ? translate("Hide API key") : translate("Show API key")
                             }
                             onClick={() => setShowApiKey((v) => !v)}
                           >
@@ -637,20 +638,20 @@ export const AddLLMProviderForm: React.FC<AddLLMProviderFormProps> = ({
       {showGuardrails && (
         <Collapse in={!!formData.templateId}>
           <PolicyListSection
-            title="Guardrails"
-            description="Add safety policies to enforce consistent protections."
-            addButtonLabel="Add Guardrail"
-            drawerAddTitle="Add Guardrail"
-            drawerEditTitle="Edit Guardrail"
-            drawerAddSubtitle="Choose a guardrail to configure advanced options."
-            drawerEditSubtitle="Update the guardrail configuration."
+            title={translate("Guardrails")}
+            description={translate("Add safety policies to enforce consistent protections.")}
+            addButtonLabel={translate("Add Guardrail")}
+            drawerAddTitle={translate("Add Guardrail")}
+            drawerEditTitle={translate("Edit Guardrail")}
+            drawerAddSubtitle={translate("Choose a guardrail to configure advanced options.")}
+            drawerEditSubtitle={translate("Update the guardrail configuration.")}
             policyNoun="guardrail"
-            loadingLabel="Loading guardrails..."
-            searchPlaceholder="Search guardrails..."
-            catalogErrorLabel="Failed to load guardrails."
-            emptySearchTitle="No guardrails match your search"
-            emptyCatalogTitle="No guardrails available"
-            emptyCatalogDescription="No guardrail policies are available in the catalog."
+            loadingLabel={translate("Loading guardrails...")}
+            searchPlaceholder={translate("Search guardrails...")}
+            catalogErrorLabel={translate("Failed to load guardrails.")}
+            emptySearchTitle={translate("No guardrails match your search")}
+            emptyCatalogTitle={translate("No guardrails available")}
+            emptyCatalogDescription={translate("No guardrail policies are available in the catalog.")}
             policies={guardrails}
             onAdd={handleAddGuardrail}
             onEdit={handleEditGuardrail}
@@ -669,7 +670,7 @@ export const AddLLMProviderForm: React.FC<AddLLMProviderFormProps> = ({
           />
         ) : (
           <Form.Section>
-            <Form.Subheader>Deployment Configuration</Form.Subheader>
+            <Form.Subheader>{translate("Deployment Configuration")}</Form.Subheader>
             <Form.Stack spacing={2}>
               {!isLoadingGateways && Boolean(gatewaysFetchError) && (
                 <Alert severity="error">
@@ -680,9 +681,7 @@ export const AddLLMProviderForm: React.FC<AddLLMProviderFormProps> = ({
                 !gatewaysFetchError &&
                 gateways.length === 0 && (
                   <Alert severity="warning">
-                    No egress-capable gateway is configured for this
-                    organization. Ask an admin to configure one before
-                    creating an LLM provider.
+                    {translate("No egress-capable gateway is configured for this organization. Ask an admin to configure one before creating an LLM provider.")}
                   </Alert>
                 )}
               <EnvironmentGatewaySelector
@@ -705,7 +704,7 @@ export const AddLLMProviderForm: React.FC<AddLLMProviderFormProps> = ({
       {submittedErrorsList && (
         <Alert severity="error">
           <Typography variant="body2" component="span">
-            Please fix the following:{" "}
+            {translate("Please fix the following:")}{" "}
             {submittedErrorsList.map(([, msg]) => msg).join("; ")}
           </Typography>
         </Alert>
@@ -720,7 +719,7 @@ export const AddLLMProviderForm: React.FC<AddLLMProviderFormProps> = ({
         }}
       >
         <Button variant="outlined" onClick={onCancel}>
-          Cancel
+          {translate("Cancel")}
         </Button>
         <Button
           variant="contained"
@@ -732,7 +731,7 @@ export const AddLLMProviderForm: React.FC<AddLLMProviderFormProps> = ({
             !isGatewaySelectionValid
           }
         >
-          {isSubmitting ? "Creating..." : submitLabel}
+          {isSubmitting ? translate("Creating...") : submitLabel}
         </Button>
       </Box>
     </Form.Stack>

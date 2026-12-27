@@ -38,6 +38,7 @@ import {
 import { useConfirmationDialog } from "@agent-management-platform/shared-component";
 import { generatePath, useNavigate, useParams } from "react-router-dom";
 import {
+  t,
   absoluteRouteMap,
   MonitorStatus,
   type MonitorResponse,
@@ -99,6 +100,7 @@ export function MonitorTable() {
           .filter((name): name is string => Boolean(name)) ?? [],
       type: monitor.type,
       status: monitor.status ?? "Unknown",
+      statusLabel: t(monitor.status ?? "Unknown"),
     }));
   }, [monitorsList?.monitors]);
   const filteredMonitors = useMemo(() => {
@@ -111,8 +113,10 @@ export function MonitorTable() {
         monitor.displayName,
         monitor.name,
         monitor.dataSource,
+        t(monitor.dataSource),
         ...monitor.evaluators,
         monitor.status,
+        monitor.statusLabel,
       ]
         .join(" ")
         .toLowerCase();
@@ -131,7 +135,7 @@ export function MonitorTable() {
       showSearch
       searchValue={searchValue}
       onSearchChange={setSearchValue}
-      searchPlaceholder="Search monitors..."
+      searchPlaceholder={t("Search monitors...")}
     />
   );
 
@@ -146,7 +150,7 @@ export function MonitorTable() {
         >
           {error instanceof Error
             ? error.message
-            : "Failed to load monitors. Please try again."}
+            : t("Failed to load monitors. Please try again.")}
         </Alert>
       </ListingTable.Container>
     );
@@ -172,8 +176,8 @@ export function MonitorTable() {
         {toolbar}
         <ListingTable.EmptyState
           illustration={<Monitor size={64} />}
-          title="No monitors yet"
-          description="Create a monitor to start tracking your evaluations."
+          title={t("No monitors yet")}
+          description={t("Create a monitor to start tracking your evaluations.")}
         />
       </ListingTable.Container>
     );
@@ -185,8 +189,8 @@ export function MonitorTable() {
         {toolbar}
         <ListingTable.EmptyState
           illustration={<Monitor size={64} />}
-          title="No monitors match your search"
-          description="Try adjusting your search keywords."
+          title={t("No monitors match your search")}
+          description={t("Try adjusting your search keywords.")}
         />
       </ListingTable.Container>
     );
@@ -203,11 +207,11 @@ export function MonitorTable() {
       <ListingTable>
         <ListingTable.Head>
           <ListingTable.Row>
-            <ListingTable.Cell>Name</ListingTable.Cell>
-            <ListingTable.Cell align="center">Status</ListingTable.Cell>
-            <ListingTable.Cell>Data Source</ListingTable.Cell>
-            <ListingTable.Cell>Evaluators</ListingTable.Cell>
-            <ListingTable.Cell>Actions</ListingTable.Cell>
+            <ListingTable.Cell>{t("Name")}</ListingTable.Cell>
+            <ListingTable.Cell align="center">{t("Status")}</ListingTable.Cell>
+            <ListingTable.Cell>{t("Data Source")}</ListingTable.Cell>
+            <ListingTable.Cell>{t("Evaluators")}</ListingTable.Cell>
+            <ListingTable.Cell>{t("Actions")}</ListingTable.Cell>
           </ListingTable.Row>
         </ListingTable.Head>
         <ListingTable.Body>
@@ -241,13 +245,13 @@ export function MonitorTable() {
               <ListingTable.Cell align="center">
                 <Chip
                   size="small"
-                  label={monitor.status}
+                  label={monitor.statusLabel}
                   variant="outlined"
                   color={getStatusColor(monitor.status)}
                   sx={{ ml: 1 }}
                 />
               </ListingTable.Cell>
-              <ListingTable.Cell>{monitor.dataSource}</ListingTable.Cell>
+              <ListingTable.Cell>{t(monitor.dataSource)}</ListingTable.Cell>
               <ListingTable.Cell>
                 <Stack direction="row" spacing={1} flexWrap="wrap">
                   {monitor.evaluators.slice(0, 2).map((evaluator) => (
@@ -256,7 +260,7 @@ export function MonitorTable() {
                   {monitor.evaluators.length > 2 && (
                     <Tooltip title={monitor.evaluators.join(", ")}>
                       <Typography variant="caption" color="text.secondary">
-                        {`+${monitor.evaluators.length - 2} more...`}
+                        {t("+{value1} more...", { value1: monitor.evaluators.length - 2 })}
                       </Typography>
                     </Tooltip>
                   )}
@@ -273,7 +277,7 @@ export function MonitorTable() {
                     agentId={agentId}
                   />
                   <IconButton
-                    aria-label={`Edit monitor ${monitor.displayName}`}
+                    aria-label={t("Edit monitor {value1}", { value1: monitor.displayName })}
                     onClick={() =>
                       navigate(
                         generatePath(
@@ -293,9 +297,9 @@ export function MonitorTable() {
                   >
                     <Edit size={16} />
                   </IconButton>
-                  <Tooltip title="Duplicate">
+                  <Tooltip title={t("Duplicate")}>
                     <IconButton
-                      aria-label={`Duplicate monitor ${monitor.displayName}`}
+                      aria-label={t("Duplicate monitor {value1}", { value1: monitor.displayName })}
                       onClick={() =>
                         navigate({
                           pathname: generatePath(
@@ -311,16 +315,16 @@ export function MonitorTable() {
                       <Copy size={16} />
                     </IconButton>
                   </Tooltip>
-                  <Tooltip title="Delete Monitor">
+                  <Tooltip title={t("Delete Monitor")}>
                     <IconButton
                       color="error"
-                      aria-label={`Delete monitor ${monitor.displayName}`}
+                      aria-label={t("Delete monitor {value1}", { value1: monitor.displayName })}
                       onClick={() =>
                         addConfirmation({
-                          title: "Delete Monitor",
+                          title: t("Delete Monitor"),
                           description:
-                            "Are you sure you want to delete this monitor? This action cannot be undone.",
-                          confirmButtonText: "Delete",
+                            t("Are you sure you want to delete this monitor? This action cannot be undone."),
+                          confirmButtonText: t("Delete"),
                           onConfirm: () => {
                             //delete action
                             deleteMonitor(

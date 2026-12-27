@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import React, { useMemo, useState } from "react";
 import {
   Box,
@@ -157,7 +158,7 @@ const PermissionTreeRow: React.FC<PermissionTreeRowProps> = ({
           <IconButton
             size="small"
             onClick={() => onToggleExpand(node.key)}
-            aria-label={expanded ? "Collapse" : "Expand"}
+            aria-label={expanded ? t("Collapse") : t("Expand")}
           >
             {expanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
           </IconButton>
@@ -240,7 +241,7 @@ export const PermissionTree: React.FC<PermissionTreeProps> = ({
   onChange,
   readOnly = false,
   formatSegmentLabel = defaultFormatSegmentLabel,
-  emptyMessage = "No permissions available.",
+  emptyMessage = t("No permissions available."),
 }) => {
   const tree = useMemo(() => buildTree(items), [items]);
   // Top-level/group nodes are expanded by default so the catalog isn't fully

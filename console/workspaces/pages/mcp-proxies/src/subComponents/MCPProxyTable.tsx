@@ -34,6 +34,7 @@ import {
   useConfirmationDialog,
 } from "@agent-management-platform/shared-component";
 import {
+  t,
   absoluteRouteMap,
   type MCPProxyListItem,
 } from "@agent-management-platform/types";
@@ -71,9 +72,9 @@ export function MCPProxyTable() {
     <ResourceListShell
       searchValue={searchValue}
       onSearchChange={setSearchValue}
-      searchPlaceholder="Search MCP servers..."
+      searchPlaceholder={t("Search MCP servers...")}
       addButton={{
-        label: "Register MCP Server",
+        label: t("Register MCP Server"),
         component: Link,
         to: generatePath(
           absoluteRouteMap.children.org.children.mcpProxies.children.add.path,
@@ -86,31 +87,31 @@ export function MCPProxyTable() {
       isSearchEmpty={!filteredProxies.length}
       emptyState={{
         illustration: <MCPLogo size={64} />,
-        title: "No MCP Servers Yet",
-        description: "Add an MCP Server to provide tools for agents.",
+        title: t("No MCP Servers Yet"),
+        description: t("Add an MCP Server to provide tools for agents."),
       }}
       searchEmptyState={{
         illustration: <Plus size={64} />,
-        title: "No MCP servers match your search",
-        description: "Try a different keyword or clear the search filter.",
+        title: t("No MCP servers match your search"),
+        description: t("Try a different keyword or clear the search filter."),
       }}
     >
       <ListingTable variant="card">
         <ListingTable.Head>
           <ListingTable.Row>
-            <ListingTable.Cell>Name</ListingTable.Cell>
-            <ListingTable.Cell width="160px">Version</ListingTable.Cell>
+            <ListingTable.Cell>{t("Name")}</ListingTable.Cell>
+            <ListingTable.Cell width="160px">{t("Version")}</ListingTable.Cell>
             <ListingTable.Cell width="140px" align="right">
-              Last Updated
+              {t("Last Updated")}
             </ListingTable.Cell>
             <ListingTable.Cell width="96px" align="right">
-              Actions
+              {t("Actions")}
             </ListingTable.Cell>
           </ListingTable.Row>
         </ListingTable.Head>
         <ListingTable.Body>
           {filteredProxies.map((proxy: MCPProxyListItem) => {
-            const displayName = proxy.name ?? proxy.id ?? "MCP Server";
+            const displayName = proxy.name ?? proxy.id ?? t("MCP Server");
             const proxyId = proxy.id;
             return (
               <ListingTable.Row
@@ -163,15 +164,15 @@ export function MCPProxyTable() {
                   onClick={(event) => event.stopPropagation()}
                 >
                   {proxyId ? (
-                    <Tooltip title="Delete MCP Server">
+                    <Tooltip title={t("Delete MCP Server")}>
                       <IconButton
                         color="error"
                         size="small"
                         onClick={() =>
                           addConfirmation({
-                            title: "Delete MCP Server",
-                            description: `Are you sure you want to delete ${displayName}? This action cannot be undone.`,
-                            confirmButtonText: "Delete",
+                            title: t("Delete MCP Server"),
+                            description: t("Are you sure you want to delete {value1}? This action cannot be undone.", { value1: displayName }),
+                            confirmButtonText: t("Delete"),
                             confirmButtonColor: "error",
                             confirmButtonIcon: <Trash size={16} />,
                             onConfirm: () =>

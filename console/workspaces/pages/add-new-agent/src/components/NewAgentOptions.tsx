@@ -20,7 +20,7 @@ import { useMemo } from "react";
 import { Box } from "@wso2/oxygen-ui";
 import { generatePath, useParams } from "react-router-dom";
 import { PageLayout, ExternalAgentIcon, InternalAgentIcon } from "@agent-management-platform/views";
-import { absoluteRouteMap } from "@agent-management-platform/types";
+import { t, absoluteRouteMap } from "@agent-management-platform/types";
 import { useListAgents } from "@agent-management-platform/api-client";
 import { NewAgentTypeCard } from "./NewAgentTypeCard";
 
@@ -54,24 +54,24 @@ export const NewAgentOptions = ({ onSelect }: NewAgentOptionsProps) => {
 
     return (
         <PageLayout
-            title="Add a New Agent"
-            description="Choose how you want to get started. You can deploy an agent on the platform or register an agent that already runs elsewhere."
+            title={t("Add a New Agent")}
+            description={t("Choose how you want to get started. You can deploy an agent on the platform or register an agent that already runs elsewhere.")}
             disableIcon
             backHref={backHref}
-            backLabel="Back to Projects Home"
+            backLabel={t("Back to Projects Home")}
         >
             <Box display="flex" flexDirection="row" gap={3} width={1}>
                 <NewAgentTypeCard
                     type="existing"
-                    title="Externally-Hosted Agent"
-                    subheader="Connect an existing agent running outside the platform and enable observability and governance."
+                    title={t("Externally-Hosted Agent")}
+                    subheader={t("Connect an existing agent running outside the platform and enable observability and governance.")}
                     icon={<ExternalAgentIcon width={150} />}
                     onClick={handleSelect}
                 />
                 <NewAgentTypeCard
                     type="new"
-                    title="Platform-Hosted Agent"
-                    subheader="Deploy and manage agents with full lifecycle support, including built-in CI/CD, scaling, observability, and governance."
+                    title={t("Platform-Hosted Agent")}
+                    subheader={t("Deploy and manage agents with full lifecycle support, including built-in CI/CD, scaling, observability, and governance.")}
                     icon={<InternalAgentIcon width={150} />}
                     onClick={handleSelect}
                 />

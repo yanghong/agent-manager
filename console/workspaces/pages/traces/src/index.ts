@@ -17,12 +17,12 @@
  */
 
 import { TracesComponent } from './Traces.Component';
-import type { PageMetadata } from '@agent-management-platform/types';
+import { t, type PageMetadata } from '@agent-management-platform/types';
 import { Workflow } from '@wso2/oxygen-ui-icons-react';
 
 export const metaData: PageMetadata = {
-  title: 'Traces',
-  description: 'A page component for Traces',
+  title: t("Traces"),
+  description: t("A page component for Traces"),
   icon: Workflow,
   path: '/traces',
   component: TracesComponent,

@@ -84,7 +84,7 @@ describe("PermissionTree", () => {
     );
     const catalogCheckbox = getCheckbox("Catalog") as HTMLInputElement;
     expect(catalogCheckbox.checked).toBe(false);
-    expect(catalogCheckbox.indeterminate).toBe(true);
+    expect(catalogCheckbox).toHaveAttribute("data-indeterminate", "true");
   });
 
   it("shows a parent fully checked once both its own scope and all descendants are selected", () => {
@@ -96,13 +96,13 @@ describe("PermissionTree", () => {
     );
     const catalogCheckbox = getCheckbox("Catalog") as HTMLInputElement;
     expect(catalogCheckbox.checked).toBe(true);
-    expect(catalogCheckbox.indeterminate).toBe(false);
+    expect(catalogCheckbox).toHaveAttribute("data-indeterminate", "false");
   });
 
   it("expands a group via the chevron to reveal its children", () => {
     renderWithTheme(<ControlledTree items={CATALOG} initialSelected={[]} />);
     expect(screen.queryByText("amp:catalog:read")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Expand/i }));
+    fireEvent.click(screen.getByRole("button", { name: "展开" }));
     expect(screen.getByText("amp:catalog:read")).toBeInTheDocument();
   });
 
@@ -150,7 +150,7 @@ describe("PermissionTree", () => {
         initialSelected={[]}
       />,
     );
-    expect(screen.getByText("No permissions available.")).toBeInTheDocument();
+    expect(screen.getByText("暂无可用权限。")).toBeInTheDocument();
   });
 
   it("keeps ids outside the catalog (orphaned selections) untouched by unrelated toggles", () => {

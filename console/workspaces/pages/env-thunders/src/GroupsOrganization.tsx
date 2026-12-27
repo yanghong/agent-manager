@@ -18,7 +18,7 @@
 
 import React from "react";
 import { Navigate, Route, Routes, generatePath, useParams, useSearchParams } from "react-router-dom";
-import { absoluteRouteMap } from "@agent-management-platform/types";
+import { t, absoluteRouteMap } from "@agent-management-platform/types";
 import { PageLayout } from "@agent-management-platform/views";
 import { GroupsPage } from "./subComponents/agentIdentity/GroupsPage";
 import { GroupCreatePage } from "./subComponents/agentIdentity/GroupCreatePage";
@@ -27,7 +27,7 @@ import { AgentIdentityEnvironmentGate } from "./subComponents/agentIdentity/Agen
 import { withSearchParams } from "./utils/withSearchParams";
 
 const groupsNode = absoluteRouteMap.children.org.children.thunderInstances.children.groups;
-const TITLE = "Groups";
+const TITLE = t('Groups');
 
 function GroupsListPage() {
   return (
@@ -35,7 +35,7 @@ function GroupsListPage() {
       {() => (
         <PageLayout
           title={TITLE}
-          description="Groups available in the selected environment's identity provider."
+          description={t('Groups available in the selected environment\'s identity provider.')}
           disableIcon
         >
           <GroupsPage />
@@ -50,9 +50,9 @@ function GroupCreateWrapper() {
   const [searchParams] = useSearchParams();
   const backHref = withSearchParams(generatePath(groupsNode.path, { orgId: orgId ?? "" }), searchParams);
   return (
-    <AgentIdentityEnvironmentGate title="Create Group">
+    <AgentIdentityEnvironmentGate title={t('Create Group')}>
       {() => (
-        <PageLayout title="Create Group" backHref={backHref} backLabel="Back to Groups" disableIcon>
+        <PageLayout title={t('Create Group')} backHref={backHref} backLabel={t('Back to Groups')} disableIcon>
           <GroupCreatePage />
         </PageLayout>
       )}
@@ -62,7 +62,7 @@ function GroupCreateWrapper() {
 
 function GroupEditWrapper() {
   return (
-    <AgentIdentityEnvironmentGate title="Group">
+    <AgentIdentityEnvironmentGate title={t('Group')}>
       {() => <GroupEditPage />}
     </AgentIdentityEnvironmentGate>
   );

@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { zhCN } from "date-fns/locale/zh-CN";
 import React, { useCallback, useMemo, useRef, useState } from "react";
 import {
   DrawerContent,
@@ -71,6 +72,7 @@ import {
   type PolicySelection as GuardrailSelection,
 } from "@agent-management-platform/shared-component";
 import {
+  t, getConsoleLocale,
   absoluteRouteMap,
   type CatalogRateLimitingSummary,
   type CatalogSecuritySummary,
@@ -119,7 +121,7 @@ const RateLimitDisplay: React.FC<{
   if (!rateLimiting) {
     return (
       <Typography variant="caption" color="text.secondary">
-        Rate Limiting: <Typography component="span" variant="body2" color="text.disabled">Not configured</Typography>
+        {t("Rate Limiting:")} <Typography component="span" variant="body2" color="text.disabled">{t("Not configured")}</Typography>
       </Typography>
     );
   }
@@ -134,7 +136,7 @@ const RateLimitDisplay: React.FC<{
   if (!consumerEnabled && !pl?.globalEnabled) {
     return (
       <Typography variant="caption" color="text.secondary">
-        Rate Limiting: <Typography component="span" variant="body2" color="text.disabled">Configured (disabled)</Typography>
+        {t("Rate Limiting:")} <Typography component="span" variant="body2" color="text.disabled">{t("Configured (disabled)")}</Typography>
       </Typography>
     );
   }
@@ -145,26 +147,26 @@ const RateLimitDisplay: React.FC<{
   const limits: { icon: React.ReactNode; label: string; value: string }[] = [];
   if (limitScope?.request) {
     const w = formatResetWindow(limitScope.request.resetDuration, limitScope.request.resetUnit);
-    limits.push({ icon: <Zap size={12} />, label: "Requests", value: `${limitScope.request.limit.toLocaleString()}${w ? `/${w}` : ""}` });
+    limits.push({ icon: <Zap size={12} />, label: t("Requests"), value: `${limitScope.request.limit.toLocaleString()}${w ? `/${w}` : ""}` });
   }
   if (limitScope?.token) {
     const w = formatResetWindow(limitScope.token.resetDuration, limitScope.token.resetUnit);
-    limits.push({ icon: <Hash size={12} />, label: "Tokens", value: `${limitScope.token.limit.toLocaleString()}${w ? `/${w}` : ""}` });
+    limits.push({ icon: <Hash size={12} />, label: t("Tokens"), value: `${limitScope.token.limit.toLocaleString()}${w ? `/${w}` : ""}` });
   }
   if (limitScope?.cost) {
     const w = formatResetWindow(limitScope.cost.resetDuration, limitScope.cost.resetUnit);
-    limits.push({ icon: <Coins size={12} />, label: "Budget", value: `${formatCost(limitScope.cost.limit)}${w ? `/${w}` : ""}` });
+    limits.push({ icon: <Coins size={12} />, label: t("Budget"), value: `${formatCost(limitScope.cost.limit)}${w ? `/${w}` : ""}` });
   }
 
   return (
     <Stack spacing={0.5}>
       <Stack direction="row" spacing={0.5} alignItems="center">
         <Typography variant="caption" color="text.secondary">
-          {isOrgWide ? "Your Quota (org-wide limit):" : "Your Quota:"}
+          {isOrgWide ? t("Your Quota (org-wide limit):") : t("Your Quota:")}
         </Typography>
         {isOrgWide && (
           <Tooltip
-            title="No per-consumer limit is configured. The org-wide provider limit applies to all consumers."
+            title={t("No per-consumer limit is configured. The org-wide provider limit applies to all consumers.")}
             placement="top"
             arrow
           >
@@ -189,7 +191,7 @@ const RateLimitDisplay: React.FC<{
           ))}
         </Stack>
       ) : (
-        <Typography variant="body2" color="text.secondary">Enabled (no numeric limits set)</Typography>
+        <Typography variant="body2" color="text.secondary">{t("Enabled (no numeric limits set)")}</Typography>
       )}
     </Stack>
   );
@@ -200,7 +202,7 @@ const ProviderDisplay: React.FC<{
   isSelected: boolean;
   templateInfo?: { displayName: string; logoUrl?: string } | null;
   fallbackLabel?: string;
-}> = ({ provider, isSelected, templateInfo, fallbackLabel = "Select provider" }) => {
+}> = ({ provider, isSelected, templateInfo, fallbackLabel = t("Select provider") }) => {
   const latest = getLatestDeployment(provider?.deployments);
   return (
     <Stack direction="row" spacing={2} flexGrow={1} alignItems="center">
@@ -218,7 +220,7 @@ const ProviderDisplay: React.FC<{
         <Stack direction="row" spacing={0.25} alignItems="center">
           <Typography variant="h6">{provider?.name ?? fallbackLabel} &nbsp;</Typography>
           {provider?.template && (
-            <Tooltip title="Provider template" placement="top" arrow>
+            <Tooltip title={t("Provider template")} placement="top" arrow>
               <Chip
                 label={templateInfo?.displayName ?? provider.template}
                 size="small"
@@ -239,14 +241,14 @@ const ProviderDisplay: React.FC<{
         </Stack>
         {latest?.deployedAt && (
           <Typography variant="caption" color="text.secondary">
-            Deployed {formatDistanceToNow(new Date(latest.deployedAt), { addSuffix: true })}
+            {t("Deployed")} {formatDistanceToNow(new Date(latest.deployedAt), { addSuffix: true, locale: getConsoleLocale() === "zh-CN" ? zhCN : undefined })}
           </Typography>
         )}
         <Divider orientation="vertical" />
         <Stack direction="column" spacing={0.5}>
           <RateLimitDisplay rateLimiting={provider?.rateLimiting} />
           <Typography variant="caption" color="text.secondary">
-            Guardrails:{" "}
+            {t("Guardrails:")}{" "}
             <Typography
               component="span"
               variant="body2"
@@ -260,13 +262,13 @@ const ProviderDisplay: React.FC<{
                   {provider.policies.length > 3 && (
                     <Tooltip title={provider.policies.join(", ")} placement="top" arrow>
                       <Typography variant="caption" color="text.secondary">
-                        {` +${provider.policies.length - 3} more..`}
+                        {" " + t("+{value1} more..", { value1: provider.policies.length - 3 })}
                       </Typography>
                     </Tooltip>
                   )}
                 </Stack>
               ) : (
-                "None"
+                t("None")
               )}
             </Typography>
           </Typography>
@@ -315,7 +317,7 @@ const EntryCard: React.FC<EntryCardProps> = ({
   );
   const displayName =
     (firstProviderEntry ? providers.find((p) => p.uuid === firstProviderEntry.uuid)?.name : null)
-    ?? `LLM Provider ${index + 1}`;
+    ?? t("LLM Provider {value1}", { value1: index + 1 });
 
   const handleEnvTabChange = useCallback(
     (_: React.SyntheticEvent, v: number) => setSelectedEnvIndex(v),
@@ -397,7 +399,7 @@ const EntryCard: React.FC<EntryCardProps> = ({
       >
         <Stack direction="row" alignItems="center" justifyContent="space-between" flexGrow={1} pr={1}>
           <Typography variant="subtitle2">{displayName}</Typography>
-          <IconButton size="small" aria-label="Remove LLM provider" onClick={handleRemoveClick}>
+          <IconButton size="small" aria-label={t("Remove LLM provider")} onClick={handleRemoveClick}>
             <Trash2 size={16} />
           </IconButton>
         </Stack>
@@ -432,17 +434,17 @@ const EntryCard: React.FC<EntryCardProps> = ({
                 startIcon={<Plus size={16} />}
                 onClick={handleOpenDrawer}
               >
-                Select Provider for {environments[selectedEnvIndex]?.displayName ?? selectedEnvName}
+                {t("Select Provider for")} {environments[selectedEnvIndex]?.displayName ?? selectedEnvName}
               </Button>
             )}
           </Box>
 
           <Box>
             <Typography variant="subtitle2" gutterBottom>
-              Environment Variables
+              {t("Environment Variables")}
             </Typography>
             <Stack direction="row" spacing={2}>
-              <Form.ElementWrapper label="URL variable name" name="urlVarName">
+              <Form.ElementWrapper label={t("URL variable name")} name="urlVarName">
                 <TextField
                   size="small"
                   fullWidth
@@ -455,14 +457,14 @@ const EntryCard: React.FC<EntryCardProps> = ({
                   }
                   helperText={
                     entry.urlVarName !== undefined && !ENV_VAR_REGEX.test(entry.urlVarName)
-                      ? "Must match /^[A-Za-z_][A-Za-z0-9_]*$/"
+                      ? t("Must match /^[A-Za-z_][A-Za-z0-9_]*$/")
                       : entry.urlVarName !== undefined && usedVarNames.has(entry.urlVarName)
-                        ? "Name is already used by another provider"
+                        ? t("Name is already used by another provider")
                         : undefined
                   }
                 />
               </Form.ElementWrapper>
-              <Form.ElementWrapper label="API key variable name" name="apikeyVarName">
+              <Form.ElementWrapper label={t("API key variable name")} name="apikeyVarName">
                 <TextField
                   size="small"
                   fullWidth
@@ -476,9 +478,9 @@ const EntryCard: React.FC<EntryCardProps> = ({
                   }
                   helperText={
                     entry.apikeyVarName !== undefined && !ENV_VAR_REGEX.test(entry.apikeyVarName)
-                      ? "Must match /^[A-Za-z_][A-Za-z0-9_]*$/"
+                      ? t("Must match /^[A-Za-z_][A-Za-z0-9_]*$/")
                       : entry.apikeyVarName !== undefined && usedVarNames.has(entry.apikeyVarName)
-                        ? "Name is already used by another provider"
+                        ? t("Name is already used by another provider")
                         : undefined
                   }
                 />
@@ -487,20 +489,20 @@ const EntryCard: React.FC<EntryCardProps> = ({
           </Box>
 
           <PolicyListSection
-            title="Guardrails"
-            description="Add safety policies to enforce consistent protections."
-            addButtonLabel="Add Guardrail"
-            drawerAddTitle="Add Guardrail"
-            drawerEditTitle="Edit Guardrail"
-            drawerAddSubtitle="Choose a guardrail to configure advanced options."
-            drawerEditSubtitle="Update the guardrail configuration."
+            title={t("Guardrails")}
+            description={t("Add safety policies to enforce consistent protections.")}
+            addButtonLabel={t("Add Guardrail")}
+            drawerAddTitle={t("Add Guardrail")}
+            drawerEditTitle={t("Edit Guardrail")}
+            drawerAddSubtitle={t("Choose a guardrail to configure advanced options.")}
+            drawerEditSubtitle={t("Update the guardrail configuration.")}
             policyNoun="guardrail"
-            loadingLabel="Loading guardrails..."
-            searchPlaceholder="Search guardrails..."
-            catalogErrorLabel="Failed to load guardrails."
-            emptySearchTitle="No guardrails match your search"
-            emptyCatalogTitle="No guardrails available"
-            emptyCatalogDescription="No guardrail policies are available in the catalog."
+            loadingLabel={t("Loading guardrails...")}
+            searchPlaceholder={t("Search guardrails...")}
+            catalogErrorLabel={t("Failed to load guardrails.")}
+            emptySearchTitle={t("No guardrails match your search")}
+            emptyCatalogTitle={t("No guardrails available")}
+            emptyCatalogDescription={t("No guardrail policies are available in the catalog.")}
             policies={entry.guardrails}
             onAdd={handleAddGuardrail}
             onEdit={handleEditGuardrail}
@@ -584,9 +586,9 @@ export const LLMProviderSection: React.FC<LLMProviderSectionProps> = ({
 
   const templateMap = useMemo(() => {
     const map = new Map<string, { displayName: string; logoUrl?: string }>();
-    for (const t of templatesData?.templates ?? []) {
-      map.set(t.name, { displayName: t.name, logoUrl: t.metadata?.logoUrl });
-      map.set(t.id, { displayName: t.name, logoUrl: t.metadata?.logoUrl });
+    for (const template of templatesData?.templates ?? []) {
+      map.set(template.name, { displayName: template.name, logoUrl: template.metadata?.logoUrl });
+      map.set(template.id, { displayName: template.name, logoUrl: template.metadata?.logoUrl });
     }
     return map;
   }, [templatesData]);
@@ -712,7 +714,7 @@ export const LLMProviderSection: React.FC<LLMProviderSectionProps> = ({
 
   return (
     <Form.Section>
-      <Form.Subheader>LLM Providers (Optional)</Form.Subheader>
+      <Form.Subheader>{t("LLM Providers (Optional)")}</Form.Subheader>
 
       <Stack spacing={1}>
         {llmProviders.map((entry, index) => {
@@ -755,7 +757,7 @@ export const LLMProviderSection: React.FC<LLMProviderSectionProps> = ({
                 targetEnvironments.length === 0
               }
             >
-              Add
+              {t("Add")}
             </Button>
         </Box>
       </Stack>
@@ -768,28 +770,28 @@ export const LLMProviderSection: React.FC<LLMProviderSectionProps> = ({
       >
         <DrawerHeader
           icon={<DoorClosedLocked size={24} />}
-          title="Select Provider"
+          title={t("Select Provider")}
           onClose={handleDrawerClose}
         />
         <DrawerContent>
           <Stack>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
               {editingIndex === null
-                ? "Select a provider for this LLM configuration."
-                : "Change the provider for this LLM configuration."}
+                ? t("Select a provider for this LLM configuration.")
+                : t("Change the provider for this LLM configuration.")}
             </Typography>
             <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
               <SearchBar
-                placeholder="Search providers"
+                placeholder={t("Search providers")}
                 size="small"
                 fullWidth
                 value={providerSearchQuery}
                 onChange={handleSearchChange}
               />
-              <Tooltip title="Refresh provider list" placement="top" arrow>
+              <Tooltip title={t("Refresh provider list")} placement="top" arrow>
                 <IconButton
                   size="small"
-                  aria-label="Refresh provider list"
+                  aria-label={t("Refresh provider list")}
                   onClick={() => refetchCatalog()}
                   disabled={catalogLoading}
                 >
@@ -820,8 +822,8 @@ export const LLMProviderSection: React.FC<LLMProviderSectionProps> = ({
 
                     <ListingTable.EmptyState
                       illustration={<Search size={64} />}
-                      title={isSearchMode ? "No LLM Service Providers match your search" : "No LLM Service Providers available"}
-                      description={isSearchMode ? "Try a different keyword or clear the search filter." : "No LLM Service Providers found in the catalog. Add LLM service providers from the organization LLM Service Providers page first."}
+                      title={isSearchMode ? t("No LLM Service Providers match your search") : t("No LLM Service Providers available")}
+                      description={isSearchMode ? t("Try a different keyword or clear the search filter.") : t("No LLM Service Providers found in the catalog. Add LLM service providers from the organization LLM Service Providers page first.")}
                       action={
                         (!isSearchMode && orgId) ? (
                           <Button
@@ -837,7 +839,7 @@ export const LLMProviderSection: React.FC<LLMProviderSectionProps> = ({
                             target="_blank"
                             rel="noopener noreferrer"
                           >
-                            Add LLM Service Provider
+                            {t("Add LLM Service Provider")}
                           </Button>
                         ) : undefined
                       }
@@ -854,7 +856,7 @@ export const LLMProviderSection: React.FC<LLMProviderSectionProps> = ({
                       key={p.uuid}
                       onClick={handleClick}
                       selected={isSelected}
-                      aria-label={`${p.name}. ${isSelected ? "Selected" : "Click to select"}`}
+                      aria-label={`${p.name}. ${isSelected ? t("Selected") : t("Click to select")}`}
                     >
                       <Form.CardContent>
                         <ProviderDisplay
@@ -892,7 +894,7 @@ export const LLMProviderSection: React.FC<LLMProviderSectionProps> = ({
                 >
                   <Plus size={16} />
                   <Typography variant="body2" color="primary">
-                    Add LLM Provider
+                    {t("Add LLM Provider")}
                   </Typography>
                   <ExternalLink size={14} />
                 </Box>

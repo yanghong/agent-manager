@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import React, { useRef, useState } from "react";
 import {
   AdapterDateFns,
@@ -123,7 +124,7 @@ export const TokenExpirySelector: React.FC<TokenExpirySelectorProps> = ({
         ))}
         <Divider />
         <MenuItem value={CUSTOM_VALUE} onClick={openPopover}>
-          Custom date...
+          {t("Custom date...")}
         </MenuItem>
       </Select>
 
@@ -135,10 +136,10 @@ export const TokenExpirySelector: React.FC<TokenExpirySelectorProps> = ({
         transformOrigin={{ vertical: "top", horizontal: "right" }}
       >
         <Stack spacing={2} sx={{ p: 2, width: 320 }}>
-          <Typography variant="h6">Custom Expiry</Typography>
+          <Typography variant="h6">{t("Custom Expiry")}</Typography>
           <Divider />
           <DatePickers.LocalizationProvider dateAdapter={AdapterDateFns}>
-            <Form.ElementWrapper label="Expires at" name="expiresAt">
+            <Form.ElementWrapper label={t("Expires at")} name="expiresAt">
               <DatePickers.DateTimePicker
                 value={draft}
                 onChange={(v) => {
@@ -157,10 +158,10 @@ export const TokenExpirySelector: React.FC<TokenExpirySelectorProps> = ({
           ) : null}
           <Stack direction="row" spacing={1} justifyContent="flex-end">
             <Button size="small" variant="text" onClick={() => setPopoverOpen(false)}>
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button size="small" variant="contained" onClick={handleApply}>
-              Apply
+              {t("Apply")}
             </Button>
           </Stack>
         </Stack>

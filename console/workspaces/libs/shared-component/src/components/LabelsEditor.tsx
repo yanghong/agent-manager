@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { useState } from "react";
 import { Box, Button, Chip, IconButton, Typography } from "@wso2/oxygen-ui";
 import { Plus as Add, X as RemoveIcon } from "@wso2/oxygen-ui-icons-react";
@@ -126,21 +127,21 @@ export const LabelsEditor = ({
       {isAddFormOpen && (
         <Box display="flex" gap={1} alignItems="flex-start">
           <TextInput
-            label="Key"
+            label={t("Key")}
             size="small"
             value={newKey}
             onChange={(e) => setNewKey(e.target.value)}
-            placeholder="e.g. env"
+            placeholder={t("e.g. env")}
             error={!!keyError || !!duplicateError}
             helperText={keyError ?? duplicateError}
             disabled={disabled}
           />
           <TextInput
-            label="Value"
+            label={t("Value")}
             size="small"
             value={newValue}
             onChange={(e) => setNewValue(e.target.value)}
-            placeholder="e.g. production"
+            placeholder={t("e.g. production")}
             error={!!valueError}
             helperText={valueError}
             disabled={disabled}
@@ -152,9 +153,9 @@ export const LabelsEditor = ({
               onClick={handleAdd}
               disabled={disabled || isAddDisabled}
             >
-              Add
+              {t("Add")}
             </Button>
-            <IconButton size="small" onClick={handleCancel} title="Cancel">
+            <IconButton size="small" onClick={handleCancel} title={t("Cancel")}>
               <RemoveIcon size={18} />
             </IconButton>
           </Box>
@@ -176,7 +177,7 @@ export const LabelsEditor = ({
                 : undefined
             }
           >
-            Add Label
+            {t("Add Label")}
           </Button>
         </Box>
       )}

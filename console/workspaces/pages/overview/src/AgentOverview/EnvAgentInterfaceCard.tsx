@@ -23,7 +23,7 @@ import {
     DeploymentStatus,
     OverviewSectionCard,
 } from "@agent-management-platform/shared-component";
-import { absoluteRouteMap } from "@agent-management-platform/types";
+import { t, absoluteRouteMap } from "@agent-management-platform/types";
 import { useAgentEndpointResources } from "./useAgentEndpointResources";
 
 interface EnvAgentInterfaceCardProps {
@@ -80,9 +80,9 @@ export const EnvAgentInterfaceCard: React.FC<EnvAgentInterfaceCardProps> = ({
     return (
         <CollapsibleSection show={show}>
             <OverviewSectionCard
-                title="Agent Interface"
+                title={t("Agent Interface")}
                 actionHref={tryItHref}
-                actionLabel="Try It"
+                actionLabel={t("Try It")}
                 // `height: "100%"` alone doesn't equalize this against the
                 // "Agent ID" card next to it — both sit inside a
                 // CollapsibleSection/Collapse, which sizes itself to its own
@@ -95,7 +95,7 @@ export const EnvAgentInterfaceCard: React.FC<EnvAgentInterfaceCardProps> = ({
             >
                 {isError ? (
                     <Typography variant="body2" color="error">
-                        Unable to load the agent interface. Try again later.
+                        {t("Unable to load the agent interface. Try again later.")}
                     </Typography>
                 ) : resources.length === 0 ? (
                     <Typography
@@ -103,7 +103,7 @@ export const EnvAgentInterfaceCard: React.FC<EnvAgentInterfaceCardProps> = ({
                         color="text.disabled"
                         sx={{ display: "block", fontStyle: "italic" }}
                     >
-                        Unable to find API schema
+                        {t("Unable to find API schema")}
                     </Typography>
                 ) : (
                     <Box display="flex" flexWrap="wrap" gap={1}>

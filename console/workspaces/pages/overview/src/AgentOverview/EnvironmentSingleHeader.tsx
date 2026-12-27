@@ -16,7 +16,7 @@
  * under the License.
  */
 
-import type { Environment } from "@agent-management-platform/types";
+import { t, type Environment } from "@agent-management-platform/types";
 import { Box, Tooltip, Typography } from "@wso2/oxygen-ui";
 import {
   DeploymentStatus,
@@ -34,12 +34,12 @@ interface EnvironmentSingleHeaderProps {
 }
 
 const STATUS_LABEL: Record<DeploymentStatus, string> = {
-  [DeploymentStatus.ACTIVE]: "Deployed",
-  [DeploymentStatus.INACTIVE]: "Not Deployed",
-  [DeploymentStatus.DEPLOYING]: "Deploying",
-  [DeploymentStatus.ERROR]: "Error",
-  [DeploymentStatus.FAILED]: "Error",
-  [DeploymentStatus.SUSPENDED]: "Suspended",
+  [DeploymentStatus.ACTIVE]: t("Deployed"),
+  [DeploymentStatus.INACTIVE]: t("Not Deployed"),
+  [DeploymentStatus.DEPLOYING]: t("Deploying"),
+  [DeploymentStatus.ERROR]: t("Error"),
+  [DeploymentStatus.FAILED]: t("Error"),
+  [DeploymentStatus.SUSPENDED]: t("Suspended"),
 };
 
 /**

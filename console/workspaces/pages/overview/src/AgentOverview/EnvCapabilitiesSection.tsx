@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { useState } from "react";
 import { Box, Button, Chip, Tooltip, Typography } from "@wso2/oxygen-ui";
 import { Plug } from "@wso2/oxygen-ui-icons-react";
@@ -57,21 +58,21 @@ function getAuthPresentation(
         case "oauth":
             return {
                 label: `OAuth2 (${authHeaderPrefix})`,
-                tooltip: `Callers send an Authorization: ${authHeaderPrefix} <token> header validated `
-                    + "by the gateway",
+                tooltip: t("Callers send an Authorization: {value1} <token> header validated", { value1: authHeaderPrefix }) + " "
+                    + t("by the gateway"),
                 headerExample: `${oauthHeaderName}: ${authHeaderPrefix} <token>`,
             };
         case "apikey":
             return {
-                label: "API Key",
-                tooltip: "Requests must include the header: x-api-key: <your-key>",
+                label: t("API Key"),
+                tooltip: t("Requests must include the header: x-api-key: <your-key>"),
                 headerExample: "x-api-key: <your-api-key>",
             };
         case "none":
             return {
-                label: "None",
-                tooltip: "Endpoint is publicly accessible without authentication",
-                headerExample: "No authentication header required",
+                label: t("None"),
+                tooltip: t("Endpoint is publicly accessible without authentication"),
+                headerExample: t("No authentication header required"),
             };
     }
 }
@@ -153,11 +154,11 @@ export const EnvCapabilitiesSection: React.FC<EnvCapabilitiesSectionProps> = ({
     const corsOrigins = configurations?.corsConfig?.allowOrigin ?? [];
     const corsAllOrigins = corsOrigins.includes("*");
     const corsLabel = corsEnabled
-        ? `Enabled · ${corsAllOrigins ? "all origins" : "allow-listed origins"}`
-        : "Disabled";
+        ? t("Enabled · {value1}", { value1: corsAllOrigins ? t("all origins") : t("allow-listed origins") })
+        : t("Disabled");
     const corsTooltip = corsEnabled
-        ? corsAllOrigins ? "Any origin may call this endpoint" : corsOrigins.join(", ")
-        : "Cross-origin browser requests are blocked";
+        ? corsAllOrigins ? t("Any origin may call this endpoint") : corsOrigins.join(", ")
+        : t("Cross-origin browser requests are blocked");
 
     // Not applicable to external agents at all: they aren't deployed through
     // this platform, so there's nothing to fetch, and the disabled query never
@@ -183,11 +184,11 @@ export const EnvCapabilitiesSection: React.FC<EnvCapabilitiesSectionProps> = ({
             <CollapsibleSection show={show}>
                 {(invokeUrl || isError) && (
                     <OverviewSectionCard
-                        title="API Endpoint"
+                        title={t("API Endpoint")}
                         actionHref={deploymentPath}
-                        actionLabel="Deployments"
+                        actionLabel={t("Deployments")}
                         headerAction={(
-                            <Tooltip title="Open the consumer configuration">
+                            <Tooltip title={t("Open the consumer configuration")}>
                                 <Button
                                     size="small"
                                     variant="text"
@@ -198,7 +199,7 @@ export const EnvCapabilitiesSection: React.FC<EnvCapabilitiesSectionProps> = ({
                                         fontSize: (theme) => theme.typography.caption.fontSize,
                                     }}
                                 >
-                                    Connect
+                                    {t("Connect")}
                                 </Button>
                             </Tooltip>
                         )}
@@ -206,21 +207,21 @@ export const EnvCapabilitiesSection: React.FC<EnvCapabilitiesSectionProps> = ({
                     >
                         {isError ? (
                             <Typography variant="body2" color="error">
-                                Unable to load the API endpoint. Try again later.
+                                {t("Unable to load the API endpoint. Try again later.")}
                             </Typography>
                         ) : (
                             <>
                                 <TextInput
-                                    label="Invoke URL"
+                                    label={t("Invoke URL")}
                                     value={invokeUrl}
                                     copyable
-                                    copyTooltipText="Copy URL"
+                                    copyTooltipText={t("Copy URL")}
                                     slotProps={{ input: { readOnly: true } }}
                                     sx={{ mb: 1 }}
                                 />
                                 <Box display="flex" flexWrap="wrap" gap={1}>
                                     <StatusPill
-                                        label="Auth"
+                                        label={t("Auth")}
                                         value={authLabel}
                                         tooltip={authTooltip}
                                     />

@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { useRef, useState } from "react";
 import {
   Box,
@@ -95,7 +96,7 @@ function CopyPathButton({ path }: { path: string }) {
   };
 
   return (
-    <Tooltip title={copied ? "Copied!" : `Copy: ${path}`} placement="top">
+    <Tooltip title={copied ? t("Copied!") : t("Copy: {value1}", { value1: path })} placement="top">
       <IconButton
         size="small"
         onClick={handleCopy}
@@ -321,7 +322,7 @@ export function DataModelReferenceDrawer({
     <DrawerWrapper open={open} onClose={onClose} minWidth={650} maxWidth={800}>
       <DrawerHeader
         icon={<BookOpen size={24} />}
-        title={`${tree.className} Reference`}
+        title={t("{value1} Reference", { value1: tree.className })}
         onClose={onClose}
       />
       <DrawerContent>
@@ -358,7 +359,7 @@ export function DataModelReferenceDrawer({
         </Box>
 
         <Typography variant="caption" color="text.secondary" sx={{ mt: 1 }}>
-          Click on items with arrows to expand. Hover to copy the access path.
+          {t("Click on items with arrows to expand. Hover to copy the access path.")}
         </Typography>
       </DrawerContent>
     </DrawerWrapper>

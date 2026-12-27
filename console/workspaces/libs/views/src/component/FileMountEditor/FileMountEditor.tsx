@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { useRef, useState } from 'react';
 import { Alert, Box, Button, Checkbox, Chip, FormControlLabel, IconButton, Stack } from '@wso2/oxygen-ui';
 import {
@@ -143,10 +144,10 @@ export function FileMountEditor({
     return (
       <Stack direction="row" gap={2} alignItems="center">
         <Box flex={1} minWidth={0}>
-          <Box component="span" fontWeight={500}>File Name:</Box>{' '}{keyValue}
+          <Box component="span" fontWeight={500}>{t("File Name:")}</Box>{' '}{keyValue}
         </Box>
         <Box flex={1} minWidth={0}>
-          <Box component="span" fontWeight={500}>Mount Path:</Box>{' '}{mountPathValue}
+          <Box component="span" fontWeight={500}>{t("Mount Path:")}</Box>{' '}{mountPathValue}
         </Box>
         <Box
           display="flex" alignItems="center" gap={1}
@@ -154,9 +155,9 @@ export function FileMountEditor({
         >
           {(isSensitive && (isExistingSecret
             || (onSensitiveChange && !isExistingSecret))) && (
-            <Chip label="Secret" size="small" color="warning" variant="outlined" />
+            <Chip label={t("Secret")} size="small" color="warning" variant="outlined" />
           )}
-          <IconButton size="small" color="primary" onClick={handleEnableEditing} title="Edit file mount">
+          <IconButton size="small" color="primary" onClick={handleEnableEditing} title={t("Edit file mount")}>
             <EditIcon size={16} />
           </IconButton>
           <IconButton size="small" color="error" onClick={onRemove}>
@@ -173,7 +174,7 @@ export function FileMountEditor({
       <Stack direction="row" gap={2} alignItems="end">
         <Box flex={1} minWidth={0}>
           <TextInput
-            label="File Name"
+            label={t("File Name")}
             fullWidth
             size="small"
             value={keyValue}
@@ -184,7 +185,7 @@ export function FileMountEditor({
         </Box>
         <Box flex={1} minWidth={0}>
           <TextInput
-            label="Mount Path"
+            label={t("Mount Path")}
             fullWidth
             size="small"
             value={mountPathValue}
@@ -196,7 +197,7 @@ export function FileMountEditor({
         </Box>
         {isExistingSecret && isSensitive && (
           <Box display="flex" alignItems="center" gap={1} pb={1}>
-            <Chip label="Secret" size="small" color="warning" variant="outlined" />
+            <Chip label={t("Secret")} size="small" color="warning" variant="outlined" />
           </Box>
         )}
         {onSensitiveChange && !isExistingSecret && (
@@ -209,7 +210,7 @@ export function FileMountEditor({
                   onChange={(e) => onSensitiveChange(e.target.checked)}
                 />
               }
-              label="Mark as Secret"
+              label={t("Mark as Secret")}
               sx={{ whiteSpace: 'nowrap', marginRight: 0 }}
             />
           </Box>
@@ -222,7 +223,7 @@ export function FileMountEditor({
       </Stack>
       <Box>
         <TextInput
-          label="File Content"
+          label={t("File Content")}
           fullWidth
           size="small"
           multiline
@@ -234,8 +235,8 @@ export function FileMountEditor({
           helperText={contentError}
           placeholder={
             isEditingSecret
-              ? 'Enter new secret content...'
-              : 'Paste or type file content here...'
+              ? t("Enter new secret content...")
+              : t("Paste or type file content here...")
           }
           type={
             isSensitive && !isEditingSecret && !isEditing
@@ -255,7 +256,7 @@ export function FileMountEditor({
             startIcon={<UploadIcon size={14} />}
             onClick={() => fileInputRef.current?.click()}
           >
-            Upload file
+            {t("Upload file")}
           </Button>
           {uploadError && (
             <Alert severity="error" sx={{ mt: 1, py: 0.5 }}>{uploadError}</Alert>
@@ -264,17 +265,17 @@ export function FileMountEditor({
       </Box>
       {isEditingSecret && (
         <Alert severity="warning" sx={{ py: 0.5 }}>
-          Updating a Secret file removes the previous content permanently and cannot be restored.
+          {t("Updating a Secret file removes the previous content permanently and cannot be restored.")}
         </Alert>
       )}
       <Stack direction="row" gap={1} justifyContent="flex-end">
         {!initialIsNew.current && (
           <Button variant="outlined" size="small" onClick={handleCancelEditing}>
-            Cancel
+            {t("Cancel")}
           </Button>
         )}
         <Button variant="contained" size="small" color="primary" onClick={handleUpdate}>
-          {initialIsNew.current ? 'Save' : 'Update'}
+          {initialIsNew.current ? t("Save") : t("Update")}
         </Button>
       </Stack>
     </Stack>

@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import React from "react";
 import { AgentChat } from "./AgentTest/AgentChat";
 import { EnvironmentSelector } from "@agent-management-platform/shared-component";
@@ -93,7 +94,7 @@ export const TestComponent: React.FC = () => {
 
   if (!isDeploymentLoading && currentDeployment?.status !== "active") {
     return (
-      <PageLayout title="Try your agent" disableIcon actions={<EnvironmentSelector />}>
+      <PageLayout title={t('Try your agent')} disableIcon actions={<EnvironmentSelector />}>
         <Box
           height="50vh"
           display="flex"
@@ -103,8 +104,8 @@ export const TestComponent: React.FC = () => {
           <NoDataFound
             iconElement={Rocket}
             disableBackground
-            message="Agent is not deployed"
-            subtitle="Deploy your agent to try it out. You can deploy your agent by clicking the deploy button in the deploy tab."
+            message={t('Agent is not deployed')}
+            subtitle={t('Deploy your agent to try it out. You can deploy your agent by clicking the deploy button in the deploy tab.')}
           />
         </Box>
       </PageLayout>
@@ -112,13 +113,12 @@ export const TestComponent: React.FC = () => {
   }
 
   return (
-    <PageLayout title={"Try your agent"} disableIcon isLoading={isLoading} actions={<EnvironmentSelector />}>
+    <PageLayout title={t('Try your agent')} disableIcon isLoading={isLoading} actions={<EnvironmentSelector />}>
       {isLoading ? (
         <SkeletonTestPageLayout />
       ) : isEnvConfigError ? (
         <Alert severity="error">
-          Could not load this environment&apos;s security settings, so testing is
-          unavailable. Retry in a moment or reload the page.
+          {t('Could not load this environment\'s security settings, so testing is unavailable. Retry in a moment or reload the page.')}
         </Alert>
       ) : (
         <>

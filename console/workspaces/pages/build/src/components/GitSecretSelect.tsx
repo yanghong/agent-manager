@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { useState, useCallback } from 'react';
 import {
   FormControl,
@@ -82,7 +83,7 @@ export const GitSecretSelect = ({
     <>
       <Box>
         <Typography variant="body2" sx={{ mb: 0.5, fontWeight: 500 }}>
-          Git Secret (Optional)
+          {t('Git Secret (Optional)')}
         </Typography>
         <FormControl fullWidth error={!!error} size="small">
           <Select
@@ -98,7 +99,7 @@ export const GitSecretSelect = ({
             }
           >
             <MenuItem value="">
-              <em>Public Repo (None)</em>
+              <em>{t('Public Repo (None)')}</em>
             </MenuItem>
             {secrets.map((secret) => (
               <MenuItem key={secret.name} value={secret.name}>
@@ -113,7 +114,7 @@ export const GitSecretSelect = ({
                   startIcon={<Add size={16} />}
                   sx={{ textTransform: 'none', p: 0 }}
                 >
-                  Create new git secret
+                  {t('Create new git secret')}
                 </Button>
               </Stack>
             </MenuItem>
@@ -122,7 +123,7 @@ export const GitSecretSelect = ({
             <FormHelperText error>{error}</FormHelperText>
           ) : (
             <FormHelperText>
-              Select a git secret for private repository authentication
+              {t('Select a git secret for private repository authentication')}
             </FormHelperText>
           )}
         </FormControl>

@@ -39,6 +39,7 @@ import {
   useRemoveGroupMembers,
 } from "@agent-management-platform/api-client";
 import {
+  t,
   absoluteRouteMap,
   type ThunderGroup,
 } from "@agent-management-platform/types";
@@ -146,7 +147,7 @@ export const UserEditPage: React.FC = () => {
       setSaveSuccess(true);
       hasEdited.current = false;
     } catch {
-      setSaveError("Failed to update group memberships. Please try again.");
+      setSaveError(t('Failed to update group memberships. Please try again.'));
     } finally {
       setIsSaving(false);
     }
@@ -161,7 +162,7 @@ export const UserEditPage: React.FC = () => {
   if (isLoading) {
     return (
       <>
-        <BackButton to={usersPath} label="Users" />
+        <BackButton to={usersPath} label={t('Users')} />
         <EditFormSkeleton tabs={2} />
       </>
     );
@@ -171,7 +172,7 @@ export const UserEditPage: React.FC = () => {
 
   return (
     <>
-      <BackButton to={usersPath} label="Users" />
+      <BackButton to={usersPath} label={t('Users')} />
       <Stack spacing={3}>
         <EntityHeader
           fallback="U"
@@ -181,7 +182,7 @@ export const UserEditPage: React.FC = () => {
         />
         {saveError != null && <Alert severity="error">{saveError}</Alert>}
         {saveSuccess && (
-          <Alert severity="success">User updated successfully.</Alert>
+          <Alert severity="success">{t('User updated successfully.')}</Alert>
         )}
 
         <Form.Section>
@@ -190,19 +191,19 @@ export const UserEditPage: React.FC = () => {
             onChange={(_e, newValue) => setActiveTab(newValue as TabId)}
             sx={{ borderBottom: 1, borderColor: "divider" }}
           >
-            <Tab label="Groups" value="groups" />
-            <Tab label="Roles" value="roles" />
+            <Tab label={t('Groups')} value="groups" />
+            <Tab label={t('Roles')} value="roles" />
           </Tabs>
 
           {activeTab === "groups" && (
             <>
-              <Form.Header>Group Memberships</Form.Header>
+              <Form.Header>{t('Group Memberships')}</Form.Header>
               <Typography variant="body2" color="text.secondary">
-                Search and select groups to assign this user to.
+                {t('Search and select groups to assign this user to.')}
               </Typography>
 
               <Form.Stack spacing={2} sx={{ mt: 1 }}>
-                <Form.ElementWrapper label="Groups" name="groups">
+                <Form.ElementWrapper label={t('Groups')} name="groups">
                   <Autocomplete
                     id="groups"
                     multiple
@@ -218,9 +219,9 @@ export const UserEditPage: React.FC = () => {
                     }
                     renderTags={() => null}
                     renderInput={(params) => (
-                      <TextField {...params} placeholder="Search groups..." />
+                      <TextField {...params} placeholder={t('Search groups...')} />
                     )}
-                    noOptionsText="No groups found"
+                    noOptionsText={t('No groups found')}
                   />
                 </Form.ElementWrapper>
 
@@ -247,16 +248,15 @@ export const UserEditPage: React.FC = () => {
 
           {activeTab === "roles" && (
             <>
-              <Form.Header>Assigned Roles</Form.Header>
+              <Form.Header>{t('Assigned Roles')}</Form.Header>
               <Typography variant="body2" color="text.secondary">
-                Roles directly assigned to this user. To modify role
-                assignments, use the Roles page.
+                {t('Roles directly assigned to this user. To modify role assignments, use the Roles page.')}
               </Typography>
 
               <Box sx={{ mt: 1 }}>
                 {userRoles.length === 0 ? (
                   <Typography variant="body2" color="text.secondary">
-                    No roles assigned to this user.
+                    {t('No roles assigned to this user.')}
                   </Typography>
                 ) : (
                   <Stack direction="row" flexWrap="wrap" gap={1}>
@@ -278,14 +278,14 @@ export const UserEditPage: React.FC = () => {
               onClick={() => navigate(usersPath)}
               disabled={isSaving}
             >
-              Cancel
+              {t('Cancel')}
             </Button>
             <Button
               variant="contained"
               onClick={handleSave}
               disabled={isSaving}
             >
-              {isSaving ? "Saving..." : "Save Changes"}
+              {isSaving ? t('Saving...') : t('Save Changes')}
             </Button>
           </Stack>
         )}

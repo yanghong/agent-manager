@@ -60,7 +60,7 @@ import {
   useListEnvironments,
   useListMCPProxies,
 } from "@agent-management-platform/api-client";
-import { absoluteRouteMap } from "@agent-management-platform/types";
+import { t, absoluteRouteMap } from "@agent-management-platform/types";
 import {
   EnvironmentVariablesReference,
   useMCPProxySecurity,
@@ -84,7 +84,7 @@ const ProxyDisplay: React.FC<{
   proxy: ProxyInfo | null;
   isSelected: boolean;
   fallbackLabel?: string;
-}> = ({ proxy, isSelected, fallbackLabel = "Select MCP Server" }) => {
+}> = ({ proxy, isSelected, fallbackLabel = t("Select MCP Server") }) => {
   return (
     <Stack direction="row" spacing={2} flexGrow={1} alignItems="center">
       <Avatar
@@ -105,7 +105,7 @@ const ProxyDisplay: React.FC<{
           )}
           {proxy?.status && (
             <Chip
-              label={proxy.status}
+              label={proxy.status === "deployed" ? t("Deployed") : proxy.status}
               size="small"
               variant="outlined"
               color={proxy.status === "deployed" ? "success" : "default"}
@@ -219,7 +219,7 @@ const EntryCard: React.FC<EntryCardProps> = ({
   const firstProxyEntry = Object.values(entry.selectedProxyByEnv).find(
     (e): e is { id: string; name: string } => e !== null && e !== undefined,
   );
-  const displayName = firstProxyEntry?.name ?? `MCP Server ${index + 1}`;
+  const displayName = firstProxyEntry?.name ?? t("MCP Server {value1}", { value1: index + 1 });
 
   const handleEnvTabChange = useCallback(
     (_: React.SyntheticEvent, v: number) => setSelectedEnvIndex(v),
@@ -266,7 +266,7 @@ const EntryCard: React.FC<EntryCardProps> = ({
       >
         <Stack direction="row" alignItems="center" justifyContent="space-between" flexGrow={1} pr={1}>
           <Typography variant="subtitle2">{displayName}</Typography>
-          <IconButton size="small" aria-label="Remove MCP Server" onClick={handleRemoveClick}>
+          <IconButton size="small" aria-label={t("Remove MCP Server")} onClick={handleRemoveClick}>
             <Trash2 size={16} />
           </IconButton>
         </Stack>
@@ -298,17 +298,17 @@ const EntryCard: React.FC<EntryCardProps> = ({
                 startIcon={<Plus size={16} />}
                 onClick={handleOpenDrawer}
               >
-                Select MCP Server for {selectedEnvLabel}
+                {t("Select MCP Server for")} {selectedEnvLabel}
               </Button>
             )}
           </Box>
 
           <Box>
             <Typography variant="subtitle2" gutterBottom>
-              Environment Variables
+              {t("Environment Variables")}
             </Typography>
             <Stack direction="row" spacing={2}>
-              <Form.ElementWrapper label="URL variable name" name="urlVarName">
+              <Form.ElementWrapper label={t("URL variable name")} name="urlVarName">
                 <TextField
                   size="small"
                   fullWidth
@@ -322,11 +322,11 @@ const EntryCard: React.FC<EntryCardProps> = ({
                   }
                   helperText={
                     entry.urlVarName !== undefined && !ENV_VAR_REGEX.test(entry.urlVarName)
-                      ? "Must match /^[A-Za-z_][A-Za-z0-9_]*$/"
+                      ? t("Must match /^[A-Za-z_][A-Za-z0-9_]*$/")
                       : entry.urlVarName !== undefined && usedVarNames.has(entry.urlVarName)
-                        ? "Name is already used by another config"
+                        ? t("Name is already used by another config")
                         : sameEntryNameCollision
-                          ? "URL and API key variable names must be different"
+                          ? t("URL and API key variable names must be different")
                           : undefined
                   }
                 />
@@ -340,7 +340,7 @@ const EntryCard: React.FC<EntryCardProps> = ({
               {isSecurityLoading ? (
                 <Skeleton variant="rounded" height={40} sx={{ flex: 1 }} />
               ) : isSecurityUnknown || !showApiKeyField ? null : (
-              <Form.ElementWrapper label="API key variable name" name="apikeyVarName">
+              <Form.ElementWrapper label={t("API key variable name")} name="apikeyVarName">
                 <TextField
                   size="small"
                   fullWidth
@@ -355,11 +355,11 @@ const EntryCard: React.FC<EntryCardProps> = ({
                   }
                   helperText={
                     entry.apikeyVarName !== undefined && !ENV_VAR_REGEX.test(entry.apikeyVarName)
-                      ? "Must match /^[A-Za-z_][A-Za-z0-9_]*$/"
+                      ? t("Must match /^[A-Za-z_][A-Za-z0-9_]*$/")
                       : entry.apikeyVarName !== undefined && usedVarNames.has(entry.apikeyVarName)
-                        ? "Name is already used by another config"
+                        ? t("Name is already used by another config")
                         : sameEntryNameCollision
-                          ? "URL and API key variable names must be different"
+                          ? t("URL and API key variable names must be different")
                           : undefined
                   }
                 />
@@ -368,16 +368,13 @@ const EntryCard: React.FC<EntryCardProps> = ({
             </Stack>
             {isSecurityUnknown && (
               <Alert severity="error" sx={{ mt: 2 }}>
-                Couldn&apos;t load this MCP server&apos;s security settings, so the
-                runtime variables it needs are unknown. Reselect the server or
-                retry once it is reachable — saving now could leave the agent
-                without a credential it needs.
+                {t("Couldn't load this MCP server's security settings, so the runtime variables it needs are unknown. Reselect the server or retry once it is reachable — saving now could leave the agent without a credential it needs.")}
               </Alert>
             )}
             {!isSecurityLoading && !isSecurityUnknown && spec.referenceRows.length > 0 && (
               <EnvironmentVariablesReference
-                title="Injected at runtime"
-                description="This MCP server uses OAuth (AgentID) security, so there is no API key to name. These values are injected into the agent's pod at runtime alongside the URL above; their names are fixed, only their values change per environment."
+                title={t("Injected at runtime")}
+                description={t("This MCP server uses OAuth (AgentID) security, so there is no API key to name. These values are injected into the agent's pod at runtime alongside the URL above; their names are fixed, only their values change per environment.")}
                 rows={spec.referenceRows}
               />
             )}
@@ -563,7 +560,7 @@ export const MCPProxySection: React.FC<MCPProxySectionProps> = ({
 
   return (
     <Form.Section>
-      <Form.Subheader>MCP Servers (Optional)</Form.Subheader>
+      <Form.Subheader>{t("MCP Servers (Optional)")}</Form.Subheader>
 
       <Stack spacing={1}>
         {mcpProxies.map((entry, index) => {
@@ -603,7 +600,7 @@ export const MCPProxySection: React.FC<MCPProxySectionProps> = ({
               targetEnvironments.length === 0
             }
           >
-            Add
+            {t("Add")}
           </Button>
         </Box>
       </Stack>
@@ -616,18 +613,18 @@ export const MCPProxySection: React.FC<MCPProxySectionProps> = ({
       >
         <DrawerHeader
           icon={<ServerCog size={24} />}
-          title="Select MCP Server"
+          title={t("Select MCP Server")}
           onClose={handleDrawerClose}
         />
         <DrawerContent>
           <Stack>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
               {editingIndex === null
-                ? "Select an MCP server for this configuration."
-                : "Change the MCP server for this configuration."}
+                ? t("Select an MCP server for this configuration.")
+                : t("Change the MCP server for this configuration.")}
             </Typography>
             <SearchBar
-              placeholder="Search MCP servers"
+              placeholder={t("Search MCP servers")}
               size="small"
               fullWidth
               value={proxySearchQuery}
@@ -655,8 +652,8 @@ export const MCPProxySection: React.FC<MCPProxySectionProps> = ({
                     <ListingTable.Container>
                       <ListingTable.EmptyState
                         illustration={<Search size={64} />}
-                        title={isSearchMode ? "No MCP servers match your search" : "No MCP servers available"}
-                        description={isSearchMode ? "Try a different keyword or clear the search filter." : "No MCP servers found. Add MCP servers from the organization MCP Servers page first."}
+                        title={isSearchMode ? t("No MCP servers match your search") : t("No MCP servers available")}
+                        description={isSearchMode ? t("Try a different keyword or clear the search filter.") : t("No MCP servers found. Add MCP servers from the organization MCP Servers page first.")}
                         action={
                           (!isSearchMode && orgId) ? (
                             <Button
@@ -673,7 +670,7 @@ export const MCPProxySection: React.FC<MCPProxySectionProps> = ({
                                 )
                               }
                             >
-                              Register MCP Server
+                              {t("Register MCP Server")}
                             </Button>
                           ) : undefined
                         }
@@ -690,7 +687,7 @@ export const MCPProxySection: React.FC<MCPProxySectionProps> = ({
                       key={p.id}
                       onClick={handleClick}
                       selected={isSelected}
-                      aria-label={`${p.name}. ${isSelected ? "Selected" : "Click to select"}`}
+                      aria-label={`${p.name}. ${isSelected ? t("Selected") : t("Click to select")}`}
                     >
                       <Form.CardContent>
                         <ProxyDisplay proxy={p} isSelected={isSelected} />
@@ -724,7 +721,7 @@ export const MCPProxySection: React.FC<MCPProxySectionProps> = ({
                 >
                   <Plus size={16} />
                   <Typography variant="body2" color="primary">
-                    Register MCP Server
+                    {t("Register MCP Server")}
                   </Typography>
                   <ExternalLink size={14} />
                 </Box>

@@ -28,7 +28,7 @@ import {
 } from "@agent-management-platform/views";
 import { z } from "zod";
 import { useUpdateAgent } from "@agent-management-platform/api-client";
-import { AgentResponse, UpdateAgentRequest } from "@agent-management-platform/types";
+import { t, AgentResponse, UpdateAgentRequest } from "@agent-management-platform/types";
 import { LabelsEditor, MarkdownEditor } from "@agent-management-platform/shared-component";
 import { useEffect, useState, useCallback } from "react";
 
@@ -50,16 +50,16 @@ const editAgentSchema = z.object({
   displayName: z
     .string()
     .trim()
-    .min(1, 'Display name is required')
-    .min(3, 'Display name must be at least 3 characters')
-    .max(100, 'Display name must be at most 100 characters'),
+    .min(1, t("Display name is required"))
+    .min(3, t("Display name must be at least 3 characters"))
+    .max(100, t("Display name must be at most 100 characters")),
   name: z
     .string()
     .trim()
-    .min(1, 'Name is required')
-    .regex(/^[a-z0-9-]+$/, 'Name must be lowercase letters, numbers, and hyphens only (no spaces)')
-    .min(3, 'Name must be at least 3 characters')
-    .max(50, 'Name must be at most 50 characters'),
+    .min(1, t("Name is required"))
+    .regex(/^[a-z0-9-]+$/, t("Name must be lowercase letters, numbers, and hyphens only (no spaces)"))
+    .min(3, t("Name must be at least 3 characters"))
+    .max(50, t("Name must be at most 50 characters")),
   description: z.string().trim().optional(),
 });
 
@@ -137,7 +137,7 @@ export function EditAgentDrawer({ open, onClose, agent, orgId, projectId }: Edit
     <DrawerWrapper open={open} onClose={onClose} fullscreen={isFullscreen}>
       <DrawerHeader
         icon={<Edit size={24} />}
-        title="Edit Agent"
+        title={t("Edit Agent")}
         onClose={onClose}
         isFullscreen={isFullscreen}
         onToggleFullscreen={toggleFullscreen}
@@ -147,11 +147,11 @@ export function EditAgentDrawer({ open, onClose, agent, orgId, projectId }: Edit
           <Box display="flex" flexDirection="column" gap={2} flexGrow={1}>
             <Card variant="outlined">
               <CardContent sx={{ gap: 1, display: "flex", flexDirection: "column" }}>
-                <Typography variant="h5">Agent Details</Typography>
+                <Typography variant="h5">{t("Agent Details")}</Typography>
                 <Box display="flex" flexDirection="column" gap={1}>
                   <TextInput
-                    placeholder="e.g., Customer Support Agent"
-                    label="Name"
+                    placeholder={t("e.g., Customer Support Agent")}
+                    label={t("Name")}
                     fullWidth
                     size="small"
                     value={formData.displayName}
@@ -162,8 +162,8 @@ export function EditAgentDrawer({ open, onClose, agent, orgId, projectId }: Edit
                   />
                   <MarkdownEditor
                     id="description"
-                    label="Description (optional)"
-                    placeholder="Short description of what this agent does. Markdown is supported."
+                    label={t("Description (optional)")}
+                    placeholder={t("Short description of what this agent does. Markdown is supported.")}
                     value={formData.description || ''}
                     onChange={(value) => handleFieldChange('description', value)}
                     error={!!errors.description}
@@ -191,7 +191,7 @@ export function EditAgentDrawer({ open, onClose, agent, orgId, projectId }: Edit
                 onClick={onClose}
                 disabled={isPending}
               >
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button
                 type="submit"
@@ -199,7 +199,7 @@ export function EditAgentDrawer({ open, onClose, agent, orgId, projectId }: Edit
                 color="primary"
                 disabled={!isValid || isPending}
               >
-                {isPending ? "Updating..." : "Update Agent"}
+                {isPending ? t("Updating...") : t("Update Agent")}
               </Button>
             </Box>
           </Box>

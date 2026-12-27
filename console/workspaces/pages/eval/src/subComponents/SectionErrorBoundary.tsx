@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { Alert, Button, Stack, Typography } from "@wso2/oxygen-ui";
 import { RefreshCcw } from "@wso2/oxygen-ui-icons-react";
@@ -53,7 +54,7 @@ export class SectionErrorBoundary extends Component<
         <Alert severity="error" sx={{ my: 1 }}>
           <Stack spacing={1} alignItems="flex-start">
             <Typography variant="body2">
-              {this.props.fallbackMessage ?? "This section failed to render."}
+              {this.props.fallbackMessage ?? t("This section failed to render.")}
             </Typography>
             <Button
               size="small"
@@ -61,7 +62,7 @@ export class SectionErrorBoundary extends Component<
               startIcon={<RefreshCcw size={14} />}
               onClick={this.handleRetry}
             >
-              Retry
+              {t("Retry")}
             </Button>
           </Stack>
         </Alert>

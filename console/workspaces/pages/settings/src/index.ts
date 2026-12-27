@@ -16,12 +16,12 @@
  */
 
 import { Settings } from "@wso2/oxygen-ui-icons-react";
-import type { PageMetadata } from "@agent-management-platform/types";
+import { t, type PageMetadata } from "@agent-management-platform/types";
 import { SettingsOrganization } from "./Settings.Organization";
 
 export const metaData: PageMetadata = {
-  title: "Settings",
-  description: "Manage IDP settings and appearance",
+  title: t("Settings"),
+  description: t("Manage IDP settings and appearance"),
   icon: Settings,
   path: "/settings",
   component: SettingsOrganization,

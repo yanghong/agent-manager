@@ -16,9 +16,10 @@
  * under the License.
  */
 
-import type {
-  EvaluatorConfigParam,
-  EvaluatorResponse,
+import {
+  t,
+  type EvaluatorConfigParam,
+  type EvaluatorResponse,
 } from "@agent-management-platform/types";
 import {
   DrawerWrapper,
@@ -77,8 +78,8 @@ function ConfigParamField({
 }: ConfigParamFieldProps) {
   const { description, key, required, type, enumValues, max, min } = param;
   const helperText = error
-    ? `${keyToDisplay(key)} is required`
-    : description || "No description provided.";
+    ? t("{value1} is required", { value1: keyToDisplay(key) })
+    : description || t("No description provided.");
   const label = keyToDisplay(key);
   const labelWithRequired = required ? `* ${label}` : label;
 
@@ -94,7 +95,7 @@ function ConfigParamField({
           helperText={helperText}
           onChange={(event) => onChange(event.target.value)}
         >
-          {!required && <MenuItem value="">Select a value</MenuItem>}
+          {!required && <MenuItem value="">{t("Select a value")}</MenuItem>}
           {(enumValues ?? []).map((option) => (
             <MenuItem key={option} value={option}>
               {option}
@@ -257,7 +258,7 @@ function ConfigParamField({
               <TextField
                 fullWidth
                 value={entryValue}
-                placeholder={`Value ${index + 1}`}
+                placeholder={t("Value {value1}", { value1: index + 1 })}
                 onChange={(event) => {
                   const next = [...entries];
                   next[index] = event.target.value;
@@ -266,7 +267,7 @@ function ConfigParamField({
               />
               <Tooltip
                 title={
-                  canRemove ? "Remove value" : "At least one value is required"
+                  canRemove ? t("Remove value") : t("At least one value is required")
                 }
               >
                 <span>
@@ -297,7 +298,7 @@ function ConfigParamField({
               startIcon={<Plus size={16} />}
               onClick={() => onChange([...entries, ""])}
             >
-              Add another value
+              {t("Add another value")}
             </Button>
           </Box>
           <Typography variant="caption" color="text.secondary">
@@ -423,10 +424,10 @@ export function EvaluatorDetailsDrawer({
       return;
     }
     addConfirmation({
-      title: "Discard unsaved changes?",
+      title: t("Discard unsaved changes?"),
       description:
-        "You have unsaved changes in this evaluator's configuration. Closing now will discard them.",
-      confirmButtonText: "Discard changes",
+        t("You have unsaved changes in this evaluator's configuration. Closing now will discard them."),
+      confirmButtonText: t("Discard changes"),
       confirmButtonColor: "error",
       onConfirm: onClose,
     });
@@ -513,18 +514,18 @@ export function EvaluatorDetailsDrawer({
                 ))}
                 {(!evaluator.tags || evaluator.tags.length === 0) && (
                   <Typography variant="caption" color="text.secondary">
-                    No tags provided for this evaluator.
+                    {t("No tags provided for this evaluator.")}
                   </Typography>
                 )}
               </Stack>
 
               <Stack spacing={1} width="100%">
                 <Typography variant="subtitle2">
-                  Configuration Parameters
+                  {t("Configuration Parameters")}
                 </Typography>
                 {isLlmJudge && (
                   <Typography variant="caption" color="text.secondary">
-                    LLM provider is configured at the monitor level.
+                    {t("LLM provider is configured at the monitor level.")}
                   </Typography>
                 )}
                 {configSchema.length > 0 ? (
@@ -545,7 +546,7 @@ export function EvaluatorDetailsDrawer({
                 ) : (
                   !isLlmJudge && (
                     <Typography variant="caption" color="text.secondary">
-                      This evaluator does not require additional configuration.
+                      {t("This evaluator does not require additional configuration.")}
                     </Typography>
                   )
                 )}
@@ -553,11 +554,11 @@ export function EvaluatorDetailsDrawer({
 
               <Stack direction="row" justifyContent="flex-end" spacing={1}>
                 <Button variant="text" onClick={handleRequestClose}>
-                  Close
+                  {t("Close")}
                 </Button>
                 {isSelected && (
                   <Button variant="outlined" color="error" onClick={onRemove}>
-                    Remove
+                    {t("Remove")}
                   </Button>
                 )}
                 <Button
@@ -565,7 +566,7 @@ export function EvaluatorDetailsDrawer({
                   color="primary"
                   onClick={handleConfirmSelection}
                 >
-                  {isSelected ? "Save Changes" : "Add Evaluator"}
+                  {isSelected ? t("Save Changes") : t("Add Evaluator")}
                 </Button>
               </Stack>
             </Stack>

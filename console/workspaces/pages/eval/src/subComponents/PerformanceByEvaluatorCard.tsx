@@ -33,6 +33,7 @@ import { ChartTooltip, LineChart, XAxis } from "@wso2/oxygen-ui-charts-react";
 import { Activity, Workflow } from "@wso2/oxygen-ui-icons-react";
 import { generatePath, Link, useParams } from "react-router-dom";
 import {
+  t,
   absoluteRouteMap,
   type EvaluationLevel,
   TraceListTimeRange,
@@ -208,7 +209,7 @@ const PerformanceByEvaluatorCard: React.FC<PerformanceByEvaluatorCardProps> = ({
         >
           <Stack spacing={0.5}>
             <Typography variant="subtitle1">
-              Performance by Evaluator
+              {t("Performance by Evaluator")}
             </Typography>
           </Stack>
           <Button
@@ -238,7 +239,7 @@ const PerformanceByEvaluatorCard: React.FC<PerformanceByEvaluatorCardProps> = ({
             })()}
             startIcon={<Workflow size={16} />}
           >
-            View all traces
+            {t("View all traces")}
           </Button>
         </Stack>
 
@@ -255,14 +256,14 @@ const PerformanceByEvaluatorCard: React.FC<PerformanceByEvaluatorCardProps> = ({
           >
             <Activity size={36} />
             <Typography variant="body2" fontWeight={500}>
-              No trend data
+              {t("No trend data")}
             </Typography>
             <Typography
               variant="caption"
               color="text.secondary"
               textAlign="center"
             >
-              Evaluator scores will appear here after runs complete.
+              {t("Evaluator scores will appear here after runs complete.")}
             </Typography>
           </Box>
         ) : (

@@ -25,6 +25,7 @@ import {
   Tooltip,
   Typography,
 } from "@wso2/oxygen-ui";
+import { zhCN } from "date-fns/locale/zh-CN";
 import { formatDistanceToNow } from "date-fns";
 import {
   AlertTriangle,
@@ -37,7 +38,7 @@ import { useConfirmationDialog } from "@agent-management-platform/shared-compone
 // This table is generic over an agent's configs (LLM, MCP, ...). The types lib
 // intentionally aliases the MCP list response to the model-config one, so the
 // item shape is genuinely shared; alias it to a neutral name for readability.
-import { type AgentModelConfigListItem as AgentConfigListItem } from "@agent-management-platform/types";
+import { getConsoleLocale, t, type AgentModelConfigListItem as AgentConfigListItem } from "@agent-management-platform/types";
 import {
   ConfigTableEmptyState,
   ConfigTableSection,
@@ -166,7 +167,7 @@ export function AgentConfigTableSection({
     addConfirmation({
       title: labels.removeTitle,
       description: labels.removeConfirmation(config),
-      confirmButtonText: "Remove",
+      confirmButtonText: t("Remove"),
       confirmButtonColor: "error",
       confirmButtonIcon: <Trash size={16} />,
       onConfirm: () => onRemove(config.uuid),
@@ -221,10 +222,10 @@ export function AgentConfigTableSection({
   const tableHeader = (
     <ListingTable.Head>
       <ListingTable.Row>
-        <ListingTable.Cell width="70%">Name</ListingTable.Cell>
-        <ListingTable.Cell width="20%">Created</ListingTable.Cell>
+        <ListingTable.Cell width="70%">{t("Name")}</ListingTable.Cell>
+        <ListingTable.Cell width="20%">{t("Created")}</ListingTable.Cell>
         <ListingTable.Cell width="10%" align="right">
-          Actions
+          {t("Actions")}
         </ListingTable.Cell>
       </ListingTable.Row>
     </ListingTable.Head>
@@ -311,7 +312,7 @@ export function AgentConfigTableSection({
           <ListingTable.Cell>
             {config.createdAt
               ? formatDistanceToNow(new Date(config.createdAt), {
-                  addSuffix: true,
+                  addSuffix: true, locale: getConsoleLocale() === "zh-CN" ? zhCN : undefined,
                 })
               : "-"}
           </ListingTable.Cell>

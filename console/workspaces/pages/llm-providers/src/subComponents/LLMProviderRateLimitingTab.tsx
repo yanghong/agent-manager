@@ -17,11 +17,12 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type {
-  LLMProviderResponse,
-  RateLimitingLimitConfig,
-  RateLimitingScopeConfig,
-  UpdateLLMProviderRequest,
+import {
+  t,
+  type LLMProviderResponse,
+  type RateLimitingLimitConfig,
+  type RateLimitingScopeConfig,
+  type UpdateLLMProviderRequest,
 } from "@agent-management-platform/types";
 import {
   Accordion,
@@ -66,11 +67,11 @@ import {
 import { z } from "zod";
 
 const RESET_UNITS = [
-  { value: "minute", label: "Minute(s)" },
-  { value: "hour",   label: "Hour(s)"   },
-  { value: "day",    label: "Day(s)"    },
-  { value: "week",   label: "Week(s)"   },
-  { value: "month",  label: "Month(s)"  },
+  { value: "minute", label: t("Minute(s)") },
+  { value: "hour",   label: t("Hour(s)")   },
+  { value: "day",    label: t("Day(s)")    },
+  { value: "week",   label: t("Week(s)")   },
+  { value: "month",  label: t("Month(s)")  },
 ] as const;
 
 const criterionRowSchema = z
@@ -86,7 +87,7 @@ const criterionRowSchema = z
       const q = Number(data.quota);
       return !Number.isNaN(q) && q >= 1;
     },
-    { message: "Quota must be >= 1", path: ["quota"] },
+    { message: t("Quota must be >= 1"), path: ["quota"] },
   )
   .refine(
     (data) => {
@@ -94,7 +95,7 @@ const criterionRowSchema = z
       const d = Number(data.duration);
       return !Number.isNaN(d) && Number.isInteger(d) && d >= 1;
     },
-    { message: "Duration must be a whole number >= 1", path: ["duration"] },
+    { message: t("Duration must be a whole number >= 1"), path: ["duration"] },
   );
 
 const costCriterionRowSchema = z
@@ -110,7 +111,7 @@ const costCriterionRowSchema = z
       const q = Number(data.quota);
       return !Number.isNaN(q) && q > 0;
     },
-    { message: "Budget must be > 0", path: ["quota"] },
+    { message: t("Budget must be > 0"), path: ["quota"] },
   )
   .refine(
     (data) => {
@@ -118,7 +119,7 @@ const costCriterionRowSchema = z
       const d = Number(data.duration);
       return !Number.isNaN(d) && Number.isInteger(d) && d >= 1;
     },
-    { message: "Duration must be a whole number >= 1", path: ["duration"] },
+    { message: t("Duration must be a whole number >= 1"), path: ["duration"] },
   );
 
 const criteriaStateSchema = z.object({
@@ -315,7 +316,7 @@ function CriterionCard({
               <Typography variant="subtitle2">{label}</Typography>
               {value.enabled && (
                 <Chip
-                  label="Enabled"
+                  label={t("Enabled")}
                   size="small"
                   color="primary"
                   variant="outlined"
@@ -361,11 +362,11 @@ function CriterionCard({
             </Grid>
             <Grid size={{ xs: 12, sm: 4 }}>
               <FormControl fullWidth size="small">
-                <FormLabel>Duration</FormLabel>
+                <FormLabel>{t("Duration")}</FormLabel>
                 <TextField
                   size="small"
                   type="number"
-                  placeholder="e.g. 1"
+                  placeholder={t("e.g. 1")}
                   value={value.duration}
                   onChange={(e) => onChange({ duration: e.target.value })}
                   disabled={disabled || !value.enabled}
@@ -377,7 +378,7 @@ function CriterionCard({
             </Grid>
             <Grid size={{ xs: 12, sm: 4 }}>
               <FormControl fullWidth size="small">
-                <FormLabel>Unit</FormLabel>
+                <FormLabel>{t("Unit")}</FormLabel>
                 <Select
                   size="small"
                   value={value.unit}
@@ -424,9 +425,9 @@ function CriteriaBlock({
   return (
     <Stack spacing={1.5}>
       <CriterionCard
-        label="Request Counts"
-        quotaLabel="Quota (requests)"
-        quotaPlaceholder="e.g. 1000"
+        label={t("Request Counts")}
+        quotaLabel={t("Quota (requests)")}
+        quotaPlaceholder={t("e.g. 1000")}
         quotaMin={1}
         quotaStep={1}
         criterionKey="request"
@@ -436,9 +437,9 @@ function CriteriaBlock({
         fieldErrors={fieldErrors}
       />
       <CriterionCard
-        label="Token Count"
-        quotaLabel="Quota (tokens)"
-        quotaPlaceholder="e.g. 500000"
+        label={t("Token Count")}
+        quotaLabel={t("Quota (tokens)")}
+        quotaPlaceholder={t("e.g. 500000")}
         quotaMin={1}
         quotaStep={1}
         criterionKey="token"
@@ -449,9 +450,9 @@ function CriteriaBlock({
       />
       {showCost && (
         <CriterionCard
-          label="Cost"
-          quotaLabel="Budget (USD)"
-          quotaPlaceholder="e.g. 10.00"
+          label={t("Cost")}
+          quotaLabel={t("Budget (USD)")}
+          quotaPlaceholder={t("e.g. 10.00")}
           quotaMin={0.000001}
           quotaStep={0.000001}
           criterionKey="cost"
@@ -500,7 +501,7 @@ export function LLMProviderRateLimitingTab({
 
   useEffect(() => {
     if (specError) {
-      setStatus({ message: "Failed to load OpenAPI spec.", severity: "error" });
+      setStatus({ message: t("Failed to load OpenAPI spec."), severity: "error" });
     }
   }, [specError]);
 
@@ -656,11 +657,11 @@ export function LLMProviderRateLimitingTab({
     if (!providerData || isLoading) return;
 
     if (providerMode === "global" && hasProviderResourceWiseConfig) {
-      setStatus({ message: "Provider Level cannot have both Provider-wide and Per Resource values. Remove one side and try again.", severity: "error" });
+      setStatus({ message: t("Provider Level cannot have both Provider-wide and Per Resource values. Remove one side and try again."), severity: "error" });
       return;
     }
     if (providerMode === "resourceWise" && hasProviderGlobalConfig) {
-      setStatus({ message: "Provider Level cannot have both Provider-wide and Per Resource values. Remove one side and try again.", severity: "error" });
+      setStatus({ message: t("Provider Level cannot have both Provider-wide and Per Resource values. Remove one side and try again."), severity: "error" });
       return;
     }
 
@@ -725,11 +726,11 @@ export function LLMProviderRateLimitingTab({
           },
         },
       });
-      setStatus({ message: "Rate limits updated successfully.", severity: "success" });
+      setStatus({ message: t("Rate limits updated successfully."), severity: "success" });
       setCriteriaFieldErrors({});
       lastSavedRef.current = getPayloadSnapshot();
     } catch {
-      setStatus({ message: "Failed to update rate limits.", severity: "error" });
+      setStatus({ message: t("Failed to update rate limits."), severity: "error" });
     }
   }, [
     providerData, isLoading, providerMode,
@@ -764,8 +765,8 @@ export function LLMProviderRateLimitingTab({
           value={innerTab}
           onChange={(_, v: number) => setInnerTab(v)}
         >
-          <Tab label="Provider Level" />
-          <Tab label="Consumer Level" />
+          <Tab label={t("Provider Level")} />
+          <Tab label={t("Consumer Level")} />
         </Tabs>
       </Box>
 
@@ -773,11 +774,11 @@ export function LLMProviderRateLimitingTab({
       {innerTab === 0 && (
         <Stack spacing={2}>
           <Typography variant="body2" color="text.secondary">
-            Aggregate limits enforced on the upstream LLM provider across all consumers.
+            {t("Aggregate limits enforced on the upstream LLM provider across all consumers.")}
           </Typography>
 
           <FormControl>
-            <FormLabel sx={{ mb: 1 }}>Mode</FormLabel>
+            <FormLabel sx={{ mb: 1 }}>{t("Mode")}</FormLabel>
             <ToggleButtonGroup
               value={providerMode}
               exclusive
@@ -796,7 +797,7 @@ export function LLMProviderRateLimitingTab({
               <Tooltip
                 title={
                   providerMode === "resourceWise" && (hasProviderResourceWiseConfig || isDirty)
-                    ? "Remove Per Resource values first to switch to Provider-wide."
+                    ? t("Remove Per Resource values first to switch to Provider-wide.")
                     : ""
                 }
               >
@@ -806,14 +807,14 @@ export function LLMProviderRateLimitingTab({
                     sx={{ textTransform: "none" }}
                     disabled={isDirty || (providerMode === "resourceWise" && hasProviderResourceWiseConfig)}
                   >
-                    Provider-wide
+                    {t("Provider-wide")}
                   </ToggleButton>
                 </Box>
               </Tooltip>
               <Tooltip
                 title={
                   providerMode === "global" && (hasProviderGlobalConfig || isDirty)
-                    ? "Remove Provider-wide values first to switch to Per Resource."
+                    ? t("Remove Provider-wide values first to switch to Per Resource.")
                     : ""
                 }
               >
@@ -823,7 +824,7 @@ export function LLMProviderRateLimitingTab({
                     sx={{ textTransform: "none" }}
                     disabled={isDirty || (providerMode === "global" && hasProviderGlobalConfig)}
                   >
-                    Per Resource
+                    {t("Per Resource")}
                   </ToggleButton>
                 </Box>
               </Tooltip>
@@ -844,9 +845,9 @@ export function LLMProviderRateLimitingTab({
                 <Accordion defaultExpanded disableGutters elevation={0} sx={{ background: "transparent", "&:before": { display: "none" } }}>
                   <AccordionSummary expandIcon={<ChevronDown size={18} />} sx={{ px: 2 }}>
                     <Stack spacing={0.25}>
-                      <Typography variant="subtitle2">Default Resource Limit</Typography>
+                      <Typography variant="subtitle2">{t("Default Resource Limit")}</Typography>
                       <Typography variant="caption" color="text.secondary">
-                        Applied to any resource that has no specific override below.
+                        {t("Applied to any resource that has no specific override below.")}
                       </Typography>
                     </Stack>
                   </AccordionSummary>
@@ -861,7 +862,7 @@ export function LLMProviderRateLimitingTab({
               </Paper>
 
               <SearchBar
-                placeholder="Search resources…"
+                placeholder={t("Search resources…")}
                 value={resourceSearch}
                 onChange={(e) => setResourceSearch(e.target.value)}
               />
@@ -869,7 +870,7 @@ export function LLMProviderRateLimitingTab({
               {specLoading ? (
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1, py: 2 }}>
                   <CircularProgress size={16} />
-                  <Typography variant="body2" color="text.secondary">Loading OpenAPI spec…</Typography>
+                  <Typography variant="body2" color="text.secondary">{t("Loading OpenAPI spec…")}</Typography>
                 </Box>
               ) : filteredResources.length === 0 ? (
                 <ListingTable.Container>
@@ -877,11 +878,11 @@ export function LLMProviderRateLimitingTab({
                     illustration={
                       resourceSearch.trim() ? <Search size={64} /> : <FileCode size={64} />
                     }
-                    title={resourceSearch.trim() ? "No resources match your search" : "No resources found"}
+                    title={resourceSearch.trim() ? t("No resources match your search") : t("No resources found")}
                     description={
                       resourceSearch.trim()
-                        ? "Try a different keyword or clear the search filter."
-                        : "No resources are available from the OpenAPI spec. Add an OpenAPI specification to define resources."
+                        ? t("Try a different keyword or clear the search filter.")
+                        : t("No resources are available from the OpenAPI spec. Add an OpenAPI specification to define resources.")
                     }
                   />
                 </ListingTable.Container>
@@ -919,7 +920,7 @@ export function LLMProviderRateLimitingTab({
                               <Typography variant="body2">{r.path}</Typography>
                               {hasOverride && (
                                 <Chip
-                                  label="Custom"
+                                  label={t("Custom")}
                                   size="small"
                                   color="primary"
                                   sx={{ height: 18, fontSize: "0.65rem" }}
@@ -963,9 +964,7 @@ export function LLMProviderRateLimitingTab({
       {innerTab === 1 && (
         <Stack spacing={2}>
           <Typography variant="body2" color="text.secondary">
-            Limits applied per agent (consumer). Each connected agent gets its own independent
-            quota — enabling a criterion here prevents any single agent from exhausting the
-            shared provider limit.
+            {t("Limits applied per agent (consumer). Each connected agent gets its own independent quota — enabling a criterion here prevents any single agent from exhausting the shared provider limit.")}
           </Typography>
           <CriteriaBlock
             criteria={consumerGlobalCriteria}
@@ -986,10 +985,10 @@ export function LLMProviderRateLimitingTab({
         </Collapse>
         <Stack direction="row" spacing={1.5} justifyContent="flex-end">
           <Button variant="outlined" onClick={handleDiscard} disabled={!isDirty || isUpdating}>
-            Discard
+            {t("Discard")}
           </Button>
           <Button variant="contained" onClick={() => void handleSave()} disabled={!isDirty || isUpdating}>
-            {isUpdating ? "Saving..." : "Save"}
+            {isUpdating ? t("Saving...") : t("Save")}
           </Button>
         </Stack>
       </Stack>

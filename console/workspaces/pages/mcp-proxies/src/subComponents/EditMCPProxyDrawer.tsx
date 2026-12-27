@@ -35,7 +35,7 @@ import {
   useFormValidation,
 } from "@agent-management-platform/views";
 import { useUpdateMCPProxy } from "@agent-management-platform/api-client";
-import type { Environment, MCPProxy } from "@agent-management-platform/types";
+import { t, type Environment, type MCPProxy } from "@agent-management-platform/types";
 import { z } from "zod";
 import { type EndpointDraft } from "./EndpointFormFields";
 import { EndpointsEditorSection } from "./EndpointsEditorSection";
@@ -49,8 +49,8 @@ interface EditMCPProxyFormValues {
 }
 
 const editMCPProxySchema = z.object({
-  name: z.string().trim().min(1, "Name is required"),
-  version: z.string().trim().min(1, "Version is required"),
+  name: z.string().trim().min(1, t("Name is required")),
+  version: z.string().trim().min(1, t("Version is required")),
   context: z.string().trim().optional(),
   description: z.string().trim().optional(),
 });
@@ -170,7 +170,7 @@ export function EditMCPProxyDrawer({
 
   const errorMessage = useMemo(() => {
     if (!updateError) return null;
-    return (updateError as Error)?.message ?? "Failed to update MCP Server";
+    return (updateError as Error)?.message ?? t("Failed to update MCP Server");
   }, [updateError]);
 
   const isValid =
@@ -183,7 +183,7 @@ export function EditMCPProxyDrawer({
     <DrawerWrapper open={open} onClose={onClose}>
       <DrawerHeader
         icon={<Edit size={24} />}
-        title="Edit MCP Server"
+        title={t("Edit MCP Server")}
         onClose={onClose}
       />
       <DrawerContent>
@@ -196,18 +196,17 @@ export function EditMCPProxyDrawer({
             )}
 
             <Form.Section>
-              <Form.Header>MCP Server Details</Form.Header>
+              <Form.Header>{t("MCP Server Details")}</Form.Header>
               <Form.Stack spacing={2}>
                 <FormControl fullWidth>
-                  <FormLabel>Handle</FormLabel>
+                  <FormLabel>{t("Handle")}</FormLabel>
                   <TextField fullWidth size="small" value={proxy.id} disabled />
                   <Typography variant="caption" color="text.secondary">
-                    Unique, immutable identifier for the MCP Server.
-                    Cannot be changed after the server is registered.
+                    {t("Unique, immutable identifier for the MCP Server. Cannot be changed after the server is registered.")}
                   </Typography>
                 </FormControl>
                 <FormControl fullWidth error={Boolean(errors.name)}>
-                  <FormLabel required>Name</FormLabel>
+                  <FormLabel required>{t("Name")}</FormLabel>
                   <TextField
                     fullWidth
                     size="small"
@@ -219,7 +218,7 @@ export function EditMCPProxyDrawer({
                   />
                 </FormControl>
                 <FormControl fullWidth error={Boolean(errors.version)}>
-                  <FormLabel required>Version</FormLabel>
+                  <FormLabel required>{t("Version")}</FormLabel>
                   <TextField
                     fullWidth
                     size="small"
@@ -233,7 +232,7 @@ export function EditMCPProxyDrawer({
                   />
                 </FormControl>
                 <FormControl fullWidth error={Boolean(errors.context)}>
-                  <FormLabel>Context</FormLabel>
+                  <FormLabel>{t("Context")}</FormLabel>
                   <TextField
                     fullWidth
                     size="small"
@@ -248,7 +247,7 @@ export function EditMCPProxyDrawer({
                   />
                 </FormControl>
                 <FormControl fullWidth error={Boolean(errors.description)}>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel>{t("Description")}</FormLabel>
                   <TextField
                     fullWidth
                     size="small"
@@ -267,12 +266,12 @@ export function EditMCPProxyDrawer({
             </Form.Section>
 
             <Form.Section>
-              <Form.Header>Endpoints</Form.Header>
+              <Form.Header>{t("Endpoints")}</Form.Header>
               <Form.Stack spacing={2}>
                 <Typography variant="body2" color="text.secondary">
                   {environments.length > 1
-                    ? "Endpoints map backend MCP servers to environments. Editing an endpoint updates the upstream URL, authentication, and capabilities for the environments it serves. Environments left without an endpoint become unconfigured."
-                    : "Editing an endpoint updates the upstream URL, authentication, and capabilities for this MCP Server."}
+                    ? t("Endpoints map backend MCP servers to environments. Editing an endpoint updates the upstream URL, authentication, and capabilities for the environments it serves. Environments left without an endpoint become unconfigured.")
+                    : t("Editing an endpoint updates the upstream URL, authentication, and capabilities for this MCP Server.")}
                 </Typography>
 
                 <EndpointsEditorSection
@@ -284,7 +283,7 @@ export function EditMCPProxyDrawer({
                   onAddOpenChange={setAddOpen}
                   editingId={editingId}
                   onEditingIdChange={setEditingId}
-                  emptyStateText="No endpoints configured yet."
+                  emptyStateText={t("No endpoints configured yet.")}
                 />
               </Form.Stack>
             </Form.Section>
@@ -297,7 +296,7 @@ export function EditMCPProxyDrawer({
                   onClick={onClose}
                   disabled={isPending}
                 >
-                  Cancel
+                  {t("Cancel")}
                 </Button>
                 <Button
                   type="submit"
@@ -305,7 +304,7 @@ export function EditMCPProxyDrawer({
                   color="primary"
                   disabled={!isValid || isPending}
                 >
-                  {isPending ? "Saving..." : "Save"}
+                  {isPending ? t("Saving...") : t("Save")}
                 </Button>
               </Box>
             )}

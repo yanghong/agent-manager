@@ -25,7 +25,7 @@ import {
   useAgentBuildOptions,
   useGenerateResourceName,
 } from "@agent-management-platform/api-client";
-import { globalConfig } from "@agent-management-platform/types";
+import { t, globalConfig } from "@agent-management-platform/types";
 import { InputInterface } from "../components/InputInterface";
 import { EnvironmentVariable } from "../components/EnvironmentVariable";
 import { FileMount } from "../components/FileMount";
@@ -270,12 +270,12 @@ export const InternalAgentForm = ({
   return (
     <Form.Stack spacing={3}>
       <Form.Section>
-        <Form.Subheader>Agent Details</Form.Subheader>
+        <Form.Subheader>{t("Agent Details")}</Form.Subheader>
         <Form.Stack spacing={2}>
-          <Form.ElementWrapper label="Name" name="displayName">
+          <Form.ElementWrapper label={t("Name")} name="displayName">
             <TextField
               id="displayName"
-              placeholder="e.g., Customer Support Agent"
+              placeholder={t("e.g., Customer Support Agent")}
               value={formData.displayName}
               onChange={(e) => handleFieldChange('displayName', e.target.value)}
               error={!!errors.displayName}
@@ -283,29 +283,29 @@ export const InternalAgentForm = ({
                 isGeneratingName ? (
                   <Stack direction="row" alignItems="center" gap={1}>
                     <CircularProgress size={12} />
-                    <Typography variant="caption">Validating name...</Typography>
+                    <Typography variant="caption">{t("Validating name...")}</Typography>
                   </Stack>
                 ) : (
-                  errors.displayName || "A name for your agent"
+                  errors.displayName || t("A name for your agent")
                 )
               }
               fullWidth
             />
           </Form.ElementWrapper>
-          <Form.ElementWrapper label="Description (optional)" name="description">
+          <Form.ElementWrapper label={t("Description (optional)")} name="description">
             <MarkdownEditor
               id="description"
-              placeholder="Short description of what this agent does. Markdown is supported."
+              placeholder={t("Short description of what this agent does. Markdown is supported.")}
               value={formData.description || ''}
               onChange={(value) => handleFieldChange('description', value)}
               error={!!errors.description}
               helperText={errors.description}
             />
           </Form.ElementWrapper>
-          <Form.ElementWrapper label="Labels (optional)" name="labels">
+          <Form.ElementWrapper label={t("Labels (optional)")} name="labels">
             <LabelsEditor
               hideTitle
-              description="Attach key/value labels to organize and filter agents."
+              description={t("Attach key/value labels to organize and filter agents.")}
               value={formData.labels ?? {}}
               onChange={(labels) => handleFieldChange("labels", labels)}
             />
@@ -314,9 +314,9 @@ export const InternalAgentForm = ({
       </Form.Section>
 
       <Form.Section>
-        <Form.Subheader>Repository Details</Form.Subheader>
+        <Form.Subheader>{t("Repository Details")}</Form.Subheader>
         <Form.Stack spacing={2}>
-          <Form.ElementWrapper label="GitHub Repository" name="repositoryUrl">
+          <Form.ElementWrapper label={t("GitHub Repository")} name="repositoryUrl">
             <TextField
               id="repositoryUrl"
               placeholder="https://github.com/username/repo"
@@ -335,7 +335,7 @@ export const InternalAgentForm = ({
             />
           )}
           <Form.Stack direction="row" spacing={2}>
-            <Form.ElementWrapper label="Branch" name="branch">
+            <Form.ElementWrapper label={t("Branch")} name="branch">
               <TextField
                 id="branch"
                 placeholder="main"
@@ -346,7 +346,7 @@ export const InternalAgentForm = ({
                 fullWidth
               />
             </Form.ElementWrapper>
-            <Form.ElementWrapper label="Project Path" name="appPath">
+            <Form.ElementWrapper label={t("Project Path")} name="appPath">
               <TextField
                 id="appPath"
                 placeholder="my-agent"
@@ -362,7 +362,7 @@ export const InternalAgentForm = ({
       </Form.Section>
 
       <Form.Section>
-        <Form.Subheader>Build Details</Form.Subheader>
+        <Form.Subheader>{t("Build Details")}</Form.Subheader>
         <Form.Stack spacing={2}>
           <Form.Stack direction="row" spacing={2}>
             {
@@ -388,7 +388,7 @@ export const InternalAgentForm = ({
 
           <Collapse in={formData.language === "python"}>
             <Form.Stack direction="row" spacing={2}>
-              <Form.ElementWrapper label="Start Command" name="runCommand">
+              <Form.ElementWrapper label={t("Start Command")} name="runCommand">
                 <TextField
                   id="runCommand"
                   placeholder="python main.py"
@@ -397,12 +397,12 @@ export const InternalAgentForm = ({
                   error={!!errors.runCommand}
                   helperText={
                     errors.runCommand ||
-                    "Dependencies auto-install from package.json, requirements.txt, or pyproject.toml"
+                    t("Dependencies auto-install from package.json, requirements.txt, or pyproject.toml")
                   }
                   fullWidth
                 />
               </Form.ElementWrapper>
-              <Form.ElementWrapper label="Language Version" name="languageVersion">
+              <Form.ElementWrapper label={t("Language Version")} name="languageVersion">
                 <FormControl fullWidth error={!!errors.languageVersion}>
                   <Select
                     id="languageVersion"
@@ -419,8 +419,8 @@ export const InternalAgentForm = ({
                   <FormHelperText>
                     {errors.languageVersion ||
                       (buildOptionsQuery.isError
-                        ? 'Could not load supported Python versions; retry by refreshing.'
-                        : 'Python runtime version')}
+                        ? t("Could not load supported Python versions; retry by refreshing.")
+                        : t("Python runtime version"))}
                   </FormHelperText>
                 </FormControl>
               </Form.ElementWrapper>
@@ -432,22 +432,21 @@ export const InternalAgentForm = ({
                   onChange={(e) => handleFieldChange('enableAutoInstrumentation', e.target.checked)}
                 />
               }
-              label="Enable auto instrumentation"
+              label={t("Enable auto instrumentation")}
             />
             <Collapse in={formData.enableAutoInstrumentation !== false}>
               <Stack spacing={1}>
                 <Typography variant="body2" color="text.secondary">
-                  Automatically adds OTEL tracing instrumentation to your agent for observability.
+                  {t("Automatically adds OTEL tracing instrumentation to your agent for observability.")}
                 </Typography>
                 {compatibleInstrumentation.length === 0 && buildOptions ? (
                   <Alert severity="info" sx={{ mt: 1 }}>
-                    No AMP-provided instrumentation is available for Python{' '}
-                    {formData.languageVersion ?? 'the selected version'}. You
-                    can still deploy this agent and instrument it manually.
+                    {t("No AMP-provided instrumentation is available for Python")}{' '}
+                    {formData.languageVersion ?? t("the selected version")}{t(". You can still deploy this agent and instrument it manually.")}
                   </Alert>
                 ) : (
                   <Form.ElementWrapper
-                    label="AMP Instrumentation Version"
+                    label={t("AMP Instrumentation Version")}
                     name="instrumentationVersion"
                   >
                     <FormControl
@@ -472,7 +471,7 @@ export const InternalAgentForm = ({
                       </Select>
                       <FormHelperText>
                         {errors.instrumentationVersion ||
-                          'Pins the init-container image and the bundled OpenLLMetry SDK version.'}
+                          t("Pins the init-container image and the bundled OpenLLMetry SDK version.")}
                       </FormHelperText>
                     </FormControl>
                   </Form.ElementWrapper>
@@ -482,11 +481,11 @@ export const InternalAgentForm = ({
             <Collapse in={formData.enableAutoInstrumentation === false}>
               <Alert severity="info" sx={{ mt: 1 }}>
                 <Typography variant="subtitle2">
-                  Tracing Support for Python Agents
+                  {t("Tracing Support for Python Agents")}
                 </Typography>
                 <Typography variant="body2" sx={{ mt: 1 }}>
-                  With auto-instrumentation disabled, you can still manually instrument your Python agent using{' '}
-                  your desired instrumentation library. Emit your own spans against the{' '}
+                  {t("With auto-instrumentation disabled, you can still manually instrument your Python agent using")}{' '}
+                  {t("your desired instrumentation library. Emit your own spans against the")}{' '}
                   <Typography
                     component="a"
                     href={MANUAL_INSTRUMENTATION_DOCS_URL}
@@ -494,20 +493,20 @@ export const InternalAgentForm = ({
                     rel="noopener noreferrer"
                     sx={{ color: 'primary.main' }}
                   >
-                    manual instrumentation contract
+                    {t("manual instrumentation contract")}
                   </Typography>
                   {' '}—{' '}
                   <Typography component="code" sx={{ bgcolor: 'action.hover', px: 0.5, borderRadius: 0.5 }}>
                     amp-instrumentation
                   </Typography>
-                  {' '}ships an{' '}
+                  {' '}{t("ships an")}{' '}
                   <Typography component="code" sx={{ bgcolor: 'action.hover', px: 0.5, borderRadius: 0.5 }}>
                     init_otel()
                   </Typography>
-                  {' '}helper that configures the OTLP exporter for you.
+                  {' '}{t("helper that configures the OTLP exporter for you.")}
                 </Typography>
                 <Typography variant="body2" sx={{ mt: 1 }}>
-                  Environment variables provided:{' '}
+                  {t("Environment variables provided:")}{' '}
                   <Typography component="code" sx={{ bgcolor: 'action.hover', px: 0.5, borderRadius: 0.5 }}>
                     AMP_OTEL_ENDPOINT
                   </Typography>
@@ -517,16 +516,16 @@ export const InternalAgentForm = ({
                   </Typography>
                 </Typography>
                 <Typography variant="body2" sx={{ mt: 1 }}>
-                  Example configuration:
+                  {t("Example configuration:")}
                 </Typography>
                 <Typography variant="body2" component="div" sx={{ mt: 0.5, ml: 1 }}>
-                  • OTLP exporter endpoint ={' '}
+                  {t("• OTLP exporter endpoint =")}{' '}
                   <Typography component="code" sx={{ bgcolor: 'action.hover', px: 0.5, borderRadius: 0.5 }}>
                     AMP_OTEL_ENDPOINT
                   </Typography>
                 </Typography>
                 <Typography variant="body2" component="div" sx={{ ml: 1 }}>
-                  • OTLP headers ={' '}
+                  {t("• OTLP headers =")}{' '}
                   <Typography component="code" sx={{ bgcolor: 'action.hover', px: 0.5, borderRadius: 0.5 }}>
                     {'{"x-amp-api-key": AMP_AGENT_API_KEY}'}
                   </Typography>
@@ -546,16 +545,15 @@ export const InternalAgentForm = ({
                     onChange={(e) => handleFieldChange('enableAutoInstrumentation', e.target.checked)}
                   />
                 }
-                label="Enable auto instrumentation"
+                label={t("Enable auto instrumentation")}
               />
               <Collapse in={formData.enableAutoInstrumentation !== false}>
                 <Alert severity="info" sx={{ mt: 1 }}>
                   <Typography variant="subtitle2" gutterBottom>
-                    Tracing Support for Ballerina-Based Agents
+                    {t("Tracing Support for Ballerina-Based Agents")}
                   </Typography>
                   <Typography variant="body2" gutterBottom>
-                    To enable the AMP extension in a Ballerina program, add the following
-                    import to your program.
+                    {t("To enable the AMP extension in a Ballerina program, add the following import to your program.")}
                   </Typography>
                   <Box sx={{ position: 'relative', mt: 1 }}>
                     <Typography
@@ -565,7 +563,7 @@ export const InternalAgentForm = ({
                     >
                       import ballerinax/amp as _;
                     </Typography>
-                    <Tooltip title={copied ? 'Copied!' : 'Copy code'}>
+                    <Tooltip title={copied ? t("Copied!") : t("Copy code")}>
                       <IconButton
                         onClick={handleCopyBalImport}
                         size="small"
@@ -576,7 +574,7 @@ export const InternalAgentForm = ({
                     </Tooltip>
                   </Box>
                   <Typography variant="body2" sx={{ mt: 1 }}>
-                    Compatible with Ballerina version{' '}
+                    {t("Compatible with Ballerina version")}{' '}
                     <Typography component="code" sx={{ bgcolor: 'action.hover', px: 0.5, borderRadius: 0.5 }}>
                       2201.13.x +
                     </Typography>
@@ -589,16 +587,16 @@ export const InternalAgentForm = ({
           <Collapse in={formData.language === "docker"}>
             <Stack spacing={2}>
               <Form.Stack direction="row" spacing={2}>
-                <Form.ElementWrapper label="Dockerfile Path" name="dockerfilePath">
+                <Form.ElementWrapper label={t("Dockerfile Path")} name="dockerfilePath">
                   <TextField
                     id="dockerfilePath"
-                    placeholder="e.g., ./Dockerfile"
+                    placeholder={t("e.g., ./Dockerfile")}
                     value={formData.dockerfilePath || ''}
                     onChange={(e) => handleFieldChange('dockerfilePath', e.target.value)}
                     error={!!errors.dockerfilePath}
                     helperText={
                       errors.dockerfilePath ||
-                      "Path to Dockerfile in your repository"
+                      t("Path to Dockerfile in your repository")
                     }
                     fullWidth
                   />
@@ -606,19 +604,18 @@ export const InternalAgentForm = ({
               </Form.Stack>
               <Alert severity="info">
                 <Typography variant="subtitle2" gutterBottom>
-                  Tracing Support for Docker-Based Agents
+                  {t("Tracing Support for Docker-Based Agents")}
                 </Typography>
                 <Typography variant="body2" paragraph>
-                  Docker-based agents require OTEL instrumentation to export traces.
-                  For Python, use{' '}
+                  {t("Docker-based agents require OTEL instrumentation to export traces. For Python, use")}{' '}
                   <Typography component="code" sx={{ bgcolor: 'action.hover', px: 0.5, borderRadius: 0.5 }}>
                     {`pip install amp-instrumentation${pipVersionSpecifier}`}
                   </Typography>
-                  {' '}and run with{' '}
+                  {' '}{t("and run with")}{' '}
                   <Typography component="code" sx={{ bgcolor: 'action.hover', px: 0.5, borderRadius: 0.5 }}>
                     amp-instrument python your_script.py
                   </Typography>
-                  {' '}for zero-code tracing. To pick a different version, see the{' '}
+                  {' '}{t("for zero-code tracing. To pick a different version, see the")}{' '}
                   <Typography
                     component="a"
                     href={VERSION_MAPPING_DOCS_URL}
@@ -626,10 +623,9 @@ export const InternalAgentForm = ({
                     rel="noopener noreferrer"
                     sx={{ color: 'primary.main' }}
                   >
-                    AMP instrumentation version mapping
+                    {t("AMP instrumentation version mapping")}
                   </Typography>
-                  . For agents on a framework the Traceloop SDK doesn&apos;t cover,
-                  emit your own spans against the{' '}
+                  {t(". For agents on a framework the Traceloop SDK doesn't cover, emit your own spans against the")}{' '}
                   <Typography
                     component="a"
                     href={MANUAL_INSTRUMENTATION_DOCS_URL}
@@ -637,12 +633,12 @@ export const InternalAgentForm = ({
                     rel="noopener noreferrer"
                     sx={{ color: 'primary.main' }}
                   >
-                    manual instrumentation contract
+                    {t("manual instrumentation contract")}
                   </Typography>
                   .
                 </Typography>
                 <Typography variant="body2" gutterBottom>
-                  Environment variables provided:{' '}
+                  {t("Environment variables provided:")}{' '}
                   <Typography component="code" sx={{ bgcolor: 'action.hover', px: 0.5, borderRadius: 0.5 }}>
                     AMP_OTEL_ENDPOINT
                   </Typography>
@@ -652,16 +648,16 @@ export const InternalAgentForm = ({
                   </Typography>
                 </Typography>
                 <Typography variant="body2" sx={{ mt: 1 }}>
-                  Example configuration:
+                  {t("Example configuration:")}
                 </Typography>
                 <Typography variant="body2" component="div" sx={{ mt: 0.5, ml: 1 }}>
-                  • OTLP exporter endpoint ={' '}
+                  {t("• OTLP exporter endpoint =")}{' '}
                   <Typography component="code" sx={{ bgcolor: 'action.hover', px: 0.5, borderRadius: 0.5 }}>
                     AMP_OTEL_ENDPOINT
                   </Typography>
                 </Typography>
                 <Typography variant="body2" component="div" sx={{ ml: 1 }}>
-                  • OTLP headers ={' '}
+                  {t("• OTLP headers =")}{' '}
                   <Typography component="code" sx={{ bgcolor: 'action.hover', px: 0.5, borderRadius: 0.5 }}>
                     {'{"x-amp-api-key": AMP_AGENT_API_KEY}'}
                   </Typography>
@@ -682,9 +678,7 @@ export const InternalAgentForm = ({
       />
       {firstEnvOnlyNotice && (
         <Alert severity="info">
-          LLM providers, environment variables, and file mounts below apply only
-          to the <strong>{firstEnvOnlyNotice}</strong> environment. Configure
-          values for other environments when promoting.
+          {t("LLM providers, environment variables, and file mounts below apply only to the")} <strong>{firstEnvOnlyNotice}</strong> {t("environment. Configure values for other environments when promoting.")}
         </Alert>
       )}
       <LLMProviderSection

@@ -38,11 +38,11 @@ import {
   DrawerContent,
 } from "@agent-management-platform/views";
 import { format, isValid, parseISO } from "date-fns";
-import type { AgentKindVersionResponse } from "@agent-management-platform/types";
+import { t, getConsoleLocale, type AgentKindVersionResponse } from "@agent-management-platform/types";
 
 const formatVersionDate = (value: string): string => {
   const date = parseISO(value);
-  return isValid(date) ? format(date, "dd MMM yyyy HH:mm:ss") : "—";
+  return isValid(date) ? format(date, getConsoleLocale() === 'zh-CN' ? 'yyyy-MM-dd HH:mm:ss' : 'dd MMM yyyy HH:mm:ss') : "—";
 };
 
 export interface KindVersionSelectorDrawerProps {
@@ -79,16 +79,15 @@ export function KindVersionSelectorDrawer({
     <DrawerWrapper open={open} onClose={onClose}>
       <DrawerHeader
         icon={<Tag size={24} />}
-        title="Select Kind Version"
+        title={t('Select Kind Version')}
         onClose={onClose}
       />
       <DrawerContent>
         <Form.Stack spacing={3}>
           <Form.Section>
-            <Form.Header>Available Versions</Form.Header>
+            <Form.Header>{t('Available Versions')}</Form.Header>
             <Typography variant="body2" color="text.secondary">
-              Choose a kind version to deploy. The latest version is shown
-              first.
+              {t('Choose a kind version to deploy. The latest version is shown first.')}
             </Typography>
             <Form.Stack spacing={1} sx={{ mt: 1 }}>
               <List
@@ -103,7 +102,7 @@ export function KindVersionSelectorDrawer({
                     sx={{ minHeight: (theme) => theme.spacing(25) }}
                   >
                     <Typography variant="body2" color="text.secondary">
-                      No versions available
+                      {t('No versions available')}
                     </Typography>
                   </Box>
                 ) : (
@@ -147,7 +146,7 @@ export function KindVersionSelectorDrawer({
 
           <Box display="flex" gap={1} justifyContent="flex-end" width="100%">
             <Button variant="outlined" color="primary" onClick={onClose}>
-              Cancel
+              {t('Cancel')}
             </Button>
             <Button
               variant="contained"
@@ -156,7 +155,7 @@ export function KindVersionSelectorDrawer({
               disabled={!tempSelectedVersion}
               startIcon={<Check size={16} />}
             >
-              Select
+              {t('Select')}
             </Button>
           </Box>
         </Form.Stack>

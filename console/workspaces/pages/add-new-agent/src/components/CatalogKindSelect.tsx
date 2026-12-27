@@ -20,7 +20,7 @@
 import React from "react";
 import { generatePath, useParams } from "react-router-dom";
 import { PageLayout } from "@agent-management-platform/views";
-import { absoluteRouteMap, type AgentKindResponse } from "@agent-management-platform/types";
+import { t, absoluteRouteMap, type AgentKindResponse } from "@agent-management-platform/types";
 import { CatalogKindListing } from "@agent-management-platform/agent-kind";
 import { useListAgentKinds } from "@agent-management-platform/api-client";
 
@@ -43,11 +43,11 @@ export const CatalogKindSelect: React.FC = () => {
 
   return (
     <PageLayout
-      title="Select an Agent Kind"
-      description="Browse the catalog and pick a Agent Kind to create your agent from."
+      title={t("Select an Agent Kind")}
+      description={t("Browse the catalog and pick a Agent Kind to create your agent from.")}
       disableIcon
       backHref={backHref}
-      backLabel="Back to Source Type Selection"
+      backLabel={t("Back to Source Type Selection")}
     >
       <CatalogKindListing
         items={data?.kinds ?? []}

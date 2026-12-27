@@ -129,7 +129,7 @@ const renderTab = (props: Partial<LLMProviderDeploymentTabProps> = {}) => {
 
 const getCheckbox = (name: string) =>
   screen.getByRole("checkbox", { name }) as HTMLInputElement;
-const getSaveButton = () => screen.getByRole("button", { name: /save/i });
+const getSaveButton = () => screen.getByRole("button", { name: "保存" });
 
 describe("LLMProviderDeploymentTab", () => {
   beforeEach(() => {
@@ -192,7 +192,7 @@ describe("LLMProviderDeploymentTab", () => {
 
     fireEvent.click(getCheckbox("Beta"));
     fireEvent.click(getSaveButton());
-    await screen.findByText("Deployment updated successfully.");
+    await screen.findByText("已更新部署。");
     expect(onUpdate.mock.calls[0][0]).toEqual({ gateways: ["gw-a", "gw-b"] });
 
     // The refetched GET only returns gw-a: the gw-b deploy failed server-side.

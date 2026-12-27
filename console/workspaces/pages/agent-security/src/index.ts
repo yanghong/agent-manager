@@ -17,12 +17,12 @@
  */
 
 import { SecurityComponent } from './Security.Component';
-import type { PageMetadata } from '@agent-management-platform/types';
+import { t, type PageMetadata } from '@agent-management-platform/types';
 import { ShieldCheck } from '@wso2/oxygen-ui-icons-react';
 
 export const metaData: PageMetadata = {
-  title: 'Security',
-  description: 'Manage API keys for agent endpoint authentication',
+  title: t("Security"),
+  description: t("Manage API keys for agent endpoint authentication"),
   icon: ShieldCheck,
   path: '/security',
   component: SecurityComponent,

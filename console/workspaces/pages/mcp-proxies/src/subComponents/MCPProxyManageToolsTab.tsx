@@ -23,25 +23,22 @@ import {
   type AccessControlStatus,
 } from "@agent-management-platform/shared-component";
 import { useMCPPoliciesCatalog } from "@agent-management-platform/api-client";
-import type {
-  MCPEndpointConfig,
-  MCPProxy,
-  MCPProxyPolicy,
+import {
+  t,
+  type MCPEndpointConfig,
+  type MCPProxy,
+  type MCPProxyPolicy,
 } from "@agent-management-platform/types";
 import { Alert, Stack, Typography } from "@wso2/oxygen-ui";
 import { ACL_POLICY_NAME } from "../constants";
 import {
-  CAPABILITY_SECTION_KEY,
+  buildAclPolicyParams,
   type CapabilityKind,
   getCapabilityId,
-  parseAclSection,
+  makeItemKey,
+  parseExistingAclPolicy,
 } from "./mcpEndpoints";
-
-const KIND_CHIP_LABEL: Record<CapabilityKind, string> = {
-  tool: "Tool",
-  resource: "Resource",
-  prompt: "Prompt",
-};
+import { capabilityLabels } from "./capabilityLabels";
 
 function getCapabilityDescription(
   raw: Record<string, unknown> | undefined,
@@ -49,73 +46,6 @@ function getCapabilityDescription(
   if (!raw) return undefined;
   const value = raw.description ?? raw.title;
   return typeof value === "string" && value.trim() ? value : undefined;
-}
-
-function makeItemKey(kind: CapabilityKind, identifier: string): string {
-  return `${kind}::${identifier}`;
-}
-
-type ParsedAcl = {
-  mode: AccessControlMode;
-  exceptionKeys: string[];
-};
-
-// Reads the ACL policy via the shared parseAclSection (the single source of
-// truth for the mode/exceptions shape, also used by mcpEndpoints.ts's
-// isToolBlockedByAcl) and folds its per-kind sections into one mode + a flat
-// list of exception keys for the AccessControlPanel.
-function parseExistingAclPolicy(
-  policy: MCPProxyPolicy | undefined,
-): ParsedAcl {
-  const params = policy?.params as Record<string, unknown> | undefined;
-  const kinds: CapabilityKind[] = ["tool", "resource", "prompt"];
-  let resolvedMode: AccessControlMode | null = null;
-  const exceptionKeys: string[] = [];
-  for (const kind of kinds) {
-    const { mode, exceptions } = parseAclSection(
-      params,
-      CAPABILITY_SECTION_KEY[kind],
-    );
-    if (resolvedMode === null && mode) {
-      resolvedMode = mode;
-    }
-    exceptions.forEach((entry) => exceptionKeys.push(makeItemKey(kind, entry)));
-  }
-  return {
-    mode: resolvedMode ?? "allow",
-    exceptionKeys,
-  };
-}
-
-function buildAclPolicyParams(
-  mode: AccessControlMode,
-  exceptionKeys: string[],
-  hasCapabilities: Record<CapabilityKind, boolean>,
-): Record<string, unknown> {
-  const exceptionsByKind: Record<CapabilityKind, string[]> = {
-    tool: [],
-    resource: [],
-    prompt: [],
-  };
-  for (const key of exceptionKeys) {
-    const separator = key.indexOf("::");
-    if (separator < 0) continue;
-    const kind = key.slice(0, separator) as CapabilityKind;
-    const identifier = key.slice(separator + 2);
-    if (!identifier) continue;
-    if (kind in exceptionsByKind) {
-      exceptionsByKind[kind].push(identifier);
-    }
-  }
-  const params: Record<string, unknown> = {};
-  (["tool", "resource", "prompt"] as CapabilityKind[]).forEach((kind) => {
-    if (!hasCapabilities[kind]) return;
-    params[CAPABILITY_SECTION_KEY[kind]] = {
-      mode,
-      exceptions: exceptionsByKind[kind],
-    };
-  });
-  return params;
 }
 
 export type MCPProxyManageToolsTabProps = {
@@ -167,7 +97,7 @@ export function MCPProxyManageToolsTab({
         if (!identifier) return;
         result.push({
           key: makeItemKey(kind, identifier),
-          method: KIND_CHIP_LABEL[kind],
+          method: capabilityLabels[kind].singular,
           path: identifier,
           summary: getCapabilityDescription(raw),
         });
@@ -216,7 +146,7 @@ export function MCPProxyManageToolsTab({
     if (!availableAclPolicy) {
       setStatus({
         message:
-          "Access control policy is not available on the active gateway.",
+          t("Access control policy is not available on the active gateway."),
         severity: "error",
       });
       return;
@@ -224,7 +154,7 @@ export function MCPProxyManageToolsTab({
     if (!hasAnyCapability) {
       setStatus({
         message:
-          "This proxy has no tools, resources, or prompts to apply access control to.",
+          t("This proxy has no tools, resources, or prompts to apply access control to."),
         severity: "error",
       });
       return;
@@ -253,12 +183,12 @@ export function MCPProxyManageToolsTab({
       await onUpdate({ policies: nextPolicies });
       lastSavedRef.current = { mode, exceptionKeys: [...exceptionKeys] };
       setStatus({
-        message: "Access control updated successfully.",
+        message: t("Access control updated successfully."),
         severity: "success",
       });
     } catch {
       setStatus({
-        message: "Failed to update access control.",
+        message: t("Failed to update access control."),
         severity: "error",
       });
     }
@@ -290,11 +220,10 @@ export function MCPProxyManageToolsTab({
         sx={{ minHeight: 200, textAlign: "center" }}
       >
         <Typography variant="subtitle1" fontWeight={600}>
-          No Capabilities Available
+          {t("No Capabilities Available")}
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          This MCP Server has no tools, resources, or prompts. Access control
-          rules require at least one capability.
+          {t("This MCP Server has no tools, resources, or prompts. Access control rules require at least one capability.")}
         </Typography>
       </Stack>
     );
@@ -304,8 +233,7 @@ export function MCPProxyManageToolsTab({
     <Stack spacing={2}>
       {!isCatalogLoading && !availableAclPolicy && (
         <Alert severity="warning">
-          The access control policy ({ACL_POLICY_NAME}) is not reported as
-          available by the active gateway. Saving is disabled.
+          {t("The access control policy (")}{ACL_POLICY_NAME}{t(") is not reported as available by the active gateway. Saving is disabled.")}
         </Alert>
       )}
       <AccessControlPanel
@@ -321,8 +249,8 @@ export function MCPProxyManageToolsTab({
         onDiscard={handleDiscard}
         status={status}
         onClearStatus={() => setStatus(null)}
-        availableEmptyTitle="No available capabilities"
-        availableEmptyDescription="Tools, resources, and prompts will appear here once the proxy reports them."
+        availableEmptyTitle={t("No available capabilities")}
+        availableEmptyDescription={t("Tools, resources, and prompts will appear here once the proxy reports them.")}
       />
     </Stack>
   );

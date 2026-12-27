@@ -18,7 +18,7 @@
 
 import React from "react";
 import { Navigate, Route, Routes, generatePath, useParams, useSearchParams } from "react-router-dom";
-import { absoluteRouteMap } from "@agent-management-platform/types";
+import { t, absoluteRouteMap } from "@agent-management-platform/types";
 import { PageLayout } from "@agent-management-platform/views";
 import { RolesPage } from "./subComponents/agentIdentity/RolesPage";
 import { RoleCreatePage } from "./subComponents/agentIdentity/RoleCreatePage";
@@ -27,7 +27,7 @@ import { AgentIdentityEnvironmentGate } from "./subComponents/agentIdentity/Agen
 import { withSearchParams } from "./utils/withSearchParams";
 
 const rolesNode = absoluteRouteMap.children.org.children.thunderInstances.children.roles;
-const TITLE = "Roles";
+const TITLE = t('Roles');
 
 function RolesListPage() {
   return (
@@ -35,7 +35,7 @@ function RolesListPage() {
       {() => (
         <PageLayout
           title={TITLE}
-          description="Roles available in the selected environment's identity provider."
+          description={t('Roles available in the selected environment\'s identity provider.')}
           disableIcon
         >
           <RolesPage />
@@ -50,9 +50,9 @@ function RoleCreateWrapper() {
   const [searchParams] = useSearchParams();
   const backHref = withSearchParams(generatePath(rolesNode.path, { orgId: orgId ?? "" }), searchParams);
   return (
-    <AgentIdentityEnvironmentGate title="Create Role">
+    <AgentIdentityEnvironmentGate title={t('Create Role')}>
       {() => (
-        <PageLayout title="Create Role" backHref={backHref} backLabel="Back to Roles" disableIcon>
+        <PageLayout title={t('Create Role')} backHref={backHref} backLabel={t('Back to Roles')} disableIcon>
           <RoleCreatePage />
         </PageLayout>
       )}
@@ -62,7 +62,7 @@ function RoleCreateWrapper() {
 
 function RoleEditWrapper() {
   return (
-    <AgentIdentityEnvironmentGate title="Role">
+    <AgentIdentityEnvironmentGate title={t('Role')}>
       {() => <RoleEditPage />}
     </AgentIdentityEnvironmentGate>
   );

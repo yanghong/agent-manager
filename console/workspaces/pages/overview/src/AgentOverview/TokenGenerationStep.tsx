@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { useState, useEffect, useRef } from "react";
 import { Box, Typography, Button, CircularProgress } from "@wso2/oxygen-ui";
 import { KeyRound } from "@wso2/oxygen-ui-icons-react";
@@ -107,10 +108,10 @@ export const TokenGenerationStep = ({
     if (token || alreadyGenerated) {
       // Regenerating: confirm first, since a new token must be reconfigured wherever it is used.
       addConfirmation({
-        title: "Regenerate API key?",
+        title: t("Regenerate API key?"),
         description:
-          "A new API key will be generated. Previously configured keys remain valid until they expire.",
-        confirmButtonText: "Regenerate",
+          t("A new API key will be generated. Previously configured keys remain valid until they expire."),
+        confirmButtonText: t("Regenerate"),
         onConfirm: generate,
       });
       return;
@@ -125,12 +126,12 @@ export const TokenGenerationStep = ({
       <Box display="flex" alignItems="center" gap={1} justifyContent="space-between">
         <Box display="flex" alignItems="center" gap={1}>
           <StepNumberBadge stepNumber={stepNumber} />
-          <Typography variant="body1">Generate API Key</Typography>
+          <Typography variant="body1">{t("Generate API Key")}</Typography>
         </Box>
 
         <Box display="flex" gap={1} alignItems="center">
           <Typography variant="body2" color="textSecondary">
-            Token Duration
+            {t("Token Duration")}
           </Typography>
           <TokenExpirySelector value={duration} onChange={setDuration} disabled={isFetching} />
 
@@ -141,7 +142,7 @@ export const TokenGenerationStep = ({
             startIcon={isFetching ? <CircularProgress size={16} /> : <KeyRound size={16} />}
             size="small"
           >
-            {isFetching ? "Generating..." : token ? "Regenerate" : "Generate"}
+            {isFetching ? t("Generating...") : token ? t("Regenerate") : t("Generate")}
           </Button>
         </Box>
       </Box>
@@ -149,7 +150,7 @@ export const TokenGenerationStep = ({
       <Box display="flex" flexDirection="column" gap={1}>
         {error ? (
           <Typography variant="body2" color="error">
-            Failed to generate token. Please try again.
+            {t("Failed to generate token. Please try again.")}
           </Typography>
         ) : null}
 
@@ -157,8 +158,8 @@ export const TokenGenerationStep = ({
 
         <Typography variant="body2" color="textSecondary">
           {token
-            ? "Token generated successfully. Copy it now as you won't be able to see it again."
-            : "Generate a token to authenticate your traces."}
+            ? t("Token generated successfully. Copy it now as you won't be able to see it again.")
+            : t("Generate a token to authenticate your traces.")}
         </Typography>
       </Box>
     </Box>

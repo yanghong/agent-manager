@@ -35,6 +35,7 @@ import { Edit, BookOpenText, Plus, Trash } from "@wso2/oxygen-ui-icons-react";
 import { generatePath, Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { DrawerWrapper, DrawerHeader, DrawerContent, TextInput, PageLayout, DescriptionCard } from "@agent-management-platform/views";
 import {
+  t, getConsoleLocale,
   absoluteRouteMap,
   type AgentKindConfigSchemaItem,
   type AgentKindVersionResponse,
@@ -114,9 +115,9 @@ export const PublishedList: React.FC = () => {
   const confirmDiscardIfDirty = useCallback((dirty: boolean, onDiscard: () => void) => {
     if (dirty) {
       addConfirmation({
-        title: "Discard Changes?",
-        description: "You have unsaved changes. Are you sure you want to close without saving?",
-        confirmButtonText: "Discard",
+        title: t("Discard Changes?"),
+        description: t("You have unsaved changes. Are you sure you want to close without saving?"),
+        confirmButtonText: t("Discard"),
         confirmButtonColor: "error",
         onConfirm: onDiscard,
       });
@@ -185,9 +186,9 @@ export const PublishedList: React.FC = () => {
 
   const handleUnpublishKind = useCallback(() => {
     addConfirmation({
-      title: "Unpublish Kind",
-      description: "Are you sure you want to unpublish this Agent Kind? This removes it and all its versions from the catalog. This action cannot be undone.",
-      confirmButtonText: "Unpublish",
+      title: t("Unpublish Kind"),
+      description: t("Are you sure you want to unpublish this Agent Kind? This removes it and all its versions from the catalog. This action cannot be undone."),
+      confirmButtonText: t("Unpublish"),
       confirmButtonColor: "error",
       confirmButtonIcon: <Trash size={16} />,
       onConfirm: () => unpublishAgentKind({ orgName: orgId!, kindName: agentId! }),
@@ -278,8 +279,8 @@ export const PublishedList: React.FC = () => {
   return (
     <>
       <PageLayout
-        title="Publish"
-        description="Manage and publish versions of this Agent Kind to the catalog."
+        title={t("Publish")}
+        description={t("Manage and publish versions of this Agent Kind to the catalog.")}
         disableIcon
         actions={[
           existingKind && (
@@ -290,7 +291,7 @@ export const PublishedList: React.FC = () => {
               to={editKindPath}
               startIcon={<Edit />}
             >
-              Edit Kind
+              {t("Edit Kind")}
             </Button>
           ),
           <Button
@@ -301,7 +302,7 @@ export const PublishedList: React.FC = () => {
             startIcon={<Plus />}
             color="primary"
           >
-            Create Version
+            {t("Create Version")}
           </Button>,
         ].filter(Boolean)}
       >
@@ -320,16 +321,16 @@ export const PublishedList: React.FC = () => {
           ) : versions.length === 0 ? (
             <ListingTable.EmptyState
               illustration={<BookOpenText size={64} />}
-              title="No versions published yet"
-              description="Publish a build as a version to make this Agent Kind available in the catalog."
+              title={t("No versions published yet")}
+              description={t("Publish a build as a version to make this Agent Kind available in the catalog.")}
             />
           ) : (
             <ListingTable>
               <ListingTable.Head>
                 <ListingTable.Row>
-                  <ListingTable.Cell width="20%">Version</ListingTable.Cell>
-                  <ListingTable.Cell width="18%">Release Date</ListingTable.Cell>
-                  <ListingTable.Cell>Build Name</ListingTable.Cell>
+                  <ListingTable.Cell width="20%">{t("Version")}</ListingTable.Cell>
+                  <ListingTable.Cell width="18%">{t("Release Date")}</ListingTable.Cell>
+                  <ListingTable.Cell>{t("Build Name")}</ListingTable.Cell>
                   <ListingTable.Cell width="5%" align="center" />
                 </ListingTable.Row>
               </ListingTable.Head>
@@ -346,7 +347,7 @@ export const PublishedList: React.FC = () => {
                         {version.version}
                         {version.version === latestVersionKey && (
                           <Chip
-                            label="Latest"
+                            label={t("Latest")}
                             size="small"
                             color="primary"
                             sx={{ ml: 1, height: 18, fontSize: "0.65rem" }}
@@ -356,7 +357,7 @@ export const PublishedList: React.FC = () => {
                     </ListingTable.Cell>
                     <ListingTable.Cell>
                       <Typography variant="body2" color="text.secondary">
-                        {new Date(version.createdAt).toLocaleDateString(undefined, {
+                        {new Date(version.createdAt).toLocaleDateString(getConsoleLocale(), {
                           year: "numeric",
                           month: "short",
                           day: "numeric",
@@ -370,7 +371,7 @@ export const PublishedList: React.FC = () => {
                     </ListingTable.Cell>
                     <ListingTable.Cell align="center">
                       <ListingTable.RowActions visibility="hover">
-                        <Tooltip title="Delete version">
+                        <Tooltip title={t("Delete version")}>
                           <IconButton
                             color="error"
                             size="small"
@@ -394,10 +395,10 @@ export const PublishedList: React.FC = () => {
         {existingKind && (
           <Box sx={{ mt: 3 }}>
             <DangerZoneCard
-              title="Unpublish this Agent Kind"
-              description="Removes it and all its versions from the catalog. This action cannot be undone."
-              buttonLabel="Unpublish Kind"
-              pendingLabel="Unpublishing..."
+              title={t("Unpublish this Agent Kind")}
+              description={t("Removes it and all its versions from the catalog. This action cannot be undone.")}
+              buttonLabel={t("Unpublish Kind")}
+              pendingLabel={t("Unpublishing...")}
               isPending={isUnpublishing}
               onClick={handleUnpublishKind}
             />
@@ -407,17 +408,17 @@ export const PublishedList: React.FC = () => {
 
       {/* Create Version Drawer */}
       <DrawerWrapper open={isCreateOpen} onClose={handleDrawerClose} minWidth={700} maxWidth={700}>
-        <DrawerHeader title="Create New Version" icon={<Plus size={24} />} onClose={handleDrawerClose} />
+        <DrawerHeader title={t("Create New Version")} icon={<Plus size={24} />} onClose={handleDrawerClose} />
         <DrawerContent>
           <Form.Stack spacing={3}>
             {!existingKind && (
               <Form.Section>
-                <Form.Subheader>Kind Details</Form.Subheader>
+                <Form.Subheader>{t("Kind Details")}</Form.Subheader>
                 <Form.Stack spacing={2}>
-                  <Form.ElementWrapper label="Display Name" name="kindDisplayName">
+                  <Form.ElementWrapper label={t("Display Name")} name="kindDisplayName">
                     <TextInput
                       id="kindDisplayName"
-                      placeholder="e.g. My Agent Kind"
+                      placeholder={t("e.g. My Agent Kind")}
                       value={kindDisplayName}
                       onChange={(e) => setKindDisplayName(e.target.value)}
                       fullWidth
@@ -429,10 +430,10 @@ export const PublishedList: React.FC = () => {
                     value={kindDescription}
                     onChange={setKindDescription}
                   />
-                  <Form.ElementWrapper label="Labels (optional)" name="kindLabels">
+                  <Form.ElementWrapper label={t("Labels (optional)")} name="kindLabels">
                     <LabelsEditor
                       hideTitle
-                      description="Attach key/value labels to organize and filter kinds."
+                      description={t("Attach key/value labels to organize and filter kinds.")}
                       value={kindLabels}
                       onChange={setKindLabels}
                     />
@@ -442,19 +443,19 @@ export const PublishedList: React.FC = () => {
             )}
 
             <Form.Section>
-              <Form.Subheader>Version Details</Form.Subheader>
+              <Form.Subheader>{t("Version Details")}</Form.Subheader>
               <Form.Stack spacing={2}>
-                <Form.ElementWrapper label="Version Name" name="versionName">
+                <Form.ElementWrapper label={t("Version Name")} name="versionName">
                   <TextInput
                     id="versionName"
-                    placeholder="e.g. 1.2.0"
+                    placeholder={t("e.g. 1.2.0")}
                     value={versionName}
                     onChange={(e) => setVersionName(e.target.value)}
                     fullWidth
                     size="small"
                   />
                 </Form.ElementWrapper>
-                <Form.ElementWrapper label="Build" name="selectedBuildName">
+                <Form.ElementWrapper label={t("Build")} name="selectedBuildName">
                   <Select
                     id="selectedBuildName"
                     fullWidth
@@ -465,7 +466,7 @@ export const PublishedList: React.FC = () => {
                     disabled={isBuildsLoading}
                     renderValue={(value) => {
                       if (!value) return (
-                        <Typography variant="body2" color="text.secondary">Select a build</Typography>
+                        <Typography variant="body2" color="text.secondary">{t("Select a build")}</Typography>
                       );
                       const build = succeededBuilds.find(
                         (b: BuildResponse) => b.buildName === value,
@@ -478,7 +479,7 @@ export const PublishedList: React.FC = () => {
                   >
                     {succeededBuilds.length === 0 && !isBuildsLoading && (
                       <MenuItem disabled value="">
-                        <Typography variant="body2" color="text.secondary">No succeeded builds available</Typography>
+                        <Typography variant="body2" color="text.secondary">{t("No succeeded builds available")}</Typography>
                       </MenuItem>
                     )}
                     {succeededBuilds.map((build: BuildResponse) => (
@@ -488,7 +489,7 @@ export const PublishedList: React.FC = () => {
                           <Typography variant="caption" color="text.secondary">
                             {build.buildParameters.branch}
                             {build.buildParameters.commitId ? ` · ${build.buildParameters.commitId.slice(0, 7)}` : ""}
-                            {" · "}{new Date(build.startedAt).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}
+                            {" · "}{new Date(build.startedAt).toLocaleDateString(getConsoleLocale(), { year: "numeric", month: "short", day: "numeric" })}
                           </Typography>
                         </Box>
                       </MenuItem>
@@ -499,13 +500,13 @@ export const PublishedList: React.FC = () => {
             </Form.Section>
 
             <Form.Section>
-              <Form.Subheader>Runtime Configuration</Form.Subheader>
+              <Form.Subheader>{t("Runtime Configuration")}</Form.Subheader>
               <RuntimeConfigEditor rows={createRows} onChange={setCreateRows} />
             </Form.Section>
 
             <Box display="flex" justifyContent="flex-end" gap={1}>
               <Button variant="outlined" color="inherit" onClick={handleDrawerClose} disabled={isCreating}>
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button
                 variant="contained"
@@ -513,7 +514,7 @@ export const PublishedList: React.FC = () => {
                 onClick={handleCreate}
                 disabled={isCreating || !versionName.trim() || !selectedBuildName}
               >
-                {isCreating ? "Creating..." : "Create Version"}
+                {isCreating ? t("Creating...") : t("Create Version")}
               </Button>
             </Box>
           </Form.Stack>
@@ -527,13 +528,13 @@ export const PublishedList: React.FC = () => {
         minWidth={700}
         maxWidth={700}
       >
-        <DrawerHeader title="Edit Agent Kind" icon={<Edit size={24} />} onClose={handleCloseEditKind} />
+        <DrawerHeader title={t("Edit Agent Kind")} icon={<Edit size={24} />} onClose={handleCloseEditKind} />
         <DrawerContent>
           <Form.Stack spacing={3}>
             <Form.Section>
-              <Form.Subheader>Kind Details</Form.Subheader>
+              <Form.Subheader>{t("Kind Details")}</Form.Subheader>
               <Form.Stack spacing={2}>
-                <Form.ElementWrapper label="Display Name" name="editDisplayName">
+                <Form.ElementWrapper label={t("Display Name")} name="editDisplayName">
                   <TextInput
                     id="editDisplayName"
                     value={editDisplayName}
@@ -547,10 +548,10 @@ export const PublishedList: React.FC = () => {
                   value={editDescription}
                   onChange={setEditDescription}
                 />
-                <Form.ElementWrapper label="Labels (optional)" name="editLabels">
+                <Form.ElementWrapper label={t("Labels (optional)")} name="editLabels">
                   <LabelsEditor
                     hideTitle
-                    description="Attach key/value labels to organize and filter kinds."
+                    description={t("Attach key/value labels to organize and filter kinds.")}
                     value={editLabels}
                     onChange={setEditLabels}
                     disabled={isSavingKind}
@@ -561,7 +562,7 @@ export const PublishedList: React.FC = () => {
 
             <Box display="flex" justifyContent="flex-end" gap={1}>
               <Button variant="outlined" color="inherit" onClick={handleCloseEditKind} disabled={isSavingKind}>
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button
                 variant="contained"
@@ -569,7 +570,7 @@ export const PublishedList: React.FC = () => {
                 onClick={handleSaveEditKind}
                 disabled={isSavingKind || !editDisplayName.trim()}
               >
-                {isSavingKind ? "Saving..." : "Save Changes"}
+                {isSavingKind ? t("Saving...") : t("Save Changes")}
               </Button>
             </Box>
           </Form.Stack>

@@ -40,7 +40,7 @@ import {
   ResourceListShell,
   useConfirmationDialog,
 } from "@agent-management-platform/shared-component";
-import { absoluteRouteMap } from "@agent-management-platform/types";
+import { t as translate, absoluteRouteMap } from "@agent-management-platform/types";
 import { FadeIn } from "@agent-management-platform/views";
 
 export function LLMProviderTable() {
@@ -124,9 +124,9 @@ export function LLMProviderTable() {
     <ResourceListShell
       searchValue={searchValue}
       onSearchChange={setSearchValue}
-      searchPlaceholder="Search providers..."
+      searchPlaceholder={translate("Search providers...")}
       addButton={{
-        label: "Add Service Provider",
+        label: translate("Add Service Provider"),
         component: Link,
         to: generatePath(
           absoluteRouteMap.children.org.children.llmProviders.children.add.path,
@@ -139,26 +139,26 @@ export function LLMProviderTable() {
       isSearchEmpty={!filteredProviders.length}
       emptyState={{
         illustration: <ServerCog size={64} />,
-        title: "No LLM service providers yet",
+        title: translate("No LLM service providers yet"),
         description:
-          "Add an LLM service provider to start routing AI traffic through the gateway.",
+          translate("Add an LLM service provider to start routing AI traffic through the gateway."),
       }}
       searchEmptyState={{
         illustration: <ServerCog size={64} />,
-        title: "No providers match your search",
-        description: "Try a different keyword or clear the search filter.",
+        title: translate("No providers match your search"),
+        description: translate("Try a different keyword or clear the search filter."),
       }}
     >
       <Stack>
         <ListingTable variant="card">
           <ListingTable.Head>
             <ListingTable.Row>
-              <ListingTable.Cell width="300px">Name</ListingTable.Cell>
+              <ListingTable.Cell width="300px">{translate("Name")}</ListingTable.Cell>
               <ListingTable.Cell align="left" width="120px">
-                Template
+                {translate("Template")}
               </ListingTable.Cell>
               <ListingTable.Cell width="140px" align="right">
-                Last Updated
+                {translate("Last Updated")}
               </ListingTable.Cell>
             </ListingTable.Row>
           </ListingTable.Head>
@@ -249,16 +249,16 @@ export function LLMProviderTable() {
                     >
                       {hoveredId === provider.uuid ? (
                         <FadeIn>
-                          <Tooltip title="Delete provider">
+                          <Tooltip title={translate("Delete provider")}>
                             <IconButton
                               color="error"
                               size="small"
                               onClick={() =>
                                 addConfirmation({
-                                  title: "Delete LLM Provider",
+                                  title: translate("Delete LLM Provider"),
                                   description:
-                                    "Are you sure you want to delete this provider? This action cannot be undone.",
-                                  confirmButtonText: "Delete",
+                                    translate("Are you sure you want to delete this provider? This action cannot be undone."),
+                                  confirmButtonText: translate("Delete"),
                                   confirmButtonColor: "error",
                                   confirmButtonIcon: <Trash size={16} />,
                                   onConfirm: () =>

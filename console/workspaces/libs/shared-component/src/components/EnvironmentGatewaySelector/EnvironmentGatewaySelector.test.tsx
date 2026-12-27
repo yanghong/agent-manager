@@ -257,7 +257,7 @@ describe("EnvironmentGatewaySelectorView", () => {
     expect(onSingleChoiceChange).toHaveBeenLastCalledWith(true);
     expect(getCheckbox("Alpha")).toBeChecked();
     expect(screen.getByText("Gateway gw-1")).toBeInTheDocument();
-    expect(screen.getByText("Deployed")).toBeInTheDocument();
+    expect(screen.getByText("已部署")).toBeInTheDocument();
     // Another candidate (gw-2) exists for this environment, so the caption
     // must offer switching to it rather than the sole-candidate wording.
     expect(
@@ -284,7 +284,7 @@ describe("EnvironmentGatewaySelectorView", () => {
     expect(getCheckbox("Alpha")).toBeChecked();
     expect(getCheckbox("Alpha")).toBeDisabled();
     expect(screen.getByText("Gateway gw-1")).toBeInTheDocument();
-    expect(screen.getByText("Deployed")).toBeInTheDocument();
+    expect(screen.getByText("已部署")).toBeInTheDocument();
     expect(
       screen.queryByText(/Placement is fixed once deployed/),
     ).not.toBeInTheDocument();
@@ -316,7 +316,7 @@ describe("EnvironmentGatewaySelectorView", () => {
       screen.queryByRole("combobox", { hidden: true }),
     ).not.toBeInTheDocument();
     expect(screen.getByText("Gateway gw-1")).toBeInTheDocument();
-    expect(screen.getByText("Deployed")).toBeInTheDocument();
+    expect(screen.getByText("已部署")).toBeInTheDocument();
 
     fireEvent.click(getCheckbox("Alpha"));
     expect(onChangeSpy).toHaveBeenLastCalledWith([]);
@@ -374,7 +374,7 @@ describe("EnvironmentGatewaySelectorView", () => {
         onValidityChange={onValidityChange}
       />,
     );
-    expect(screen.getByText("Unmapped")).toBeInTheDocument();
+    expect(screen.getByText("未映射")).toBeInTheDocument();
     // A stale reference to a gateway that no longer resolves to any candidate
     // is left over work, not a valid final state — even though every real row
     // (here, none checked) is individually fine on its own.
@@ -383,7 +383,7 @@ describe("EnvironmentGatewaySelectorView", () => {
     expect(ghostCheckbox).toBeChecked();
     fireEvent.click(ghostCheckbox);
     expect(onChangeSpy).toHaveBeenLastCalledWith([]);
-    expect(screen.queryByText("Unmapped")).not.toBeInTheDocument();
+    expect(screen.queryByText("未映射")).not.toBeInTheDocument();
     expect(onValidityChange).toHaveBeenLastCalledWith(true);
   });
 
@@ -397,7 +397,7 @@ describe("EnvironmentGatewaySelectorView", () => {
         initialValue={["ghost-gw"]}
       />,
     );
-    expect(screen.getByText("Unmapped")).toBeInTheDocument();
+    expect(screen.getByText("未映射")).toBeInTheDocument();
     expect(getCheckbox("Alpha")).not.toBeChecked();
   });
 
@@ -416,7 +416,7 @@ describe("EnvironmentGatewaySelectorView", () => {
       />,
     );
     expect(
-      screen.getByText("1 of 2 environments selected."),
+      screen.getByText("共 2 个环境，已选中 1 个。"),
     ).toBeInTheDocument();
     unmount();
 
@@ -427,7 +427,7 @@ describe("EnvironmentGatewaySelectorView", () => {
         initialValue={["gw-1"]}
       />,
     );
-    expect(screen.queryByText(/environments selected/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/个环境，已选中/)).not.toBeInTheDocument();
   });
 });
 

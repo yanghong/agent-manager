@@ -16,13 +16,13 @@
  */
 
 import { Server, ServerCrash } from "@wso2/oxygen-ui-icons-react";
-import type { PageMetadata } from "@agent-management-platform/types";
+import { t, type PageMetadata } from "@agent-management-platform/types";
 import { DeploymentPipelinesOrganization } from "./DeploymentPipelines.Organization";
 import { EnvironmentsOrganization } from "./Environments.Organization";
 
 export const metaData: PageMetadata = {
-  title: "Deployment Pipelines",
-  description: "A page component for Deployment Pipeline and Environment management",
+  title: t("Deployment Pipelines"),
+  description: t("A page component for Deployment Pipeline and Environment management"),
   icon: ServerCrash,
   path: "/deployment-pipelines",
   component: DeploymentPipelinesOrganization,
@@ -32,8 +32,8 @@ export const metaData: PageMetadata = {
 };
 
 export const environmentsMetaData: PageMetadata = {
-  title: "Environments",
-  description: "A page component for Environment management",
+  title: t("Environments"),
+  description: t("A page component for Environment management"),
   icon: Server,
   path: "/environments",
   component: EnvironmentsOrganization,

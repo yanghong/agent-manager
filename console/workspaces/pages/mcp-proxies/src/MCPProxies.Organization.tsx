@@ -9,7 +9,7 @@ import {
   Routes,
   useParams,
 } from "react-router-dom";
-import { absoluteRouteMap } from "@agent-management-platform/types";
+import { t, absoluteRouteMap } from "@agent-management-platform/types";
 
 export const MCPProxiesOrganization = () => {
   const { orgId } = useParams<{ orgId: string }>();
@@ -20,7 +20,7 @@ export const MCPProxiesOrganization = () => {
       <Route
         index
         element={
-          <PageLayout title="MCP Servers" disableIcon>
+          <PageLayout title={t("MCP Servers")} disableIcon>
             <MCPProxyTable />
           </PageLayout>
         }

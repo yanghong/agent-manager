@@ -50,6 +50,7 @@ import {
 import { BuildLogs } from "@agent-management-platform/shared-component";
 import { useGetAgentBuilds } from "@agent-management-platform/api-client";
 import {
+  t, getConsoleLocale,
   BuildStatus,
   BUILD_STATUS_COLOR_MAP,
   absoluteRouteMap,
@@ -196,10 +197,10 @@ export function BuildTable() {
             <DataGridComponent
               rows={[]}
               columns={[
-                { field: 'branch', headerName: 'Branch', flex: 1 },
-                { field: 'title', headerName: 'Build Name', flex: 1 },
-                { field: 'startedAt', headerName: 'Started At', flex: 1 },
-                { field: 'status', headerName: 'Status', flex: 1 },
+                { field: 'branch', headerName: t('Branch'), flex: 1 },
+                { field: 'title', headerName: t('Build Name'), flex: 1 },
+                { field: 'startedAt', headerName: t('Started At'), flex: 1 },
+                { field: 'status', headerName: t('Status'), flex: 1 },
                 { field: 'actions', headerName: '', flex: 1 },
               ]}
               loading
@@ -211,16 +212,16 @@ export function BuildTable() {
             <ListingTable.Head>
               <ListingTable.Row>
                 <ListingTable.Cell width="15%">
-                  <ListingTable.SortLabel field="branch">Branch</ListingTable.SortLabel>
+                  <ListingTable.SortLabel field="branch">{t('Branch')}</ListingTable.SortLabel>
                 </ListingTable.Cell>
                 <ListingTable.Cell width="15%">
-                  <ListingTable.SortLabel field="title">Build Name</ListingTable.SortLabel>
+                  <ListingTable.SortLabel field="title">{t('Build Name')}</ListingTable.SortLabel>
                 </ListingTable.Cell>
                 <ListingTable.Cell width="15%">
-                  <ListingTable.SortLabel field="startedAt">Started At</ListingTable.SortLabel>
+                  <ListingTable.SortLabel field="startedAt">{t('Started At')}</ListingTable.SortLabel>
                 </ListingTable.Cell>
                 <ListingTable.Cell width="12%">
-                  <ListingTable.SortLabel field="status">Status</ListingTable.SortLabel>
+                  <ListingTable.SortLabel field="status">{t('Status')}</ListingTable.SortLabel>
                 </ListingTable.Cell>
                 <ListingTable.Cell width="10%" align="right"></ListingTable.Cell>
               </ListingTable.Row>
@@ -240,14 +241,14 @@ export function BuildTable() {
                   </ListingTable.Cell>
                   <ListingTable.Cell>
                     <Typography noWrap variant="body2" color="text.secondary">
-                      {format(new Date(row.startedAt), "dd/MM/yyyy HH:mm:ss")}
+                      {format(new Date(row.startedAt), getConsoleLocale() === 'zh-CN' ? 'yyyy-MM-dd HH:mm:ss' : 'dd/MM/yyyy HH:mm:ss')}
                     </Typography>
                   </ListingTable.Cell>
                   <ListingTable.Cell>
                     {renderStatusChip(
                       {
                         color: BUILD_STATUS_COLOR_MAP[row.status],
-                        label: row.status,
+                        label: t(row.status),
                       },
                       theme,
                     )}
@@ -260,7 +261,7 @@ export function BuildTable() {
                         onClick={() => handleBuildClick(row.title, "logs")}
                         size="small"
                       >
-                        Details
+                        {t('Details')}
                       </Button>
                       <Button
                         variant="outlined"
@@ -280,8 +281,8 @@ export function BuildTable() {
                         startIcon={<Rocket size={16} />}
                       >
                         {row.status === "Running" || row.status === "Pending"
-                          ? "Building"
-                          : "Deploy"}
+                          ? t('Building')
+                          : t('Deploy')}
                       </Button>
                     </Box>
                   </ListingTable.Cell>
@@ -290,6 +291,10 @@ export function BuildTable() {
             </ListingTable.Body>
           </ListingTable>
             <TablePagination
+              labelRowsPerPage={t("Rows per page:")}
+              labelDisplayedRows={getConsoleLocale() === "zh-CN"
+                ? ({ from, to, count }) => t("{from}–{to} of {count}", { from, to, count })
+                : undefined}
               rowsPerPageOptions={[5, 10, 25]}
               component="div"
               count={rows.length}
@@ -305,8 +310,8 @@ export function BuildTable() {
           ) : (
             <ListingTable.EmptyState
               illustration={<Rocket size={64} />}
-              title="No builds yet"
-              description="Trigger a build to see it listed here"
+              title={t('No builds yet')}
+              description={t('Trigger a build to see it listed here')}
             />
           )}
         </ListingTable.Container>

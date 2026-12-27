@@ -18,10 +18,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
-import type {
-  LLMProviderResponse,
-  UpdateLLMProviderRequest,
-  UpstreamAuthType,
+import {
+  t,
+  type LLMProviderResponse,
+  type UpdateLLMProviderRequest,
+  type UpstreamAuthType,
 } from "@agent-management-platform/types";
 import {
   Alert,
@@ -45,23 +46,23 @@ const MASKED_CREDENTIAL_VALUE = "••••••••••••";
 
 const providerEndpointSchema = z
   .string()
-  .min(1, "Provider Endpoint is required")
-  .url("Please enter a valid URL");
+  .min(1, t("Provider Endpoint is required"))
+  .url(t("Please enter a valid URL"));
 
 const DURATION_PATTERN = /^\d+(ms|s|m|h)$/;
 
 const resilienceTimeoutSchema = z
   .string()
   .refine((value) => value.trim() === "" || DURATION_PATTERN.test(value.trim()), {
-    message: "Enter a duration like 5s, 500ms, or 1m",
+    message: t("Enter a duration like 5s, 500ms, or 1m"),
   });
 
 const AUTH_TYPE_API_KEY = "api-key";
 
 // "bearer" and "basic" are absent from the gateway's upstream auth enum, so they never deploy.
 const AUTH_TYPE_OPTIONS: { value: UpstreamAuthType; label: string }[] = [
-  { value: "api-key", label: "API Key" },
-  { value: "none", label: "None" },
+  { value: "api-key", label: t("API Key") },
+  { value: "none", label: t("None") },
 ];
 
 export type LLMProviderConnectionTabProps = {
@@ -159,7 +160,7 @@ export function LLMProviderConnectionTab({
       setEndpointError(null);
       return null;
     }
-    const err = result.error.flatten().formErrors[0] ?? "Invalid URL";
+    const err = result.error.flatten().formErrors[0] ?? t("Invalid URL");
     setEndpointError(err);
     return err;
   }, []);
@@ -170,7 +171,7 @@ export function LLMProviderConnectionTab({
       setResilienceTimeoutError(null);
       return null;
     }
-    const err = result.error.flatten().formErrors[0] ?? "Invalid duration";
+    const err = result.error.flatten().formErrors[0] ?? t("Invalid duration");
     setResilienceTimeoutError(err);
     return err;
   }, []);
@@ -181,7 +182,7 @@ export function LLMProviderConnectionTab({
       setResilienceIdleTimeoutError(null);
       return null;
     }
-    const err = result.error.flatten().formErrors[0] ?? "Invalid duration";
+    const err = result.error.flatten().formErrors[0] ?? t("Invalid duration");
     setResilienceIdleTimeoutError(err);
     return err;
   }, []);
@@ -283,7 +284,7 @@ export function LLMProviderConnectionTab({
             : undefined,
       });
       setStatus({
-        message: "Connection updated successfully.",
+        message: t("Connection updated successfully."),
         severity: "success",
       });
       if (
@@ -294,7 +295,7 @@ export function LLMProviderConnectionTab({
         setIsCredentialMasked(true);
       }
     } catch {
-      setStatus({ message: "Failed to update connection.", severity: "error" });
+      setStatus({ message: t("Failed to update connection."), severity: "error" });
     }
   }, [
     providerData,
@@ -337,7 +338,7 @@ export function LLMProviderConnectionTab({
         <Grid container spacing={3}>
           <Grid size={{ xs: 12 }}>
             <FormControl fullWidth>
-              <FormLabel>Provider Endpoint</FormLabel>
+              <FormLabel>{t("Provider Endpoint")}</FormLabel>
               <TextField
                 size="small"
                 value={providerEndpoint}
@@ -359,7 +360,7 @@ export function LLMProviderConnectionTab({
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
             <FormControl fullWidth>
-              <FormLabel>Authentication</FormLabel>
+              <FormLabel>{t("Authentication")}</FormLabel>
               <Select
                 size="small"
                 value={authenticationType || AUTH_TYPE_API_KEY}
@@ -377,7 +378,7 @@ export function LLMProviderConnectionTab({
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
             <FormControl fullWidth>
-              <FormLabel>Authentication Header</FormLabel>
+              <FormLabel>{t("Authentication Header")}</FormLabel>
               <TextField
                 size="small"
                 value={authenticationHeader}
@@ -387,7 +388,7 @@ export function LLMProviderConnectionTab({
           </Grid>
           <Grid size={{ xs: 12 }}>
             <FormControl fullWidth>
-              <FormLabel>Credentials</FormLabel>
+              <FormLabel>{t("Credentials")}</FormLabel>
               <TextField
                 size="small"
                 type={showCredential ? "text" : "password"}
@@ -412,8 +413,8 @@ export function LLMProviderConnectionTab({
                           onClick={() => setShowCredential((p) => !p)}
                           aria-label={
                             showCredential
-                              ? "Hide credentials"
-                              : "Show credentials"
+                              ? t("Hide credentials")
+                              : t("Show credentials")
                           }
                         >
                           {showCredential ? (
@@ -471,7 +472,7 @@ export function LLMProviderConnectionTab({
                   onClick={handleDiscard}
                   disabled={!isDirty || isUpdating}
                 >
-                  Discard
+                  {t("Discard")}
                 </Button>
                 <Button
                   variant="contained"
@@ -484,7 +485,7 @@ export function LLMProviderConnectionTab({
                     !!resilienceIdleTimeoutError
                   }
                 >
-                  {isUpdating ? "Saving..." : "Save"}
+                  {isUpdating ? t("Saving...") : t("Save")}
                 </Button>
               </Stack>
             </Stack>

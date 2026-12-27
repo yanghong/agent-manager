@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import type { Preview } from '@storybook/react'
 import { withTheme } from './Decorator';
 
@@ -78,11 +79,11 @@ const preview: Preview = {
       description: 'Global theme for components',
       defaultValue: 'light',
       toolbar: {
-        title: 'Theme',
+        title: t("Theme"),
         icon: 'circlehollow',
         items: [
-          { value: 'light', title: 'Light' },
-          { value: 'dark', title: 'Dark' },
+          { value: 'light', title: t("Light") },
+          { value: 'dark', title: t("Dark") },
         ],
         dynamicTitle: true,
       },

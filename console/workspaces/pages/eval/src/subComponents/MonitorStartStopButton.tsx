@@ -23,7 +23,7 @@ import {
   useStartMonitor,
   useStopMonitor,
 } from "@agent-management-platform/api-client";
-import type { MonitorResponse } from "@agent-management-platform/types";
+import { t, type MonitorResponse } from "@agent-management-platform/types";
 
 interface MonitorStartStopButtonProps {
   monitorName: string;
@@ -56,10 +56,10 @@ export function MonitorStartStopButton({
     !agentId;
 
   const tooltipTitle = isActive
-    ? "Stop Monitor"
+    ? t("Stop Monitor")
     : isPastMonitor
-      ? "Past monitors cannot be started"
-      : "Start Monitor";
+      ? t("Past monitors cannot be started")
+      : t("Start Monitor");
 
   const handleClick = useCallback(
     (event: MouseEvent<HTMLButtonElement>) => {
@@ -98,7 +98,7 @@ export function MonitorStartStopButton({
 
   if (isPastMonitor) {
     return (
-      <Tooltip title="Past monitors cannot be started">
+      <Tooltip title={t("Past monitors cannot be started")}>
         <span>
           <IconButton disabled>
             <Calendar size={16} />

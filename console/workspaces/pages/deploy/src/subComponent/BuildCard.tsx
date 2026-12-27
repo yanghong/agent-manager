@@ -46,7 +46,7 @@ import { EditDeployConfigDrawer } from "./EditDeployConfigDrawer";
 import { BuildSelectorDrawer } from "./BuildSelectorDrawer";
 import { KindVersionSelectorDrawer } from "./KindVersionSelectorDrawer";
 import { format } from "date-fns";
-import { Environment } from "@agent-management-platform/types";
+import { t, getConsoleLocale, Environment } from "@agent-management-platform/types";
 import {
   RestrictedAction,
   useAgentEnvironmentAccess,
@@ -284,8 +284,8 @@ export function BuildCard(props: BuildCardProps) {
           <CardContent>
             <Stack gap={2} alignItems="center">
               <NoDataFound
-                message="No versions available"
-                subtitle="Publish a version for this Agent Kind first."
+                message={t('No versions available')}
+                subtitle={t('Publish a version for this Agent Kind first.')}
                 icon={<Tag size={32} />}
                 disableBackground
               />
@@ -303,11 +303,11 @@ export function BuildCard(props: BuildCardProps) {
         >
           <CardContent>
             <Stack direction="column" gap={2}>
-              <Typography variant="h5">Setup</Typography>
+              <Typography variant="h5">{t('Setup')}</Typography>
               <Divider />
 
               <Typography variant="body2" color="text.secondary">
-                Select Kind Version
+                {t('Select Kind Version')}
               </Typography>
 
               <Button
@@ -322,7 +322,7 @@ export function BuildCard(props: BuildCardProps) {
               >
                 <Stack gap={0.5} alignItems="flex-start">
                   <Typography variant="body1">
-                    {currentKindVersion?.version || "Select a version"}
+                    {currentKindVersion?.version || t('Select a version')}
                   </Typography>
                   {currentKindVersion && (
                     <Box display="flex" gap={1} sx={{ opacity: 0.7 }}>
@@ -331,7 +331,7 @@ export function BuildCard(props: BuildCardProps) {
                         <Typography variant="caption">
                           {format(
                             new Date(currentKindVersion.createdAt),
-                            "dd MMM yyyy"
+                            getConsoleLocale() === 'zh-CN' ? 'yyyy-MM-dd' : 'dd MMM yyyy'
                           )}
                         </Typography>
                       </Box>
@@ -352,7 +352,7 @@ export function BuildCard(props: BuildCardProps) {
                   disabled={!currentKindVersion}
                   startIcon={<Rocket size={16} />}
                 >
-                  Configure & Deploy
+                  {t('Configure & Deploy')}
                 </Button>
               </RestrictedAction>
             </Stack>
@@ -379,7 +379,7 @@ export function BuildCard(props: BuildCardProps) {
             projName={projectId || ""}
             agentName={agentId || ""}
             environment={initialEnvironment.name}
-            title={`Configure and Deploy to ${initialEnvironment.displayName ?? initialEnvironment.name} Environment`}
+            title={t('Configure and Deploy to {environment} Environment', { environment: initialEnvironment.displayName ?? initialEnvironment.name })}
           />
         )}
       </>
@@ -400,8 +400,8 @@ export function BuildCard(props: BuildCardProps) {
         <CardContent>
           <Stack gap={2} alignItems="center">
             <NoDataFound
-              message="No builds available"
-              subtitle={`build your agent first to deploy it to an environment.`}
+              message={t('No builds available')}
+              subtitle={t('build your agent first to deploy it to an environment.')}
               icon={<Rocket size={32} />}
               disableBackground
             />
@@ -423,12 +423,12 @@ export function BuildCard(props: BuildCardProps) {
       >
         <CardContent>
           <Stack direction="column" gap={2}>
-            <Typography variant="h5">Setup</Typography>
+            <Typography variant="h5">{t('Setup')}</Typography>
             <Divider />
             {/* Build ID Selector */}
 
             <Typography variant="body2" color="text.secondary">
-              Select Build
+              {t('Select Build')}
             </Typography>
 
             <Button
@@ -443,20 +443,20 @@ export function BuildCard(props: BuildCardProps) {
             >
               <Stack gap={0.5} alignItems="flex-start">
                 <Typography variant="body1">
-                  {currentBuild?.buildName || "Select a build"}
+                  {currentBuild?.buildName || t('Select a build')}
                 </Typography>
                 {currentBuild && (
                   <Box display="flex" gap={1} sx={{ opacity: 0.7 }}>
                     <Box display="flex" alignItems="center" gap={0.5}>
                       <GitCommit size={16} />
                       <Typography variant="caption">
-                        {currentBuild.buildParameters?.commitId?.substring(0, 8) || "N/A"}
+                        {currentBuild.buildParameters?.commitId?.substring(0, 8) || t('N/A')}
                       </Typography>
                     </Box>
                     <Box display="flex" alignItems="center" gap={0.5}>
                       <AccessTime size={12} />
                       <Typography variant="caption">
-                        {format(new Date(currentBuild.startedAt), "dd MMM yyyy")}
+                        {format(new Date(currentBuild.startedAt), getConsoleLocale() === 'zh-CN' ? 'yyyy-MM-dd' : 'dd MMM yyyy')}
                       </Typography>
                     </Box>
                   </Box>
@@ -480,7 +480,7 @@ export function BuildCard(props: BuildCardProps) {
                 }
                 startIcon={<Rocket size={16} />}
               >
-                Configure & Deploy
+                {t('Configure & Deploy')}
               </Button>
             </RestrictedAction>
           </Stack>
@@ -506,7 +506,7 @@ export function BuildCard(props: BuildCardProps) {
           projName={projectId || ""}
           agentName={agentId || ""}
           environment={initialEnvironment.name}
-          title={`Configure and Deploy to ${initialEnvironment.displayName ?? initialEnvironment.name} Environment`}
+          title={t('Configure and Deploy to {environment} Environment', { environment: initialEnvironment.displayName ?? initialEnvironment.name })}
         />
       )}
     </>

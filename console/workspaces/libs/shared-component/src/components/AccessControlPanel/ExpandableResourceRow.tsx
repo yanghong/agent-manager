@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { useMemo } from "react";
 import {
   Chip,
@@ -164,7 +165,7 @@ export default function ExpandableResourceRow({
             </Stack>
             <IconButton
               size="small"
-              aria-label={isOpen ? "Collapse details" : "Expand details"}
+              aria-label={isOpen ? t("Collapse details") : t("Expand details")}
               onClick={(event) => {
                 event.stopPropagation();
                 onToggleOpen();

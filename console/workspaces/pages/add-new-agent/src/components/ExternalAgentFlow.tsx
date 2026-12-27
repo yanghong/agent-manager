@@ -20,7 +20,7 @@ import React, { useCallback, useMemo, useState } from "react";
 import { Alert, Form } from "@wso2/oxygen-ui";
 import { PageLayout, useFormValidation } from "@agent-management-platform/views";
 import { generatePath, useNavigate, useParams } from "react-router-dom";
-import { absoluteRouteMap, OrgProjPathParams } from "@agent-management-platform/types";
+import { t, absoluteRouteMap, OrgProjPathParams } from "@agent-management-platform/types";
 import { useCreateAgent } from "@agent-management-platform/api-client";
 import { connectAgentSchema, type ConnectAgentFormValues } from "../form/schema";
 import { ExternalAgentForm } from "../forms/ExternalAgentForm";
@@ -112,11 +112,11 @@ export const ExternalAgentFlow: React.FC = () => {
 
   return (
     <PageLayout
-      title="Register an Externally-Hosted Agent"
-      description="Provide basic information to register your externally-hosted agent on the platform."
+      title={t("Register an Externally-Hosted Agent")}
+      description={t("Provide basic information to register your externally-hosted agent on the platform.")}
       disableIcon
       backHref={backHref}
-      backLabel="Back to Agents"
+      backLabel={t("Back to Agents")}
     >
       <Form.Stack spacing={3}>
         <ExternalAgentForm
@@ -129,7 +129,7 @@ export const ExternalAgentFlow: React.FC = () => {
 
         {!!error && (
           <Alert severity="error" sx={{ mt: 2 }}>
-            {error instanceof Error ? error.message : "Failed to register agent"}
+            {error instanceof Error ? error.message : t("Failed to register agent")}
           </Alert>
         )}
 

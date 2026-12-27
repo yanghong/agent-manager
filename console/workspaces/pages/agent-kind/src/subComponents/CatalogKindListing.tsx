@@ -19,7 +19,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Box, ListingTable, SearchBar, Skeleton, Stack, TablePagination } from "@wso2/oxygen-ui";
 import { BookOpenText, Search as SearchIcon } from "@wso2/oxygen-ui-icons-react";
-import type { AgentKindResponse } from "@agent-management-platform/types";
+import { t, type AgentKindResponse } from "@agent-management-platform/types";
 import { CatalogKindCard, CARD_HEIGHT } from "./CatalogKindCard";
 
 const DEFAULT_ROWS_PER_PAGE = 6;
@@ -97,7 +97,7 @@ export const CatalogKindListing: React.FC<CatalogKindListingProps> = ({
     <Stack spacing={2}>
       <Stack direction="row" justifyContent="flex-end">
         <SearchBar
-          placeholder="Search agent kinds"
+          placeholder={t("Search agent kinds")}
           size="small"
           value={search}
           onChange={handleSearchChange}
@@ -123,16 +123,16 @@ export const CatalogKindListing: React.FC<CatalogKindListingProps> = ({
         <ListingTable.Container sx={{ my: 3 }}>
           <ListingTable.EmptyState
             illustration={<BookOpenText size={64} />}
-            title="No agent kinds available"
-            description="No agent kinds have been added to the catalog yet."
+            title={t("No agent kinds available")}
+            description={t("No agent kinds have been added to the catalog yet.")}
           />
         </ListingTable.Container>
       ) : filteredItems.length === 0 ? (
         <ListingTable.Container sx={{ my: 3 }}>
           <ListingTable.EmptyState
             illustration={<SearchIcon size={64} />}
-            title="No agent kinds match your search"
-            description="Try a different keyword or clear the search filter."
+            title={t("No agent kinds match your search")}
+            description={t("Try a different keyword or clear the search filter.")}
           />
         </ListingTable.Container>
       ) : (

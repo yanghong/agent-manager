@@ -35,10 +35,7 @@ import {
 } from "@agent-management-platform/views";
 import { z } from "zod";
 import { useUpdateAgentResourceConfigs } from "@agent-management-platform/api-client";
-import type {
-  AgentResourceConfigsResponse,
-  UpdateAgentResourceConfigsRequest,
-} from "@agent-management-platform/types";
+import { t, type AgentResourceConfigsResponse, type UpdateAgentResourceConfigsRequest } from "@agent-management-platform/types";
 import { useCallback, useEffect, useState } from "react";
 
 const cpuPattern = /^[0-9]+(\.[0-9]+)?m?$/i;
@@ -78,31 +75,31 @@ const resourceConfigsSchema = z
   .object({
     replicas: z
       .number()
-      .int("Replicas must be a whole number")
-      .min(0, "Replicas must be at least 0")
-      .max(10, "Replicas must be at most 10"),
+      .int(t('Replicas must be a whole number'))
+      .min(0, t('Replicas must be at least 0'))
+      .max(10, t('Replicas must be at most 10')),
     cpuRequest: z
       .string()
       .trim()
-      .min(1, "CPU request is required")
-      .regex(cpuPattern, "Use format like 100m, 0.5, or 1.5")
-      .refine((v) => parseCpuQuantity(v) > 0, "CPU request must be greater than zero"),
+      .min(1, t('CPU request is required'))
+      .regex(cpuPattern, t('Use format like 100m, 0.5, or 1.5'))
+      .refine((v) => parseCpuQuantity(v) > 0, t('CPU request must be greater than zero')),
     memoryRequest: z
       .string()
       .trim()
-      .min(1, "Memory request is required")
-      .regex(memoryPattern, "Use format like 256Mi, 512Mi, or 1Gi")
-      .refine((v) => parseMemoryQuantity(v) > 0, "Memory request must be greater than zero"),
+      .min(1, t('Memory request is required'))
+      .regex(memoryPattern, t('Use format like 256Mi, 512Mi, or 1Gi'))
+      .refine((v) => parseMemoryQuantity(v) > 0, t('Memory request must be greater than zero')),
     cpuLimit: z
       .string()
       .trim()
       .optional()
-      .refine((v) => !v || cpuPattern.test(v), "Use format like 500m or 2"),
+      .refine((v) => !v || cpuPattern.test(v), t('Use format like 500m or 2')),
     memoryLimit: z
       .string()
       .trim()
       .optional()
-      .refine((v) => !v || memoryPattern.test(v), "Use format like 512Mi or 2Gi"),
+      .refine((v) => !v || memoryPattern.test(v), t('Use format like 512Mi or 2Gi')),
     autoScalingEnabled: z.boolean(),
     minReplicas: z.number().int().min(1).optional(),
     maxReplicas: z.number().int().min(1).optional(),
@@ -116,7 +113,7 @@ const resourceConfigsSchema = z
         data.minReplicas <= data.maxReplicas
       );
     },
-    { message: "Min replicas must be ≤ max replicas", path: ["maxReplicas"] }
+    { message: t('Min replicas must be ≤ max replicas'), path: ["maxReplicas"] }
   )
   .refine(
     (data) => {
@@ -126,7 +123,7 @@ const resourceConfigsSchema = z
       const lim = parseCpuQuantity(data.cpuLimit);
       return !Number.isNaN(req) && !Number.isNaN(lim) && lim >= req;
     },
-    { message: "CPU request must be ≤ CPU limit", path: ["cpuRequest"] }
+    { message: t('CPU request must be ≤ CPU limit'), path: ["cpuRequest"] }
   )
   .refine(
     (data) => {
@@ -136,7 +133,7 @@ const resourceConfigsSchema = z
       const lim = parseMemoryQuantity(data.memoryLimit);
       return !Number.isNaN(req) && !Number.isNaN(lim) && lim >= req;
     },
-    { message: "Memory request must be ≤ memory limit", path: ["memoryRequest"] }
+    { message: t('Memory request must be ≤ memory limit'), path: ["memoryRequest"] }
   )
   .refine(
     (data) => {
@@ -145,7 +142,7 @@ const resourceConfigsSchema = z
       const lim = parseCpuQuantity(data.cpuLimit);
       return !Number.isNaN(req) && !Number.isNaN(lim) && lim >= req;
     },
-    { message: "CPU limit must be ≥ CPU request", path: ["cpuLimit"] }
+    { message: t('CPU limit must be ≥ CPU request'), path: ["cpuLimit"] }
   )
   .refine(
     (data) => {
@@ -154,7 +151,7 @@ const resourceConfigsSchema = z
       const lim = parseMemoryQuantity(data.memoryLimit);
       return !Number.isNaN(req) && !Number.isNaN(lim) && lim >= req;
     },
-    { message: "Memory limit must be ≥ memory request", path: ["memoryLimit"] }
+    { message: t('Memory limit must be ≥ memory request'), path: ["memoryLimit"] }
   );
 
 type ResourceConfigsFormValues = z.infer<typeof resourceConfigsSchema>;
@@ -287,7 +284,7 @@ export function EditResourceConfigsDrawer({
           },
           onError: (error) => {
             const body = (error as { body?: { message?: string } })?.body;
-            const message = body?.message ?? "Failed to update resource configurations";
+            const message = body?.message ?? t('Failed to update resource configurations');
             pushSnackBar({ message, type: "error" });
           },
         }
@@ -313,16 +310,16 @@ export function EditResourceConfigsDrawer({
     <DrawerWrapper open={open} onClose={onClose}>
       <DrawerHeader
         icon={<Settings size={24} />}
-        title="Edit Resource Configurations"
+        title={t('Edit Resource Configurations')}
         onClose={onClose}
       />
       <DrawerContent>
         <form onSubmit={handleSubmit}>
           <Form.Stack spacing={3}>
             <Form.Section>
-              <Form.Header>Replicas</Form.Header>
+              <Form.Header>{t('Replicas')}</Form.Header>
               <Form.Stack spacing={2}>
-                <Form.ElementWrapper label="Replicas" name="replicas">
+                <Form.ElementWrapper label={t('Replicas')} name="replicas">
                   <TextField
                     id="replicas"
                     type="number"
@@ -348,11 +345,11 @@ export function EditResourceConfigsDrawer({
                       disabled={isPending}
                     />
                   }
-                  label="Enable autoscaling"
+                  label={t('Enable autoscaling')}
                 />
                 <Collapse in={formData.autoScalingEnabled}>
                   <Form.Stack spacing={2} sx={{ mt: 1 }}>
-                    <Form.ElementWrapper label="Min replicas" name="minReplicas">
+                    <Form.ElementWrapper label={t('Min replicas')} name="minReplicas">
                       <TextField
                         id="minReplicas"
                         type="number"
@@ -371,7 +368,7 @@ export function EditResourceConfigsDrawer({
                         slotProps={{ input: { inputProps: { min: 1 } } }}
                       />
                     </Form.ElementWrapper>
-                    <Form.ElementWrapper label="Max replicas" name="maxReplicas">
+                    <Form.ElementWrapper label={t('Max replicas')} name="maxReplicas">
                       <TextField
                         id="maxReplicas"
                         type="number"
@@ -396,44 +393,44 @@ export function EditResourceConfigsDrawer({
             </Form.Section>
 
             <Form.Section>
-              <Form.Header>Resource Requests</Form.Header>
+              <Form.Header>{t('Resource Requests')}</Form.Header>
               <Form.Stack spacing={2}>
-                <Form.ElementWrapper label="CPU request" name="cpuRequest">
+                <Form.ElementWrapper label={t('CPU request')} name="cpuRequest">
                   <TextField
                     id="cpuRequest"
-                    placeholder="e.g., 500m, 0.5, 1"
+                    placeholder={t('e.g., 500m, 0.5, 1')}
                     size="small"
                     fullWidth
                     disabled={isPending}
                     value={formData.cpuRequest}
                     onChange={(e) => handleFieldChange("cpuRequest", e.target.value)}
                     error={!!errors.cpuRequest}
-                    helperText={errors.cpuRequest || "e.g., 100m, 0.5, 1.5"}
+                    helperText={errors.cpuRequest || t('e.g., 100m, 0.5, 1.5')}
                   />
                 </Form.ElementWrapper>
-                <Form.ElementWrapper label="Memory request" name="memoryRequest">
+                <Form.ElementWrapper label={t('Memory request')} name="memoryRequest">
                   <TextField
                     id="memoryRequest"
-                    placeholder="e.g., 512Mi, 1Gi"
+                    placeholder={t('e.g., 512Mi, 1Gi')}
                     size="small"
                     fullWidth
                     disabled={isPending}
                     value={formData.memoryRequest}
                     onChange={(e) => handleFieldChange("memoryRequest", e.target.value)}
                     error={!!errors.memoryRequest}
-                    helperText={errors.memoryRequest || "e.g., 256Mi, 512Mi, 1Gi"}
+                    helperText={errors.memoryRequest || t('e.g., 256Mi, 512Mi, 1Gi')}
                   />
                 </Form.ElementWrapper>
               </Form.Stack>
             </Form.Section>
 
             <Form.Section>
-              <Form.Header>Resource Limits (optional)</Form.Header>
+              <Form.Header>{t('Resource Limits (optional)')}</Form.Header>
               <Form.Stack spacing={2}>
-                <Form.ElementWrapper label="CPU limit" name="cpuLimit">
+                <Form.ElementWrapper label={t('CPU limit')} name="cpuLimit">
                   <TextField
                     id="cpuLimit"
-                    placeholder="e.g., 1, 2"
+                    placeholder={t('e.g., 1, 2')}
                     size="small"
                     fullWidth
                     disabled={isPending}
@@ -443,10 +440,10 @@ export function EditResourceConfigsDrawer({
                     helperText={errors.cpuLimit}
                   />
                 </Form.ElementWrapper>
-                <Form.ElementWrapper label="Memory limit" name="memoryLimit">
+                <Form.ElementWrapper label={t('Memory limit')} name="memoryLimit">
                   <TextField
                     id="memoryLimit"
-                    placeholder="e.g., 1Gi, 2Gi"
+                    placeholder={t('e.g., 1Gi, 2Gi')}
                     size="small"
                     fullWidth
                     disabled={isPending}
@@ -465,7 +462,7 @@ export function EditResourceConfigsDrawer({
                 onClick={onClose}
                 disabled={isPending}
               >
-                Cancel
+                {t('Cancel')}
               </Button>
               <Button
                 type="submit"
@@ -473,7 +470,7 @@ export function EditResourceConfigsDrawer({
                 color="primary"
                 disabled={!isValid || isPending}
               >
-                {isPending ? "Saving..." : "Save"}
+                {isPending ? t('Saving...') : t('Save')}
               </Button>
             </Box>
           </Form.Stack>

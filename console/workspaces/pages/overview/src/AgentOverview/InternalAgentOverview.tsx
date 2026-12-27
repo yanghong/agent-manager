@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import {
     useGetAgent,
     useGetAgentBuilds,
@@ -116,7 +117,7 @@ export const InternalAgentOverview = () => {
             {selectedEnvironment && orgId && projectId && agentId && (
                 <Box display="flex" flexDirection="column" gap={1.5}>
                     {hasMultipleEnvironments && (
-                        <UppercaseCaptionLabel>Environments</UppercaseCaptionLabel>
+                        <UppercaseCaptionLabel>{t("Environments")}</UppercaseCaptionLabel>
                     )}
                     <EnvironmentCard
                         key={selectedEnvironment.name}

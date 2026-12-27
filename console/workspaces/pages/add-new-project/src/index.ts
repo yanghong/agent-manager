@@ -18,10 +18,10 @@
 
 import { AddNewProject } from './AddNewProject';
 import { FolderPlus as FolderPlusOutlined } from '@wso2/oxygen-ui-icons-react';
-import  {type PageMetadata, absoluteRouteMap } from '@agent-management-platform/types';
+import  { t,type PageMetadata, absoluteRouteMap } from '@agent-management-platform/types';
 export const metaData: PageMetadata = {
-  title: 'Add New Project',
-  description: 'A page component for Add New Project',
+  title: t("Add New Project"),
+  description: t("A page component for Add New Project"),
   icon: FolderPlusOutlined,
   path: absoluteRouteMap.children.org.children.newProject.path,
   component: AddNewProject,

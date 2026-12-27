@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { Box, IconButton, Tooltip } from "@wso2/oxygen-ui";
 import { Copy as ContentCopy } from "@wso2/oxygen-ui-icons-react";
 import { useState } from "react";
@@ -62,7 +63,7 @@ export const CodeBlock = ({
             }}
         >
             {showCopyButton && (
-                <Tooltip title={copiedField === fieldId ? 'Copied!' : 'Copy code'}>
+                <Tooltip title={copiedField === fieldId ? t("Copied!") : t("Copy code")}>
                     <IconButton
                         onClick={handleCopy}
                         size="small"

@@ -17,10 +17,11 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type {
-  APIKeyLocation,
-  LLMProviderResponse,
-  UpdateLLMProviderRequest,
+import {
+  t,
+  type APIKeyLocation,
+  type LLMProviderResponse,
+  type UpdateLLMProviderRequest,
 } from "@agent-management-platform/types";
 import { z } from "zod";
 import {
@@ -56,7 +57,7 @@ const securityFormSchema = z
       }
       return true;
     },
-    { message: "API Key is required when using API Key authentication", path: ["keyValue"] }
+    { message: t("API Key is required when using API Key authentication"), path: ["keyValue"] }
   );
 
 export type LLMProviderSecurityTabProps = {
@@ -154,7 +155,7 @@ export function LLMProviderSecurityTab({
         keyValue: flatten.fieldErrors.keyValue?.[0],
       });
       setStatus({
-        message: firstError ?? "Validation failed.",
+        message: firstError ?? t("Validation failed."),
         severity: "error",
       });
       return;
@@ -177,12 +178,12 @@ export function LLMProviderSecurityTab({
       });
       setFieldErrors({});
       setStatus({
-        message: "Updated security settings.",
+        message: t("Updated security settings."),
         severity: "success",
       });
     } catch {
       setStatus({
-        message: "Failed to update security.",
+        message: t("Failed to update security."),
         severity: "error",
       });
     }
@@ -200,7 +201,7 @@ export function LLMProviderSecurityTab({
     return (
       <Stack spacing={2}>
         <Typography variant="h6">
-          Authentication
+          {t("Authentication")}
         </Typography>
         <Stack spacing={2}>
           {[1, 2, 3].map((i) => (
@@ -221,13 +222,13 @@ export function LLMProviderSecurityTab({
   return (
     <Stack spacing={2}>
       <Typography variant="h6">
-        Authentication
+        {t("Authentication")}
       </Typography>
 
       <Grid container spacing={3}>
         <Grid size={{ xs: 12, md: 5 }}>
           <FormControl fullWidth disabled={isDisabled}>
-            <FormLabel>Method</FormLabel>
+            <FormLabel>{t("Method")}</FormLabel>
             <Select
               size="small"
               value={authenticationType || ""}
@@ -237,7 +238,7 @@ export function LLMProviderSecurityTab({
                 )
               }
             >
-              <MenuItem value="">None</MenuItem>
+              <MenuItem value="">{t("None")}</MenuItem>
               <MenuItem value="apiKey">apiKey</MenuItem>
             </Select>
           </FormControl>
@@ -248,7 +249,7 @@ export function LLMProviderSecurityTab({
         <Grid container spacing={3}>
           <Grid size={{ xs: 12, md: 5 }}>
             <FormControl fullWidth disabled={isDisabled}>
-              <FormLabel>Key Location</FormLabel>
+              <FormLabel>{t("Key Location")}</FormLabel>
               <Select
                 size="small"
                 value={keyIn}
@@ -267,7 +268,7 @@ export function LLMProviderSecurityTab({
           <Grid size={{ xs: 12, md: 5 }}>
             <FormControl fullWidth disabled={isDisabled} error={!!fieldErrors.keyValue}>
               <FormLabel>
-                {keyIn === "query" ? "Query Param Key" : "Header Key"}
+                {keyIn === "query" ? t("Query Param Key") : t("Header Key")}
               </FormLabel>
               <TextField
                 size="small"
@@ -307,14 +308,14 @@ export function LLMProviderSecurityTab({
             onClick={handleDiscard}
             disabled={!isDirty || isUpdating}
           >
-            Discard
+            {t("Discard")}
           </Button>
           <Button
             variant="contained"
             onClick={() => void handleSave()}
             disabled={isUpdating || !isDirty}
           >
-            {isUpdating ? "Saving..." : "Save"}
+            {isUpdating ? t("Saving...") : t("Save")}
           </Button>
         </Stack>
       </Stack>

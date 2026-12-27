@@ -17,80 +17,46 @@
  */
 
 import { render, screen } from '@testing-library/react';
-import { 
-  TestComponent,
-  TestProject,
-  TestOrganization,
-} from './index';
+import { describe, expect, it, vi } from 'vitest';
+import { TestComponent } from './Test.Component';
+
+const state = vi.hoisted(() => ({
+  status: 'active', subType: 'chat-api', loading: false, failed: false,
+}));
+
+vi.mock('react-router-dom', async (importOriginal) => ({
+  ...await importOriginal<typeof import('react-router-dom')>(),
+  useParams: () => ({ envId: 'dev', agentId: 'agent' }),
+}));
+vi.mock('@agent-management-platform/api-client', () => ({
+  useGetAgent: () => ({ data: { agentType: { subType: state.subType } } }),
+  useListAgentDeployments: () => ({ data: { dev: { status: state.status } } }),
+  useGetAgentConfigurations: () => ({ isLoading: state.loading, isError: state.failed }),
+}));
+vi.mock('@agent-management-platform/shared-component', () => ({ EnvironmentSelector: () => null }));
+vi.mock('./AgentTest/AgentChat', () => ({ AgentChat: () => <div>Chat</div> }));
+vi.mock('./AgentTest/Swagger', () => ({ Swagger: () => <div>Swagger</div> }));
 
 describe('TestComponent', () => {
-  it('renders without crashing', () => {
+  it.each([
+    ['active', 'chat-api', 'Chat'],
+    ['active', 'custom-api', 'Swagger'],
+    ['suspended', 'chat-api', '智能体尚未部署'],
+    ['inactive', 'custom-api', '智能体尚未部署'],
+  ])('shows the correct view for %s %s', (status, subType, text) => {
+    Object.assign(state, { status, subType, loading: false, failed: false });
     render(<TestComponent />);
-    expect(screen.getByText('Test - Component Level')).toBeInTheDocument();
+    expect(screen.getByText('试用智能体')).toBeInTheDocument();
+    expect(screen.getByText(text)).toBeInTheDocument();
   });
 
-  it('renders with custom title', () => {
-    const customTitle = 'Custom Title';
-    render(<TestComponent title={customTitle} />);
-    expect(screen.getByText(customTitle)).toBeInTheDocument();
-  });
-
-  it('renders with custom description', () => {
-    const customDescription = 'Custom Description';
-    render(<TestComponent description={customDescription} />);
-    expect(screen.getByText(customDescription)).toBeInTheDocument();
-  });
-
-  it('displays component level indicator', () => {
-    render(<TestComponent />);
-    expect(screen.getByText('Component Level View')).toBeInTheDocument();
-  });
-});
-
-describe('TestProject', () => {
-  it('renders without crashing', () => {
-    render(<TestProject />);
-    expect(screen.getByText('Test - Project Level')).toBeInTheDocument();
-  });
-
-  it('renders with custom title', () => {
-    const customTitle = 'Custom Project Title';
-    render(<TestProject title={customTitle} />);
-    expect(screen.getByText(customTitle)).toBeInTheDocument();
-  });
-
-  it('renders with custom description', () => {
-    const customDescription = 'Custom Project Description';
-    render(<TestProject description={customDescription} />);
-    expect(screen.getByText(customDescription)).toBeInTheDocument();
-  });
-
-  it('displays project level indicator', () => {
-    render(<TestProject />);
-    expect(screen.getByText('Project Level View')).toBeInTheDocument();
-  });
-});
-
-describe('TestOrganization', () => {
-  it('renders without crashing', () => {
-    render(<TestOrganization />);
-    expect(screen.getByText('Test - Organization Level')).toBeInTheDocument();
-  });
-
-  it('renders with custom title', () => {
-    const customTitle = 'Custom Organization Title';
-    render(<TestOrganization title={customTitle} />);
-    expect(screen.getByText(customTitle)).toBeInTheDocument();
-  });
-
-  it('renders with custom description', () => {
-    const customDescription = 'Custom Organization Description';
-    render(<TestOrganization description={customDescription} />);
-    expect(screen.getByText(customDescription)).toBeInTheDocument();
-  });
-
-  it('displays organization level indicator', () => {
-    render(<TestOrganization />);
-    expect(screen.getByText('Organization Level View')).toBeInTheDocument();
+  it('does not open chat before the environment security configuration is available', () => {
+    Object.assign(state, { status: 'active', subType: 'chat-api', loading: true, failed: false });
+    const view = render(<TestComponent />);
+    expect(screen.queryByText('Chat')).not.toBeInTheDocument();
+    Object.assign(state, { loading: false, failed: true });
+    view.rerender(<TestComponent />);
+    expect(screen.queryByText('Chat')).not.toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('无法加载当前环境');
   });
 });

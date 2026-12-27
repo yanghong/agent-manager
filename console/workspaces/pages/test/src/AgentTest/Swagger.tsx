@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import {
   useGetAgent,
   useGetAgentConfigurations,
@@ -246,7 +247,7 @@ export function Swagger() {
   if (securityEnabled && isTestKeyError) {
     return (
       <Alert severity="error">
-        Failed to fetch test API key{testKeyError instanceof Error ? `: ${testKeyError.message}` : ""}.
+        {t('Failed to fetch test API key')}{testKeyError instanceof Error ? `: ${testKeyError.message}` : ""}.
       </Alert>
     );
   }
@@ -258,7 +259,7 @@ export function Swagger() {
   if (!specContent && specLookupError) {
     return (
       <Alert severity="error">
-        Could not load the API schema for this agent:{" "}
+        {t('Could not load the API schema for this agent:')}{" "}
         {getErrorMessage(specLookupError)}
       </Alert>
     );
@@ -267,7 +268,7 @@ export function Swagger() {
   if (!specContent) {
     return (
       <Alert severity="warning">
-        No API schema available for this endpoint.
+        {t('No API schema available for this endpoint.')}
       </Alert>
     );
   }
@@ -277,16 +278,14 @@ export function Swagger() {
       {oauthOnly && (
         <Alert severity="info" sx={{ mb: 2 }}>
           <Typography variant="caption">
-            OAuth is enabled — test this endpoint out-of-band with an{" "}
-            <code>Authorization: Bearer &lt;token&gt;</code> header.
+            {t('OAuth is enabled — test this endpoint out-of-band with an')}{" "}
+            <code>Authorization: Bearer &lt;token&gt;</code> {t('header.')}
           </Typography>
         </Alert>
       )}
       {securityEnabled && gatewayOffline && (
         <Alert severity="warning" sx={{ mb: 2 }}>
-          The gateway is not connected to the control plane right now. The
-          test API key has been stored but will only work once the gateway
-          reconnects.
+          {t('The gateway is not connected to the control plane right now. The test API key has been stored but will only work once the gateway reconnects.')}
         </Alert>
       )}
       {keyAlert === "unauthorized" && (
@@ -299,13 +298,12 @@ export function Swagger() {
               onClick={handleRefreshTestKey}
               disabled={isRefreshingKey}
             >
-              {isRefreshingKey ? "Refreshing..." : "Refresh test key"}
+              {isRefreshingKey ? t('Refreshing...') : t('Refresh test key')}
             </Button>
           }
           sx={{ mb: 2 }}
         >
-          The test API key is not authorized on the gateway yet. Execute the
-          request again, or refresh the test key.
+          {t('The test API key is not authorized on the gateway yet. Execute the request again, or refresh the test key.')}
         </Alert>
       )}
       {keyAlert === "refreshed" && (
@@ -314,7 +312,7 @@ export function Swagger() {
           onClose={() => setKeyAlert(null)}
           sx={{ mb: 2 }}
         >
-          Test key refreshed. Execute the request again.
+          {t('Test key refreshed. Execute the request again.')}
         </Alert>
       )}
       <Box sx={{ "& .swagger-ui .wrapper": { padding: 0 } }}>

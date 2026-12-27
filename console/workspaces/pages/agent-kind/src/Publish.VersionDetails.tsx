@@ -28,7 +28,7 @@ import {
   Typography,
 } from "@wso2/oxygen-ui";
 import { PageLayout } from "@agent-management-platform/views";
-import { absoluteRouteMap } from "@agent-management-platform/types";
+import { t, getConsoleLocale, absoluteRouteMap } from "@agent-management-platform/types";
 import { useGetAgentKind, useGetAgentKindVersion, useGetBuild } from "@agent-management-platform/api-client";
 import { SwaggerSpecViewer, parseOpenApiSpecContent } from "@agent-management-platform/shared-component";
 import { SectionCard } from "./SectionCard";
@@ -69,7 +69,7 @@ export const PublishVersionDetails: React.FC = () => {
   const formattedDate = useMemo(
     () =>
       version
-        ? new Date(version.createdAt).toLocaleDateString("en-US", {
+        ? new Date(version.createdAt).toLocaleDateString(getConsoleLocale(), {
           year: "numeric",
           month: "long",
           day: "numeric",
@@ -81,10 +81,10 @@ export const PublishVersionDetails: React.FC = () => {
   return (
     <PageLayout
       title={`${kind?.displayName || agentId} ${versionId}`}
-      description={version ? `Build Id: ${version.buildName ?? "—"}` : ""}
+      description={version ? t("Build Id: {value1}", { value1: version.buildName ?? "—" }) : ""}
       disableIcon
       backHref={backHref}
-      backLabel="Back to Publish"
+      backLabel={t("Back to Publish")}
     >
       {isVersionLoading ? (
         <Box sx={{ p: 2 }}>
@@ -94,9 +94,9 @@ export const PublishVersionDetails: React.FC = () => {
           <Skeleton variant="rounded" height={48} />
         </Box>
       ) : isVersionError ? (
-        <Alert severity="error">Failed to load this version. Please try again.</Alert>
+        <Alert severity="error">{t("Failed to load this version. Please try again.")}</Alert>
       ) : !version ? (
-        <Alert severity="error">Version not found.</Alert>
+        <Alert severity="error">{t("Version not found.")}</Alert>
       ) : (
         <Stack spacing={3}>
           {/* Metadata chips */}
@@ -106,26 +106,26 @@ export const PublishVersionDetails: React.FC = () => {
             )}
             {formattedDate && (
               <Typography variant="body2" color="text.secondary">
-                Published on {formattedDate}
+                {t("Published on")} {formattedDate}
               </Typography>
             )}
           </Stack>
 
           {/* Config Schema */}
-          <SectionCard title="Configuration Schema">
+          <SectionCard title={t("Configuration Schema")}>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-              Set when this version was published — publish a new version to change it.
+              {t("Set when this version was published — publish a new version to change it.")}
             </Typography>
             {version.configSchema.length > 0 ? (
               <ListingTable.Container>
                 <ListingTable>
                   <ListingTable.Head>
                     <ListingTable.Row>
-                      <ListingTable.Cell width="25%">Name</ListingTable.Cell>
-                      <ListingTable.Cell width="30%">Description</ListingTable.Cell>
-                      <ListingTable.Cell width="15%">Mandatory</ListingTable.Cell>
-                      <ListingTable.Cell width="15%">Secret</ListingTable.Cell>
-                      <ListingTable.Cell width="15%">Default Value</ListingTable.Cell>
+                      <ListingTable.Cell width="25%">{t("Name")}</ListingTable.Cell>
+                      <ListingTable.Cell width="30%">{t("Description")}</ListingTable.Cell>
+                      <ListingTable.Cell width="15%">{t("Mandatory")}</ListingTable.Cell>
+                      <ListingTable.Cell width="15%">{t("Secret")}</ListingTable.Cell>
+                      <ListingTable.Cell width="15%">{t("Default Value")}</ListingTable.Cell>
                     </ListingTable.Row>
                   </ListingTable.Head>
                   <ListingTable.Body>
@@ -141,12 +141,12 @@ export const PublishVersionDetails: React.FC = () => {
                         </ListingTable.Cell>
                         <ListingTable.Cell>
                           <Typography variant="body2" color="text.secondary">
-                            {item.isMandatory ? "Yes" : "No"}
+                            {item.isMandatory ? t("Yes") : t("No")}
                           </Typography>
                         </ListingTable.Cell>
                         <ListingTable.Cell>
                           <Typography variant="body2" color="text.secondary">
-                            {item.isSecret ? "Yes" : "No"}
+                            {item.isSecret ? t("Yes") : t("No")}
                           </Typography>
                         </ListingTable.Cell>
                         <ListingTable.Cell>
@@ -160,12 +160,12 @@ export const PublishVersionDetails: React.FC = () => {
                 </ListingTable>
               </ListingTable.Container>
             ) : (
-              <Alert severity="info">No configuration schema defined for this version.</Alert>
+              <Alert severity="info">{t("No configuration schema defined for this version.")}</Alert>
             )}
           </SectionCard>
 
           {/* API Specification */}
-          <SectionCard title="API Specification">
+          <SectionCard title={t("API Specification")}>
             {isBuildLoading ? (
               <Skeleton variant="rounded" height={300} />
             ) : apiSpec ? (
@@ -177,7 +177,7 @@ export const PublishVersionDetails: React.FC = () => {
                 hideAuthorizeButton
               />
             ) : (
-              <Alert severity="info">No API specification available for this version.</Alert>
+              <Alert severity="info">{t("No API specification available for this version.")}</Alert>
             )}
           </SectionCard>
         </Stack>

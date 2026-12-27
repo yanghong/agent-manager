@@ -43,7 +43,7 @@ import { DrawerContent, DrawerHeader, DrawerWrapper, TextInput } from "@agent-ma
 import { capitalize } from "../../utils/format";
 import { monospaceInputSx } from "../AgentIdentityCredentials/AgentIdentityCredentials";
 import { useConfirmationDialog } from "../ConfirmationDialog/ConfirmationDialogProvider";
-import type { APIKeyInfo, SecurityConfig } from "@agent-management-platform/types";
+import { t, type APIKeyInfo, type SecurityConfig } from "@agent-management-platform/types";
 
 /**
  * Returns true when API-key authentication is enabled in a resource's security
@@ -129,24 +129,24 @@ function CreateAPIKeyDrawer({
 
   return (
     <DrawerWrapper open={open} onClose={handleClose}>
-      <DrawerHeader icon={<Key size={24} />} title="Create API Key" onClose={handleClose} />
+      <DrawerHeader icon={<Key size={24} />} title={t("Create API Key")} onClose={handleClose} />
       <DrawerContent>
         <DatePickers.LocalizationProvider dateAdapter={AdapterDateFns}>
           <Stack spacing={3}>
             <Form.Section>
               <Form.Stack spacing={2}>
-                <Form.ElementWrapper label="Display name" name="displayName">
+                <Form.ElementWrapper label={t("Display name")} name="displayName">
                   <TextField
                     id="displayName"
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
                     fullWidth
                     size="small"
-                    placeholder="production key"
+                    placeholder={t("production key")}
                     disabled={isCreating}
                   />
                 </Form.ElementWrapper>
-                <Form.ElementWrapper label="Expires" name="expiresAt">
+                <Form.ElementWrapper label={t("Expires")} name="expiresAt">
                   <DatePickers.DatePicker
                     value={expiresAt}
                     onChange={(value) => setExpiresAt(value)}
@@ -157,7 +157,7 @@ function CreateAPIKeyDrawer({
                         size: "small",
                         fullWidth: true,
                         error: !isValidExpiry,
-                        helperText: "Key expires at the end of the selected day",
+                        helperText: t("Key expires at the end of the selected day"),
                       },
                     }}
                   />
@@ -167,14 +167,14 @@ function CreateAPIKeyDrawer({
 
             <Box display="flex" justifyContent="flex-end" gap={1}>
               <Button variant="outlined" color="inherit" onClick={handleClose} disabled={isCreating}>
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button
                 variant="contained"
                 onClick={() => void handleCreate()}
                 disabled={isCreating || !canSubmit}
               >
-                {isCreating ? "Creating..." : "Create"}
+                {isCreating ? t("Creating...") : t("Create")}
               </Button>
             </Box>
           </Stack>
@@ -198,14 +198,14 @@ function NewKeyBanner({
       sx={{ mb: 2, "& .MuiAlert-message": { flexGrow: 1 } }}
     >
       <Typography variant="subtitle2" sx={{ mb: 1 }}>
-        You will only see this key once. Copy it now.
+        {t("You will only see this key once. Copy it now.")}
       </Typography>
       <TextInput
         size="small"
         fullWidth
         value={apiKey}
         copyable
-        copyTooltipText="Copy API key"
+        copyTooltipText={t("Copy API key")}
         slotProps={{ input: { readOnly: true } }}
         sx={monospaceInputSx}
       />
@@ -241,9 +241,12 @@ export function APIKeysManager({
 
   const handleRevoke = (key: APIKeyInfo) => {
     addConfirmation({
-      title: "Revoke API Key",
-      description: `Are you sure you want to revoke "${key.displayName || key.name}"? Any requests using this key will stop working immediately. This action cannot be undone.`,
-      confirmButtonText: "Revoke",
+      title: t("Revoke API Key"),
+      description: t(
+        'Are you sure you want to revoke "{name}"? Any requests using this key will stop working immediately. This action cannot be undone.',
+        { name: key.displayName || key.name },
+      ),
+      confirmButtonText: t("Revoke"),
       confirmButtonColor: "error",
       confirmButtonIcon: <DeleteIcon size={16} />,
       onConfirm: () => onRevoke(key.name),
@@ -256,7 +259,7 @@ export function APIKeysManager({
       startIcon={<Plus size={16} />}
       onClick={() => setCreateOpen(true)}
     >
-      Create API Key
+      {t("Create API Key")}
     </Button>
   );
 
@@ -271,7 +274,7 @@ export function APIKeysManager({
 
       {isError ? (
         <Alert severity="error">
-          Failed to load API keys. Please refresh the page.
+          {t("Failed to load API keys. Please refresh the page.")}
         </Alert>
       ) : hasKeys ? (
         <ListingTable.Container>
@@ -281,10 +284,10 @@ export function APIKeysManager({
           <ListingTable>
             <ListingTable.Head>
               <ListingTable.Row>
-                <ListingTable.Cell width="25%">Name</ListingTable.Cell>
-                <ListingTable.Cell width="25%">Key</ListingTable.Cell>
-                <ListingTable.Cell width="120px">Status</ListingTable.Cell>
-                <ListingTable.Cell width="180px">Expires</ListingTable.Cell>
+                <ListingTable.Cell width="25%">{t("Name")}</ListingTable.Cell>
+                <ListingTable.Cell width="25%">{t("Key")}</ListingTable.Cell>
+                <ListingTable.Cell width="120px">{t("Status")}</ListingTable.Cell>
+                <ListingTable.Cell width="180px">{t("Expires")}</ListingTable.Cell>
                 <ListingTable.Cell align="right" width="72px" />
               </ListingTable.Row>
             </ListingTable.Head>
@@ -317,17 +320,17 @@ export function APIKeysManager({
                     <Typography noWrap variant="caption" color="text.secondary">
                       {key.expiresAt
                         ? format(new Date(key.expiresAt), "dd/MM/yyyy HH:mm:ss")
-                        : "Never expires"}
+                        : t("Never expires")}
                     </Typography>
                   </ListingTable.Cell>
                   <ListingTable.Cell align="right">
-                    <Tooltip title="Revoke">
+                    <Tooltip title={t("Revoke")}>
                       <span>
                         <IconButton
                           size="small"
                           onClick={() => handleRevoke(key)}
                           disabled={isRevoking}
-                          aria-label="Revoke API key"
+                          aria-label={t("Revoke API key")}
                           sx={{ color: "text.secondary" }}
                         >
                           <DeleteIcon size={16} />
@@ -344,7 +347,7 @@ export function APIKeysManager({
         <ListingTable.Container>
           <ListingTable.EmptyState
             illustration={<Key size={48} />}
-            title="No API keys"
+            title={t("No API keys")}
             description={emptyDescription}
             action={createButton}
           />

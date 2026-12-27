@@ -15,6 +15,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import React, { useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -112,13 +113,11 @@ export function ViewGatewayGetStarted({
         <>
           {hasJustRegeneratedToken && (
             <Alert severity="success" sx={{ mb: 2 }}>
-              Successfully generated new configurations. Use the updated command
-              below to reconfigure your gateway.
+              {t("Successfully generated new configurations. Use the updated command below to reconfigure your gateway.")}
             </Alert>
           )}
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Run this command to create {getGatewayEnvFile()} with the required
-            environment variables:
+            {t("Run this command to create")} {getGatewayEnvFile()} {t("with the required environment variables:")}
           </Typography>
           <CommandField
             value={getConfigureGatewayDisplayCommand(registrationToken)}
@@ -127,10 +126,10 @@ export function ViewGatewayGetStarted({
             onCopy={() =>
               handleCopy(
                 getConfigureGatewayDisplayCommand(registrationToken),
-                "Configure command",
+                t("Configure command"),
               )
             }
-            copyLabel="Configure command"
+            copyLabel={t("Configure command")}
           />
         </>
       );
@@ -139,8 +138,8 @@ export function ViewGatewayGetStarted({
       <>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
           {isConfigured
-            ? "Regenerate a registration token to configure your gateway."
-            : "Generate a registration token to configure your gateway for the first time."}
+            ? t("Regenerate a registration token to configure your gateway.")
+            : t("Generate a registration token to configure your gateway for the first time.")}
         </Typography>
         <Button
           variant="outlined"
@@ -148,7 +147,7 @@ export function ViewGatewayGetStarted({
           onClick={onRegenerateToken}
           disabled={isRegeneratingToken}
         >
-          {isConfigured ? "Reconfigure" : "Configure"}
+          {isConfigured ? t("Reconfigure") : t("Configure")}
         </Button>
       </>
     );
@@ -158,70 +157,69 @@ export function ViewGatewayGetStarted({
     <Stack spacing={3}>
       <Box>
         <Typography variant="h6" sx={{ mb: 2 }}>
-          Prerequisites
+          {t("Prerequisites")}
         </Typography>
         <Stack component="ul" spacing={0.5} sx={{ pl: 3 }}>
           <Typography component="li" variant="body2" color="text.secondary">
-            cURL installed
+            {t("cURL installed")}
           </Typography>
           <Typography component="li" variant="body2" color="text.secondary">
-            unzip installed
+            {t("unzip installed")}
           </Typography>
           <Typography component="li" variant="body2" color="text.secondary">
-            Docker installed and running
+            {t("Docker installed and running")}
           </Typography>
         </Stack>
       </Box>
 
       <Box>
         <Typography variant="h6" sx={{ mb: 1 }} color="warning.main">
-          Step 1: Download the Gateway
+          {t("Step 1: Download the Gateway")}
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-          Run this command in your terminal to download the gateway:
+          {t("Run this command in your terminal to download the gateway:")}
         </Typography>
         <CommandField
           value={getSetupGatewayDisplayCommand()}
           multiline
           minRows={2}
           onCopy={() =>
-            handleCopy(getSetupGatewayDisplayCommand(), "Download command")
+            handleCopy(getSetupGatewayDisplayCommand(), t("Download command"))
           }
-          copyLabel="Download command"
+          copyLabel={t("Download command")}
         />
       </Box>
 
       <Box>
         <Typography variant="h6" sx={{ mb: 1 }} color="warning.main">
-          Step 2: Configure the Gateway
+          {t("Step 2: Configure the Gateway")}
         </Typography>
         {renderStep2()}
       </Box>
 
       <Box>
         <Typography variant="h6" sx={{ mb: 1 }} color="warning.main">
-          Step 3: Start the Gateway
+          {t("Step 3: Start the Gateway")}
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-          1. Navigate to the gateway folder.
+          {t("1. Navigate to the gateway folder.")}
         </Typography>
         <CommandField
           value={getStep3NavigateCommand()}
           onCopy={() =>
-            handleCopy(getStep3NavigateCommand(), "Navigate command")
+            handleCopy(getStep3NavigateCommand(), t("Navigate command"))
           }
-          copyLabel="Navigate command"
+          copyLabel={t("Navigate command")}
         />
         <Typography variant="body2" color="text.secondary" sx={{ my: 2 }}>
-          2. Run this command to start the gateway using the configs/keys.env
-          file created in Step 2:
+          {t("2. Run this command to start the gateway using the configs/keys.env file created in Step 2:")}
         </Typography>
         <CommandField
           value={getStartGatewayDisplayCommand()}
           onCopy={() =>
-            handleCopy(getStartGatewayDisplayCommand(), "Start command")
+            handleCopy(getStartGatewayDisplayCommand(), t("Start command"))
           }
-          copyLabel="Start command"
+          copyLabel={t("Start command")}
         />
       </Box>
     </Stack>
@@ -231,18 +229,18 @@ export function ViewGatewayGetStarted({
     <Stack spacing={3}>
       <Box>
         <Typography variant="h6" sx={{ mb: 2 }}>
-          Prerequisites
+          {t("Prerequisites")}
         </Typography>
         <Stack component="ul" spacing={0.5} sx={{ pl: 3 }}>
           <Typography component="li" variant="body2" color="text.secondary">
-            cURL installed
+            {t("cURL installed")}
           </Typography>
           <Typography component="li" variant="body2" color="text.secondary">
-            unzip installed
+            {t("unzip installed")}
           </Typography>
         </Stack>
         <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5, mb: 1 }}>
-          A Docker-compatible container runtime such as:
+          {t("A Docker-compatible container runtime such as:")}
         </Typography>
         <Stack component="ul" spacing={0.5} sx={{ pl: 3 }}>
           <Typography component="li" variant="body2" color="text.secondary">
@@ -259,7 +257,7 @@ export function ViewGatewayGetStarted({
           </Typography>
         </Stack>
         <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5, mb: 1.5 }}>
-          Ensure docker and docker compose commands are available.
+          {t("Ensure docker and docker compose commands are available.")}
         </Typography>
         <CommandField
           value="docker --version\ndocker compose version"
@@ -268,62 +266,61 @@ export function ViewGatewayGetStarted({
           onCopy={() =>
             handleCopy(
               "docker --version\ndocker compose version",
-              "Prerequisites command",
+              t("Prerequisites command"),
             )
           }
-          copyLabel="Prerequisites command"
+          copyLabel={t("Prerequisites command")}
         />
       </Box>
 
       <Box>
         <Typography variant="h6" sx={{ mb: 1 }} color="warning.main">
-          Step 1: Download the Gateway
+          {t("Step 1: Download the Gateway")}
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-          Run this command in your terminal to download the gateway:
+          {t("Run this command in your terminal to download the gateway:")}
         </Typography>
         <CommandField
           value={getSetupGatewayDisplayCommand()}
           multiline
           minRows={2}
           onCopy={() =>
-            handleCopy(getSetupGatewayDisplayCommand(), "Download command")
+            handleCopy(getSetupGatewayDisplayCommand(), t("Download command"))
           }
-          copyLabel="Download command"
+          copyLabel={t("Download command")}
         />
       </Box>
 
       <Box>
         <Typography variant="h6" sx={{ mb: 1 }} color="warning.main">
-          Step 2: Configure the Gateway
+          {t("Step 2: Configure the Gateway")}
         </Typography>
         {renderStep2()}
       </Box>
 
       <Box>
         <Typography variant="h6" sx={{ mb: 1 }} color="warning.main">
-          Step 3: Start the Gateway
+          {t("Step 3: Start the Gateway")}
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-          1. Navigate to the gateway folder.
+          {t("1. Navigate to the gateway folder.")}
         </Typography>
         <CommandField
           value={getStep3NavigateCommand()}
           onCopy={() =>
-            handleCopy(getStep3NavigateCommand(), "Navigate command")
+            handleCopy(getStep3NavigateCommand(), t("Navigate command"))
           }
-          copyLabel="Navigate command"
+          copyLabel={t("Navigate command")}
         />
         <Typography variant="body2" color="text.secondary" sx={{ my: 2 }}>
-          2. Run this command to start the gateway using the configs/keys.env
-          file created in Step 2:
+          {t("2. Run this command to start the gateway using the configs/keys.env file created in Step 2:")}
         </Typography>
         <CommandField
           value={getStartGatewayDisplayCommand()}
           onCopy={() =>
-            handleCopy(getStartGatewayDisplayCommand(), "Start command")
+            handleCopy(getStartGatewayDisplayCommand(), t("Start command"))
           }
-          copyLabel="Start command"
+          copyLabel={t("Start command")}
         />
       </Box>
     </Stack>
@@ -333,67 +330,66 @@ export function ViewGatewayGetStarted({
     <Stack spacing={3}>
       <Box>
         <Typography variant="h6" sx={{ mb: 2 }}>
-          Prerequisites
+          {t("Prerequisites")}
         </Typography>
         <Stack component="ul" spacing={0.5} sx={{ pl: 3 }}>
           <Typography component="li" variant="body2" color="text.secondary">
-            cURL installed
+            {t("cURL installed")}
           </Typography>
           <Typography component="li" variant="body2" color="text.secondary">
-            unzip installed
+            {t("unzip installed")}
           </Typography>
         </Stack>
       </Box>
 
       <Box>
         <Typography variant="h6" sx={{ mb: 1 }} color="warning.main">
-          Step 1: Download the Gateway
+          {t("Step 1: Download the Gateway")}
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-          Run this command in your terminal to download the gateway:
+          {t("Run this command in your terminal to download the gateway:")}
         </Typography>
         <CommandField
           value={getSetupGatewayDisplayCommand()}
           multiline
           minRows={2}
           onCopy={() =>
-            handleCopy(getSetupGatewayDisplayCommand(), "Download command")
+            handleCopy(getSetupGatewayDisplayCommand(), t("Download command"))
           }
-          copyLabel="Download command"
+          copyLabel={t("Download command")}
         />
       </Box>
 
       <Box>
         <Typography variant="h6" sx={{ mb: 1 }} color="warning.main">
-          Step 2: Configure the Gateway
+          {t("Step 2: Configure the Gateway")}
         </Typography>
         {renderStep2()}
       </Box>
 
       <Box>
         <Typography variant="h6" sx={{ mb: 1 }} color="warning.main">
-          Step 3: Start the Gateway
+          {t("Step 3: Start the Gateway")}
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-          1. Navigate to the gateway folder.
+          {t("1. Navigate to the gateway folder.")}
         </Typography>
         <CommandField
           value={getStep3NavigateCommand()}
           onCopy={() =>
-            handleCopy(getStep3NavigateCommand(), "Navigate command")
+            handleCopy(getStep3NavigateCommand(), t("Navigate command"))
           }
-          copyLabel="Navigate command"
+          copyLabel={t("Navigate command")}
         />
         <Typography variant="body2" color="text.secondary" sx={{ my: 2 }}>
-          2. Run this command to start the gateway using the configs/keys.env
-          file created in Step 2:
+          {t("2. Run this command to start the gateway using the configs/keys.env file created in Step 2:")}
         </Typography>
         <CommandField
           value={getStartGatewayDisplayCommand()}
           onCopy={() =>
-            handleCopy(getStartGatewayDisplayCommand(), "Start command")
+            handleCopy(getStartGatewayDisplayCommand(), t("Start command"))
           }
-          copyLabel="Start command"
+          copyLabel={t("Start command")}
         />
       </Box>
     </Stack>
@@ -403,14 +399,14 @@ export function ViewGatewayGetStarted({
     <Stack spacing={3}>
       <Box>
         <Typography variant="h6" sx={{ mb: 1 }}>
-          Prerequisites
+          {t("Prerequisites")}
         </Typography>
         <Stack component="ul" spacing={0.5} sx={{ pl: 3 }}>
           <Typography component="li" variant="body2" color="text.secondary">
-            cURL installed
+            {t("cURL installed")}
           </Typography>
           <Typography component="li" variant="body2" color="text.secondary">
-            unzip installed
+            {t("unzip installed")}
           </Typography>
           <Typography component="li" variant="body2" color="text.secondary">
             Kubernetes 1.32+
@@ -425,16 +421,15 @@ export function ViewGatewayGetStarted({
         {registrationToken ? (
           hasJustRegeneratedToken && (
             <Alert severity="success" sx={{ mb: 2 }}>
-              Successfully generated new configurations. Use the updated command
-              below to install the gateway chart.
+              {t("Successfully generated new configurations. Use the updated command below to install the gateway chart.")}
             </Alert>
           )
         ) : (
           <>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
               {isConfigured
-                ? "Regenerate a registration token to configure your gateway."
-                : "Generate a registration token to configure your gateway for the first time."}
+                ? t("Regenerate a registration token to configure your gateway.")
+                : t("Generate a registration token to configure your gateway for the first time.")}
             </Typography>
             <Button
               variant="outlined"
@@ -442,7 +437,7 @@ export function ViewGatewayGetStarted({
               onClick={onRegenerateToken}
               disabled={isRegeneratingToken}
             >
-              {isConfigured ? "Reconfigure" : "Configure"}
+              {isConfigured ? t("Reconfigure") : t("Configure")}
             </Button>
           </>
         )}
@@ -450,11 +445,10 @@ export function ViewGatewayGetStarted({
 
       <Box>
         <Typography variant="h6" color="warning.main">
-          Installing the Chart
+          {t("Installing the Chart")}
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-          Run this command to install the gateway chart with control plane
-          configurations:
+          {t("Run this command to install the gateway chart with control plane configurations:")}
         </Typography>
         <CommandField
           value={getK8sGatewayHelmCommand(registrationToken)}
@@ -463,10 +457,10 @@ export function ViewGatewayGetStarted({
           onCopy={() =>
             handleCopy(
               getK8sGatewayHelmCommand(registrationToken),
-              "Helm install command",
+              t("Helm install command"),
             )
           }
-          copyLabel="Helm install command"
+          copyLabel={t("Helm install command")}
         />
       </Box>
     </Stack>
@@ -476,13 +470,13 @@ export function ViewGatewayGetStarted({
     <Card variant="outlined">
       <CardContent sx={{ p: 3 }}>
         <Typography variant="h5" sx={{ mb: 3 }}>
-          Get Started
+          {t("Get Started")}
         </Typography>
 
         <Box sx={{ borderBottom: 1, borderColor: "divider", mb: 2 }}>
           <Tabs value={tabIndex} onChange={handleTabChange}>
-            <Tab label="Quick Start" />
-            <Tab label="Virtual Machine" icon={<Computer size={20} />} iconPosition="start" />
+            <Tab label={t("Quick Start")} />
+            <Tab label={t("Virtual Machine")} icon={<Computer size={20} />} iconPosition="start" />
             <Tab label="Docker" icon={<Server size={20} />} iconPosition="start" />
             <Tab label="Kubernetes" icon={<Cloud size={20} />} iconPosition="start" />
           </Tabs>

@@ -17,12 +17,12 @@
  */
 
 import { TestComponent } from './Test.Component';
-import type { PageMetadata } from '@agent-management-platform/types';
+import { t, type PageMetadata } from "@agent-management-platform/types";
 import { FlaskConical as ScienceOutlined } from '@wso2/oxygen-ui-icons-react';
 
 export const metaData: PageMetadata = {
-  title: 'Try It',
-  description: 'A page component for Try It',
+  title: t('Try It'),
+  description: t('A page component for Try It'),
   icon: ScienceOutlined,
   path: '/test',
   component: TestComponent,

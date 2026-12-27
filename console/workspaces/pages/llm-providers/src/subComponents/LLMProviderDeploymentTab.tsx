@@ -17,9 +17,10 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type {
-  LLMProviderResponse,
-  UpdateLLMProviderRequest,
+import {
+  t,
+  type LLMProviderResponse,
+  type UpdateLLMProviderRequest,
 } from "@agent-management-platform/types";
 import {
   EnvironmentGatewaySelector,
@@ -106,11 +107,11 @@ export function LLMProviderDeploymentTab({
         };
       }
       setStatus({
-        message: "Deployment updated successfully.",
+        message: t("Deployment updated successfully."),
         severity: "success",
       });
     } catch {
-      setStatus({ message: "Failed to update deployment.", severity: "error" });
+      setStatus({ message: t("Failed to update deployment."), severity: "error" });
     }
   }, [onUpdate, selectedGatewayIds]);
 
@@ -121,12 +122,12 @@ export function LLMProviderDeploymentTab({
       (providerData.gateways ?? []).length > 0;
     if (undeploysEverything) {
       addConfirmation({
-        title: "Undeploy from all gateways?",
-        description:
-          "This will undeploy the provider from all gateways. Invoke URLs " +
-          "will stop working.",
+        title: t("Undeploy from all gateways?"),
+        description: t(
+          "This will undeploy the provider from all gateways. Invoke URLs will stop working.",
+        ),
         confirmButtonColor: "error",
-        confirmButtonText: "Undeploy",
+        confirmButtonText: t("Undeploy"),
         onConfirm: () => void runUpdate(),
       });
       return;
@@ -176,14 +177,14 @@ export function LLMProviderDeploymentTab({
             onClick={handleDiscard}
             disabled={!isDirty || isUpdating}
           >
-            Discard
+            {t("Discard")}
           </Button>
           <Button
             variant="contained"
             onClick={handleSave}
             disabled={!isDirty || isUpdating || !isSelectionValid}
           >
-            {isUpdating ? "Saving..." : "Save"}
+            {isUpdating ? t("Saving...") : t("Save")}
           </Button>
         </Stack>
       </Stack>

@@ -28,6 +28,7 @@ import {
   useListAgentModelConfigs,
 } from "@agent-management-platform/api-client";
 import {
+  t,
   absoluteRouteMap,
   type BuildResponse,
 } from "@agent-management-platform/types";
@@ -43,39 +44,39 @@ const configureRoutes =
     .configure.children;
 
 const llmLabels: AgentConfigTableLabels = {
-  title: "LLM Configurations",
-  searchPlaceholder: "Search LLM configurations...",
-  addButtonLabel: "Add LLM Configuration",
-  emptyTitle: "No LLM configurations added yet",
+  title: t("LLM Configurations"),
+  searchPlaceholder: t("Search LLM configurations..."),
+  addButtonLabel: t("Add LLM Configuration"),
+  emptyTitle: t("No LLM configurations added yet"),
   emptyDescription:
-    "Click Add LLM Configuration to connect a service provider.",
-  errorTitle: "Failed to load LLM configurations",
-  errorFallback: "Failed to load LLM configurations. Please try again.",
-  searchEmptyTitle: "No LLM configurations match your search",
-  searchEmptyDescription: "Try adjusting your search keywords.",
-  removeTitle: "Remove LLM Configuration",
-  removeTooltip: "Remove LLM configuration",
+    t("Click Add LLM Configuration to connect a service provider."),
+  errorTitle: t("Failed to load LLM configurations"),
+  errorFallback: t("Failed to load LLM configurations. Please try again."),
+  searchEmptyTitle: t("No LLM configurations match your search"),
+  searchEmptyDescription: t("Try adjusting your search keywords."),
+  removeTitle: t("Remove LLM Configuration"),
+  removeTooltip: t("Remove LLM configuration"),
   removeConfirmation: () =>
-    "This will remove the LLM configuration and its environment variable mappings from the agent. The catalog service itself will not be affected.",
+    t("This will remove the LLM configuration and its environment variable mappings from the agent. The catalog service itself will not be affected."),
   removeAriaLabel: (config) =>
-    `Remove configuration ${config.name || config.uuid}`,
+    t("Remove configuration {value1}", { value1: config.name || config.uuid }),
 };
 
 const mcpLabels: AgentConfigTableLabels = {
-  title: "Tool Configurations",
-  searchPlaceholder: "Search by name or description...",
-  addButtonLabel: "Add Tool Configuration",
-  emptyTitle: "No tool configurations added yet",
-  emptyDescription: "Add tool configurations that this agent can use.",
-  errorTitle: "Failed to load tool configurations",
-  errorFallback: "Failed to load tool configurations. Please try again.",
-  searchEmptyTitle: "No tool configurations match your search criteria",
-  searchEmptyDescription: "Try adjusting your search keywords.",
-  removeTitle: "Remove Tool Configuration",
-  removeTooltip: "Remove tool configuration",
+  title: t("Tool Configurations"),
+  searchPlaceholder: t("Search by name or description..."),
+  addButtonLabel: t("Add Tool Configuration"),
+  emptyTitle: t("No tool configurations added yet"),
+  emptyDescription: t("Add tool configurations that this agent can use."),
+  errorTitle: t("Failed to load tool configurations"),
+  errorFallback: t("Failed to load tool configurations. Please try again."),
+  searchEmptyTitle: t("No tool configurations match your search criteria"),
+  searchEmptyDescription: t("Try adjusting your search keywords."),
+  removeTitle: t("Remove Tool Configuration"),
+  removeTooltip: t("Remove tool configuration"),
   removeConfirmation: (config) =>
-    `Are you sure you want to remove "${config.name}" from this agent?`,
-  removeAriaLabel: (config) => `Remove ${config.name}`,
+    t("Are you sure you want to remove \"{value1}\" from this agent?", { value1: config.name }),
+  removeAriaLabel: (config) => t("Remove {value1}", { value1: config.name }),
 };
 
 // A build only yields a runnable image in these two states; the API reports
@@ -84,7 +85,7 @@ const isBuildComplete = (build: BuildResponse) =>
   build.status === "Completed" || build.status === "Succeeded";
 
 const NO_COMPLETED_BUILD_REASON =
-  "Complete a build for this agent before adding configurations.";
+  t("Complete a build for this agent before adding configurations.");
 
 type TabPanelProps = {
   value: number;
@@ -228,7 +229,7 @@ export const ConfigureComponent: React.FC = () => {
       : "#";
 
   return (
-    <PageLayout title="Configure Agent" disableIcon>
+    <PageLayout title={t("Configure Agent")} disableIcon>
       <Card variant="outlined">
         <Tabs
           value={tabIndex}

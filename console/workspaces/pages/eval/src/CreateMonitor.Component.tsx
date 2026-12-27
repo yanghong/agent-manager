@@ -19,6 +19,7 @@
 import React, { useCallback, useMemo } from "react";
 import { generatePath, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
+  t,
   absoluteRouteMap,
   type CreateMonitorRequest,
 } from "@agent-management-platform/types";
@@ -113,10 +114,10 @@ export const CreateMonitorComponent: React.FC = () => {
   }, [duplicateFrom, sourceMonitor, defaultTimeRange, envId]);
 
   const missingParamsMessage = useMemo(() => {
-    if (!orgId) return "Organization is required to create a monitor.";
-    if (!projectId) return "Project context is required.";
-    if (!agentId) return "Select an agent before creating a monitor.";
-    if (!envId) return "Select an environment before creating a monitor.";
+    if (!orgId) return t("Organization is required to create a monitor.");
+    if (!projectId) return t("Project context is required.");
+    if (!agentId) return t("Select an agent before creating a monitor.");
+    if (!envId) return t("Select an environment before creating a monitor.");
     return null;
   }, [agentId, orgId, projectId, envId]);
 
@@ -177,19 +178,19 @@ export const CreateMonitorComponent: React.FC = () => {
   );
 
   const title = duplicateFrom && sourceMonitor
-    ? `Duplicate "${sourceMonitor.displayName}"`
-    : "Create Monitor";
+    ? t("Duplicate \"{value1}\"", { value1: sourceMonitor.displayName })
+    : t("Create Monitor");
 
   const description = duplicateFrom && sourceMonitor
-    ? `Pre-filled from "${sourceMonitor.displayName}". Make your changes and submit to create a new monitor.`
+    ? t("Pre-filled from \"{value1}\". Make your changes and submit to create a new monitor.", { value1: sourceMonitor.displayName })
     : undefined;
 
   if (duplicateFrom && isLoadingSource) {
     return (
       <PageLayout
-        title="Create Monitor"
+        title={t("Create Monitor")}
         disableIcon
-        backLabel="Back to Monitors"
+        backLabel={t("Back to Monitors")}
         backHref={backHref}
       >
         <Stack spacing={3}>
@@ -203,9 +204,9 @@ export const CreateMonitorComponent: React.FC = () => {
   if (duplicateFrom && sourceError) {
     return (
       <PageLayout
-        title="Create Monitor"
+        title={t("Create Monitor")}
         disableIcon
-        backLabel="Back to Monitors"
+        backLabel={t("Back to Monitors")}
         backHref={backHref}
       >
         <Alert severity="error">{getErrorMessage(sourceError)}</Alert>
@@ -218,7 +219,7 @@ export const CreateMonitorComponent: React.FC = () => {
       title={title}
       description={description}
       backHref={backHref}
-      submitLabel="Create Monitor"
+      submitLabel={t("Create Monitor")}
       initialValues={initialValues}
       onSubmit={handleCreateMonitor}
       isSubmitting={isPending}

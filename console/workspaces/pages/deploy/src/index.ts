@@ -17,12 +17,12 @@
  */
 
 import { DeployComponent } from './Deploy.Component';
-import type { PageMetadata } from '@agent-management-platform/types';
+import { t, type PageMetadata } from "@agent-management-platform/types";
 import { Rocket as RocketLaunchOutlined } from '@wso2/oxygen-ui-icons-react';
 
 export const metaData: PageMetadata = {
-  title: 'Deploy',
-  description: 'A page component for Deploy',
+  title: t('Deploy'),
+  description: t('A page component for Deploy'),
   icon: RocketLaunchOutlined,
   path: '/deploy',
   component: DeployComponent,

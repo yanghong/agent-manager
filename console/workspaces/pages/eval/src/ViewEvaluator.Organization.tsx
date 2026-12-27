@@ -19,6 +19,7 @@
 import React, { useCallback, useRef, useState, useEffect } from "react";
 import { generatePath, useLocation, useParams } from "react-router-dom";
 import {
+  t,
   absoluteRouteMap,
   type EvaluatorConfigParam,
   type EvaluatorLevel,
@@ -252,7 +253,7 @@ function validateFieldReferences(
 
     markers.push({
       severity: monaco.MarkerSeverity.Warning,
-      message: `Unknown field '${match[1]}' on ${rootVar}`,
+      message: t("Unknown field '{value1}' on {value2}", { value1: match[1], value2: rootVar }),
       startLineNumber: startPos.lineNumber,
       startColumn: startPos.column,
       endLineNumber: endPos.lineNumber,
@@ -354,7 +355,7 @@ function ConfigSchemaTable({
   return (
     <Box>
       <Typography variant="subtitle2" gutterBottom>
-        Configuration Parameters
+        {t("Configuration Parameters")}
       </Typography>
       <TableContainer
         sx={{ border: 1, borderColor: "divider", borderRadius: 1 }}
@@ -362,11 +363,11 @@ function ConfigSchemaTable({
         <Table size="small">
           <TableHead>
             <TableRow>
-              <TableCell>Parameter</TableCell>
-              <TableCell>Type</TableCell>
-              <TableCell>Description</TableCell>
-              <TableCell>Default</TableCell>
-              <TableCell>Required</TableCell>
+              <TableCell>{t("Parameter")}</TableCell>
+              <TableCell>{t("Type")}</TableCell>
+              <TableCell>{t("Description")}</TableCell>
+              <TableCell>{t("Default")}</TableCell>
+              <TableCell>{t("Required")}</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -384,7 +385,7 @@ function ConfigSchemaTable({
                     {formatDefault(param.default)}
                   </Typography>
                 </TableCell>
-                <TableCell>{param.required ? "Yes" : "No"}</TableCell>
+                <TableCell>{param.required ? t("Yes") : t("No")}</TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -418,12 +419,12 @@ function EditableConfigParams({
       <Stack direction="row" justifyContent="space-between" alignItems="center">
         <Box>
           <Typography variant="subtitle2" gutterBottom>
-            Configuration Parameters
+            {t("Configuration Parameters")}
           </Typography>
           <Typography variant="caption" color="text.secondary">
             {evaluatorType === "code"
-              ? "Params are available in your function via Param() defaults (e.g. threshold: float = Param(default=0.5))."
-              : "Params are available as {key} placeholders in your prompt template."}
+              ? t("Params are available in your function via Param() defaults (e.g. threshold: float = Param(default=0.5)).")
+              : t("Params are available as {key} placeholders in your prompt template.")}
           </Typography>
         </Box>
         <Button
@@ -431,7 +432,7 @@ function EditableConfigParams({
           variant="outlined"
           onClick={() => onChange([...configSchema, emptyParam()])}
         >
-          Add Param
+          {t("Add Param")}
         </Button>
       </Stack>
 
@@ -455,7 +456,7 @@ function EditableConfigParams({
                 useFlexGap
               >
                 <TextField
-                  placeholder="Key"
+                  placeholder={t("Key")}
                   size="small"
                   value={param.key}
                   onChange={(e) => updateParam(idx, { key: e.target.value })}
@@ -464,7 +465,7 @@ function EditableConfigParams({
                 />
                 <TextField
                   select
-                  placeholder="Type"
+                  placeholder={t("Type")}
                   size="small"
                   value={param.type}
                   onChange={(e) =>
@@ -477,14 +478,14 @@ function EditableConfigParams({
                   }
                   sx={{ flex: 1, minWidth: 80 }}
                 >
-                  {PARAM_TYPES.map((t) => (
-                    <MenuItem key={t} value={t}>
-                      {t}
+                  {PARAM_TYPES.map((paramType) => (
+                    <MenuItem key={paramType} value={paramType}>
+                      {paramType}
                     </MenuItem>
                   ))}
                 </TextField>
                 <TextField
-                  placeholder="Default"
+                  placeholder={t("Default")}
                   size="small"
                   value={
                     param.default !== undefined ? String(param.default) : ""
@@ -498,7 +499,7 @@ function EditableConfigParams({
                   sx={{ flex: 1.5, minWidth: 100 }}
                 />
                 <TextField
-                  placeholder="Description"
+                  placeholder={t("Description")}
                   size="small"
                   value={param.description}
                   onChange={(e) =>
@@ -516,7 +517,7 @@ function EditableConfigParams({
                       }
                     />
                   }
-                  label="Required"
+                  label={t("Required")}
                   sx={{ flexShrink: 0, mr: 0 }}
                 />
                 <IconButton size="small" onClick={() => removeParam(idx)}>
@@ -527,7 +528,7 @@ function EditableConfigParams({
               {(param.type === "integer" || param.type === "float") && (
                 <Stack direction="row" spacing={1}>
                   <TextField
-                    placeholder="Min"
+                    placeholder={t("Min")}
                     size="small"
                     type="number"
                     value={param.min !== undefined ? param.min : ""}
@@ -542,7 +543,7 @@ function EditableConfigParams({
                     sx={{ flex: 1 }}
                   />
                   <TextField
-                    placeholder="Max"
+                    placeholder={t("Max")}
                     size="small"
                     type="number"
                     value={param.max !== undefined ? param.max : ""}
@@ -826,7 +827,7 @@ export const ViewEvaluatorOrganization: React.FC = () => {
 
   if (isLoading) {
     return (
-      <PageLayout title="Evaluator" disableIcon>
+      <PageLayout title={t("Evaluator")} disableIcon>
         <Stack spacing={2}>
           <Skeleton variant="rounded" height={40} />
           <Skeleton variant="rounded" height={200} />
@@ -838,13 +839,13 @@ export const ViewEvaluatorOrganization: React.FC = () => {
   if (fetchError) {
     return (
       <PageLayout
-        title="Evaluator"
+        title={t("Evaluator")}
         backHref={backHref}
-        backLabel="Back to Evaluators"
+        backLabel={t("Back to Evaluators")}
         disableIcon
       >
         <Alert severity="error">
-          Failed to load evaluator. Please try again.
+          {t("Failed to load evaluator. Please try again.")}
         </Alert>
       </PageLayout>
     );
@@ -853,18 +854,18 @@ export const ViewEvaluatorOrganization: React.FC = () => {
   if (!evaluator) {
     return (
       <PageLayout
-        title="Evaluator"
+        title={t("Evaluator")}
         backHref={backHref}
-        backLabel="Back to Evaluators"
+        backLabel={t("Back to Evaluators")}
         disableIcon
       >
-        <Typography>Evaluator not found.</Typography>
+        <Typography>{t("Evaluator not found.")}</Typography>
       </PageLayout>
     );
   }
 
   const isLLMJudge = evaluator.type === "llm_judge";
-  const sourceLabel = isLLMJudge ? "Prompt Template" : "Source Code";
+  const sourceLabel = isLLMJudge ? t("Prompt Template") : t("Source Code");
   const editorLanguage = isLLMJudge ? LLM_JUDGE_LANG : "python";
 
   const editorTheme = isEditing
@@ -880,23 +881,23 @@ export const ViewEvaluatorOrganization: React.FC = () => {
 
   return (
     <PageLayout
-      title={isEditing ? "Edit Evaluator" : evaluator.displayName}
+      title={isEditing ? t("Edit Evaluator") : evaluator.displayName}
       description={!isEditing ? evaluator.description : undefined}
       backHref={backHref}
-      backLabel="Back to Evaluators"
+      backLabel={t("Back to Evaluators")}
       disableIcon
       titleTail={
         !isEditing ? (
           <Stack direction="row" spacing={1} alignItems="center" sx={{ ml: 1 }}>
             <Chip
-              label={evaluator.isBuiltin ? "Built-in" : "Custom"}
+              label={evaluator.isBuiltin ? t("Built-in") : t("Custom")}
               size="small"
               variant="outlined"
               color={evaluator.isBuiltin ? "default" : "info"}
             />
             {evaluator.type && (
               <Chip
-                label={isLLMJudge ? "LLM Judge" : "Code"}
+                label={isLLMJudge ? t("LLM Judge") : t("Code")}
                 variant="outlined"
                 size="small"
               />
@@ -921,7 +922,7 @@ export const ViewEvaluatorOrganization: React.FC = () => {
               startIcon={<Edit size={16} />}
               onClick={handleStartEdit}
             >
-              Edit Evaluator
+              {t("Edit Evaluator")}
             </Button>
           )}
           {isEditing && (
@@ -932,14 +933,14 @@ export const ViewEvaluatorOrganization: React.FC = () => {
                 onClick={handleCancelEdit}
                 disabled={isSaving}
               >
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button
                 variant="contained"
                 onClick={handleSave}
                 disabled={isSaving || !editValues.displayName.trim()}
               >
-                {isSaving ? "Saving..." : "Save"}
+                {isSaving ? t("Saving...") : t("Save")}
               </Button>
             </>
           )}
@@ -951,7 +952,7 @@ export const ViewEvaluatorOrganization: React.FC = () => {
           <Alert severity="error">
             {saveError instanceof Error
               ? saveError.message
-              : "Failed to save. Please try again."}
+              : t("Failed to save. Please try again.")}
           </Alert>
         )}
 
@@ -959,14 +960,14 @@ export const ViewEvaluatorOrganization: React.FC = () => {
         {isEditing && (
           <Stack direction="row" spacing={1} flexWrap="wrap">
             <Chip
-              label={evaluator.isBuiltin ? "Built-in" : "Custom"}
+              label={evaluator.isBuiltin ? t("Built-in") : t("Custom")}
               size="small"
               variant="outlined"
               color={evaluator.isBuiltin ? "default" : "info"}
             />
             {evaluator.type && (
               <Chip
-                label={isLLMJudge ? "LLM Judge" : "Code"}
+                label={isLLMJudge ? t("LLM Judge") : t("Code")}
                 variant="outlined"
                 size="small"
               />
@@ -987,10 +988,10 @@ export const ViewEvaluatorOrganization: React.FC = () => {
         {isEditing && (
           <Box>
             <Typography variant="subtitle2" gutterBottom>
-              Name
+              {t("Name")}
             </Typography>
             <TextField
-              placeholder="Enter evaluator name"
+              placeholder={t("Enter evaluator name")}
               value={editValues.displayName}
               onChange={(e) =>
                 setEditValues((prev) => ({
@@ -1000,7 +1001,7 @@ export const ViewEvaluatorOrganization: React.FC = () => {
               }
               error={!editValues.displayName.trim()}
               helperText={
-                !editValues.displayName.trim() ? "Name is required" : undefined
+                !editValues.displayName.trim() ? t("Name is required") : undefined
               }
               fullWidth
               required
@@ -1012,10 +1013,10 @@ export const ViewEvaluatorOrganization: React.FC = () => {
         {isEditing ? (
           <Box>
             <Typography variant="subtitle2" gutterBottom>
-              Description
+              {t("Description")}
             </Typography>
             <TextField
-              placeholder="Describe what this evaluator checks"
+              placeholder={t("Describe what this evaluator checks")}
               value={editValues.description}
               onChange={(e) =>
                 setEditValues((prev) => ({
@@ -1032,7 +1033,7 @@ export const ViewEvaluatorOrganization: React.FC = () => {
 
         {/* Source code / prompt */}
         {source && (
-          <SectionErrorBoundary fallbackMessage="The code editor failed to load. Click Retry to try again.">
+          <SectionErrorBoundary fallbackMessage={t("The code editor failed to load. Click Retry to try again.")}>
             <Box>
               <Typography variant="subtitle2" gutterBottom>
                 {sourceLabel}
@@ -1093,7 +1094,7 @@ export const ViewEvaluatorOrganization: React.FC = () => {
         {isEditing ? (
           <Box>
             <Typography variant="subtitle2" gutterBottom>
-              Tags
+              {t("Tags")}
             </Typography>
             <Autocomplete
               multiple
@@ -1117,7 +1118,7 @@ export const ViewEvaluatorOrganization: React.FC = () => {
                 ))
               }
               renderInput={(params) => (
-                <TextField {...params} placeholder="Add tags and press Enter" />
+                <TextField {...params} placeholder={t("Add tags and press Enter")} />
               )}
             />
           </Box>
@@ -1125,7 +1126,7 @@ export const ViewEvaluatorOrganization: React.FC = () => {
           tags.length > 0 && (
             <Box>
               <Typography variant="subtitle2" gutterBottom>
-                Tags
+                {t("Tags")}
               </Typography>
               <Stack direction="row" spacing={1} flexWrap="wrap">
                 {tags.map((tag) => (
@@ -1137,7 +1138,7 @@ export const ViewEvaluatorOrganization: React.FC = () => {
         )}
 
         {/* Config schema */}
-        <SectionErrorBoundary fallbackMessage="Config parameters section failed to render. Click Retry to try again.">
+        <SectionErrorBoundary fallbackMessage={t("Config parameters section failed to render. Click Retry to try again.")}>
           {isEditing ? (
             <EditableConfigParams
               configSchema={editValues.configSchema}

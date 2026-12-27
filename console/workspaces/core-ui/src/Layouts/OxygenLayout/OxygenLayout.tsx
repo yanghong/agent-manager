@@ -16,9 +16,10 @@
  * under the License.
  */
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AppShell,
+  Button,
   Header,
   Footer,
   ColorSchemeToggle,
@@ -29,7 +30,7 @@ import { Settings } from "@wso2/oxygen-ui-icons-react";
 import { ProfileDrawer } from "./ProfileDrawer";
 import { useAuthHooks } from "@agent-management-platform/auth";
 import { Logo, useExternalComponentModules } from "@agent-management-platform/views";
-import { globalConfig, absoluteRouteMap } from "@agent-management-platform/types";
+import { globalConfig, absoluteRouteMap, t, getConsoleLocale, setConsoleLocale } from "@agent-management-platform/types";
 import { LeftNavigation, combineNavItems, flattenWithChildren } from "./LeftNavigation";
 import { useNavigationItems } from "./navigationItems";
 import { TopNavigation } from "./TopNavigation";
@@ -75,6 +76,19 @@ export function OxygenLayout() {
     return flattenedItems.find((item) => item.isActive)?.label ?? "";
   }, [mainItems, groupedItems]);
 
+  // Switching languages reinitializes module-level UI definitions. Never persist form values.
+  const edited = useRef(false);
+  useEffect(() => {
+    const markEdited = () => { edited.current = true; };
+    document.addEventListener("input", markEdited, true);
+    return () => document.removeEventListener("input", markEdited, true);
+  }, []);
+
+  const handleLanguageChange = () => {
+    if (edited.current && !window.confirm(t("Switching languages reloads this page. Unsaved input and chat history may be lost. Continue?"))) return;
+    setConsoleLocale(getConsoleLocale() === "zh-CN" ? "en-US" : "zh-CN");
+  };
+
   const handleLogout = async () => {
     await logout();
   };
@@ -114,6 +128,16 @@ export function OxygenLayout() {
             ))
             }
             <Header.Actions>
+              <Button
+                size="small"
+                color="inherit"
+                lang={getConsoleLocale() === "zh-CN" ? "en" : "zh-CN"}
+                aria-label={getConsoleLocale() === "zh-CN" ? "Switch to English" : "切换到简体中文"}
+                onClick={handleLanguageChange}
+                sx={{ textTransform: "none", whiteSpace: "nowrap" }}
+              >
+                {getConsoleLocale() === "zh-CN" ? "English" : "简体中文"}
+              </Button>
               <ColorSchemeToggle />
               <UserMenu>
                 <UserMenu.Trigger name={user.primaryLine} />
@@ -122,11 +146,11 @@ export function OxygenLayout() {
                 {orgId && (
                   <UserMenu.Item
                     icon={<Settings />}
-                    label="Profile Settings"
+                    label={t("Profile Settings")}
                     onClick={() => setProfileOpen(true)}
                   />
                 )}
-                <UserMenu.Logout onClick={handleLogout} />
+                <UserMenu.Logout label={t("Logout")} onClick={handleLogout} />
               </UserMenu>
             </Header.Actions>
           </Header>
@@ -179,13 +203,13 @@ export function OxygenLayout() {
             }
 
             {globalConfig.docsUrl && (
-              <Footer.Link href={globalConfig.docsUrl + "/get-started/what-is-amp/"} target="_blank" rel="noopener noreferrer">Documentation</Footer.Link>
+              <Footer.Link href={globalConfig.docsUrl + "/get-started/what-is-amp/"} target="_blank" rel="noopener noreferrer">{t("Documentation")}</Footer.Link>
             )}
             {globalConfig.footerLinks?.termsOfUseUrl && (
-              <Footer.Link href={globalConfig.footerLinks.termsOfUseUrl} target="_blank" rel="noopener noreferrer">Terms & Conditions</Footer.Link>
+              <Footer.Link href={globalConfig.footerLinks.termsOfUseUrl} target="_blank" rel="noopener noreferrer">{t("Terms & Conditions")}</Footer.Link>
             )}
             {globalConfig.footerLinks?.privacyPolicyUrl && (
-              <Footer.Link href={globalConfig.footerLinks.privacyPolicyUrl} target="_blank" rel="noopener noreferrer">Privacy Policy</Footer.Link>
+              <Footer.Link href={globalConfig.footerLinks.privacyPolicyUrl} target="_blank" rel="noopener noreferrer">{t("Privacy Policy")}</Footer.Link>
             )}
           </Footer>
         </AppShell.Footer>

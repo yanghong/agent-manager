@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import React, { useMemo, useRef, useState } from "react";
 import {
   Alert,
@@ -356,7 +357,7 @@ export const AccessControlPanel: React.FC<AccessControlPanelProps> = ({
           }}
         >
           <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-            <Typography variant="body1">Mode</Typography>
+            <Typography variant="body1">{t("Mode")}</Typography>
             <ToggleButtonGroup
               size="small"
               value={mode}
@@ -368,7 +369,7 @@ export const AccessControlPanel: React.FC<AccessControlPanelProps> = ({
                 value="allow"
                 sx={{ textTransform: "none" }}
               >
-                Allow all
+                {t("Allow all")}
                 <Tooltip arrow title={ALLOW_TOOLTIP}>
                   <IconButton size="small">
                     <HelpCircle size={16} />
@@ -380,7 +381,7 @@ export const AccessControlPanel: React.FC<AccessControlPanelProps> = ({
                 value="deny"
                 sx={{ textTransform: "none" }}
               >
-                Deny all
+                {t("Deny all")}
                 <Tooltip arrow title={DENY_TOOLTIP}>
                   <IconButton size="small">
                     <HelpCircle size={16} />
@@ -399,7 +400,7 @@ export const AccessControlPanel: React.FC<AccessControlPanelProps> = ({
                 onClick={handleUploadClick}
                 disabled={isSaving}
               >
-                Import from specification
+                {t("Import from specification")}
               </Button>
               <input
                 ref={fileInputRef}
@@ -431,12 +432,12 @@ export const AccessControlPanel: React.FC<AccessControlPanelProps> = ({
           >
             <Form.Section>
               <Form.Header>
-                {mode === "allow" ? "Allowed Resources" : "Denied Resources"}
+                {mode === "allow" ? t("Allowed Resources") : t("Denied Resources")}
               </Form.Header>
               <Form.Stack spacing={1.5} height="calc(100vh - 620px)">
                 <TextField
                   size="small"
-                  placeholder="Search resources"
+                  placeholder={t("Search resources")}
                   value={availableSearch}
                   fullWidth
                   onChange={(e) => setAvailableSearch(e.target.value)}
@@ -464,7 +465,7 @@ export const AccessControlPanel: React.FC<AccessControlPanelProps> = ({
             }}
           >
             <Stack spacing={1}>
-              <Tooltip title="Move all to exceptions" arrow>
+              <Tooltip title={t("Move all to exceptions")} arrow>
                 <span>
                   <IconButton
                     size="small"
@@ -476,7 +477,7 @@ export const AccessControlPanel: React.FC<AccessControlPanelProps> = ({
                   </IconButton>
                 </span>
               </Tooltip>
-              <Tooltip title="Move selected to exceptions" arrow>
+              <Tooltip title={t("Move selected to exceptions")} arrow>
                 <span>
                   <IconButton
                     size="small"
@@ -488,7 +489,7 @@ export const AccessControlPanel: React.FC<AccessControlPanelProps> = ({
                   </IconButton>
                 </span>
               </Tooltip>
-              <Tooltip title="Move selected to available" arrow>
+              <Tooltip title={t("Move selected to available")} arrow>
                 <span>
                   <IconButton
                     size="small"
@@ -500,7 +501,7 @@ export const AccessControlPanel: React.FC<AccessControlPanelProps> = ({
                   </IconButton>
                 </span>
               </Tooltip>
-              <Tooltip title="Move all to available" arrow>
+              <Tooltip title={t("Move all to available")} arrow>
                 <span>
                   <IconButton
                     size="small"
@@ -517,12 +518,12 @@ export const AccessControlPanel: React.FC<AccessControlPanelProps> = ({
 
           <Form.Section>
             <Form.Header>
-              {mode === "allow" ? "Denied Resources" : "Allowed Resources"}
+              {mode === "allow" ? t("Denied Resources") : t("Allowed Resources")}
             </Form.Header>
             <Form.Stack spacing={1.5} height="calc(100vh - 620px)">
               <TextField
                 size="small"
-                placeholder="Search resources"
+                placeholder={t("Search resources")}
                 value={exceptionSearch}
                 fullWidth
                 onChange={(e) => setExceptionSearch(e.target.value)}
@@ -559,14 +560,14 @@ export const AccessControlPanel: React.FC<AccessControlPanelProps> = ({
               onClick={onDiscard}
               disabled={!isDirty || isSaving}
             >
-              Discard
+              {t("Discard")}
             </Button>
             <Button
               variant="contained"
               onClick={onSave}
               disabled={!isDirty || isSaving}
             >
-              {isSaving ? "Saving..." : "Save"}
+              {isSaving ? t("Saving...") : t("Save")}
             </Button>
           </Stack>
         </Stack>
@@ -578,21 +579,21 @@ export const AccessControlPanel: React.FC<AccessControlPanelProps> = ({
         maxWidth="sm"
         fullWidth
       >
-        <DialogTitle>Confirm Resource Mode Change</DialogTitle>
+        <DialogTitle>{t("Confirm Resource Mode Change")}</DialogTitle>
         <DialogContent>
           <DialogContentText>
-            Change resource mode from {mode === "allow" ? "Allow all" : "Deny all"} to{" "}
-            {pendingMode === "allow" ? "Allow all" : "Deny all"}?
+            {t("Change resource mode from")} {mode === "allow" ? t("Allow all") : t("Deny all")} {t("to")}{" "}
+            {pendingMode === "allow" ? t("Allow all") : t("Deny all")}?
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button onClick={handleCancelModeChange}>Cancel</Button>
+          <Button onClick={handleCancelModeChange}>{t("Cancel")}</Button>
           <Button
             variant="contained"
             onClick={handleApplyModeChange}
             disabled={!pendingMode || isSaving}
           >
-            Apply
+            {t("Apply")}
           </Button>
         </DialogActions>
       </Dialog>

@@ -28,6 +28,7 @@ import {
 } from "@wso2/oxygen-ui";
 import { Info } from "@wso2/oxygen-ui-icons-react";
 import {
+  t,
   AmpAttributes,
   PromptMessage,
   ToolData,
@@ -115,7 +116,7 @@ const MessageList = memo(function MessageList({
         <Card variant="outlined" sx={{ bgcolor: "action.hover" }}>
           <CardContent>
             <Typography variant="body2" color="text.secondary">
-              No data available
+              {t("No data available")}
             </Typography>
           </CardContent>
         </Card>
@@ -286,9 +287,9 @@ export function Overview({ ampAttributes }: OverviewProps) {
   if (!hasContent && !name) {
     return (
       <NoDataFound
-        message="Failed to extract span details"
+        message={t("Failed to extract span details")}
         iconElement={Info}
-        subtitle="Try selecting a different span"
+        subtitle={t("Try selecting a different span")}
         disableBackground
       />
     );
@@ -298,7 +299,7 @@ export function Overview({ ampAttributes }: OverviewProps) {
     <Stack spacing={3}>
       {name && (
         <Stack>
-          <Typography variant="h6">Name</Typography>
+          <Typography variant="h6">{t("Name")}</Typography>
           <Card variant="outlined">
             <CardContent>
               <Typography variant="body2">{name}</Typography>
@@ -309,7 +310,7 @@ export function Overview({ ampAttributes }: OverviewProps) {
 
       {taskDescription && (
         <Stack>
-          <Typography variant="h6">Description</Typography>
+          <Typography variant="h6">{t("Description")}</Typography>
           <Card variant="outlined">
             <CardContent>
               <Typography
@@ -328,7 +329,7 @@ export function Overview({ ampAttributes }: OverviewProps) {
 
       {systemPrompt && (
         <Stack>
-          <Typography variant="h6">System Prompt</Typography>
+          <Typography variant="h6">{t("System Prompt")}</Typography>
           <Card variant="outlined">
             <CardContent>
               <Typography
@@ -346,14 +347,14 @@ export function Overview({ ampAttributes }: OverviewProps) {
       )}
 
       <MessageList
-        title="Input Messages"
+        title={t("Input Messages")}
         messages={inputMessages}
         getRoleColor={getRoleColor}
         data-testid="input-messages"
         showEmptyMessage={false}
       />
       <MessageList
-        title="Output Messages"
+        title={t("Output Messages")}
         messages={outputMessages}
         getRoleColor={getRoleColor}
         data-testid="output-messages"

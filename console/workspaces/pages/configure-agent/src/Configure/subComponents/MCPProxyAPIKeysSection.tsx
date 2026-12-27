@@ -15,6 +15,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import {
   useCreateMCPConfigAPIKey,
   useListMCPConfigAPIKeys,
@@ -92,14 +93,14 @@ export function MCPProxyAPIKeysSection({
   return (
     <SingleAPIKeyManager
       scopeKey={`${configId ?? ""}:${envName ?? ""}`}
-      description="Generate an API key to authenticate this agent's requests to the MCP server through the gateway. Only one key can exist per configuration."
+      description={t("Generate an API key to authenticate this agent's requests to the MCP server through the gateway. Only one key can exist per configuration.")}
       apiKey={apiKey}
       isLoading={isLoading}
       isError={isError}
       isGenerating={isCreating}
       isRegenerating={isRotating}
       isDeleting={isRevoking}
-      emptyDescription="Generate an API key to authenticate requests to this MCP server."
+      emptyDescription={t("Generate an API key to authenticate requests to this MCP server.")}
       onGenerate={handleGenerate}
       onRegenerate={handleRegenerate}
       onDelete={handleDelete}

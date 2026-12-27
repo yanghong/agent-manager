@@ -20,10 +20,11 @@ import {
   useMCPPoliciesCatalog,
   type MCPPolicyDefinition,
 } from "@agent-management-platform/api-client";
-import type {
-  MCPEndpointConfig,
-  MCPProxy,
-  MCPProxyPolicy,
+import {
+  t,
+  type MCPEndpointConfig,
+  type MCPProxy,
+  type MCPProxyPolicy,
 } from "@agent-management-platform/types";
 import {
   PolicyListSection,
@@ -158,20 +159,20 @@ export function MCPProxyPoliciesTab({
       getPolicyDefinitionVersion={(policy) =>
         (policy as MCPPolicyDefinition).policyHubVersion ?? policy.version
       }
-      title="Policies"
-      description="Add policies to this server and drag to change their execution order."
-      addButtonLabel="Add Policy"
-      drawerAddTitle="Add Policy"
-      drawerEditTitle="Edit Policy"
-      drawerAddSubtitle="Choose a policy to configure advanced options."
-      drawerEditSubtitle="Update the policy configuration."
+      title={t("Policies")}
+      description={t("Add policies to this server and drag to change their execution order.")}
+      addButtonLabel={t("Add Policy")}
+      drawerAddTitle={t("Add Policy")}
+      drawerEditTitle={t("Edit Policy")}
+      drawerAddSubtitle={t("Choose a policy to configure advanced options.")}
+      drawerEditSubtitle={t("Update the policy configuration.")}
       policyNoun="policy"
-      loadingLabel="Loading policies..."
-      searchPlaceholder="Search policies..."
-      catalogErrorLabel="Failed to load policies."
-      emptySearchTitle="No policies match your search"
-      emptyCatalogTitle="No policies available"
-      emptyCatalogDescription="No MCP policies reported by the active gateway are available in the policy hub."
+      loadingLabel={t("Loading policies...")}
+      searchPlaceholder={t("Search policies...")}
+      catalogErrorLabel={t("Failed to load policies.")}
+      emptySearchTitle={t("No policies match your search")}
+      emptyCatalogTitle={t("No policies available")}
+      emptyCatalogDescription={t("No MCP policies reported by the active gateway are available in the policy hub.")}
     />
   );
 }

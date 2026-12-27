@@ -16,7 +16,7 @@
  * under the License.
  */
 
-import { globalConfig } from '@agent-management-platform/types';
+import { t, globalConfig } from '@agent-management-platform/types';
 import { Box, Button, Skeleton } from "@wso2/oxygen-ui";
 import { Settings } from "@wso2/oxygen-ui-icons-react";
 import { useParams, useSearchParams } from "react-router-dom";
@@ -111,7 +111,7 @@ export const ExternalAgentOverview = () => {
   return (
     <>
       <Box display="flex" flexDirection="column" gap={2}>
-        {showEnvironmentsHeader && <UppercaseCaptionLabel>Environments</UppercaseCaptionLabel>}
+        {showEnvironmentsHeader && <UppercaseCaptionLabel>{t("Environments")}</UppercaseCaptionLabel>}
         {isEnvironmentsLoading ? (
           <Box display="flex" flexDirection="column" gap={2}>
             <Skeleton variant="rounded" height={100} />
@@ -119,8 +119,8 @@ export const ExternalAgentOverview = () => {
           </Box>
         ) : sortedEnvironmentList.length === 0 ? (
           <NoDataFound
-            message="No environments found"
-            subtitle="Environments will appear here once they are created"
+            message={t("No environments found")}
+            subtitle={t("Environments will appear here once they are created")}
           />
         ) : (
           selectedEnvironment &&
@@ -156,7 +156,7 @@ export const ExternalAgentOverview = () => {
                   startIcon={<Settings size={16} />}
                   onClick={() => handleSetupAgent(selectedEnvironment.name)}
                 >
-                  Setup Agent
+                  {t("Setup Agent")}
                 </Button>
               }
               bottomContent={

@@ -15,6 +15,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { z } from "zod";
 
 const VERSION_PATTERN = /^v\d+\.\d+$/;
@@ -24,22 +25,22 @@ export const addLLMProviderSchema = z.object({
   templateId: z
     .string()
     .trim()
-    .min(1, "Select a provider template"),
+    .min(1, t("Select a provider template")),
   displayName: z
     .string()
     .trim()
-    .min(1, "Display name is required")
-    .min(2, "Display name must be at least 2 characters")
-    .max(120, "Display name must be at most 120 characters"),
+    .min(1, t("Display name is required"))
+    .min(2, t("Display name must be at least 2 characters"))
+    .max(120, t("Display name must be at most 120 characters")),
   version: z
     .string()
     .trim()
-    .min(1, "Version is required")
-    .regex(VERSION_PATTERN, "Version must match v<major>.<minor> (e.g., v1.0)"),
+    .min(1, t("Version is required"))
+    .regex(VERSION_PATTERN, t("Version must match v<major>.<minor> (e.g., v1.0)")),
   description: z
     .string()
     .trim()
-    .max(512, "Description cannot exceed 512 characters")
+    .max(512, t("Description cannot exceed 512 characters"))
     .optional()
     .or(z.literal("")),
   context: z
@@ -48,7 +49,7 @@ export const addLLMProviderSchema = z.object({
     .refine(
       (v) =>
         !v || (v !== "/" && /^\/([a-zA-Z0-9_\-/]*[^/])?$/.test(v)),
-      "Context must start with / and have no trailing slash; root path (/) is invalid (e.g., /my-provider)"
+      t("Context must start with / and have no trailing slash; root path (/) is invalid (e.g., /my-provider)")
     )
     .optional()
     .or(z.literal("")),
@@ -57,7 +58,7 @@ export const addLLMProviderSchema = z.object({
     .trim()
     .refine(
       (v) => !v || z.string().url().safeParse(v).success,
-      "Enter a valid URL"
+      t("Enter a valid URL")
     ),
   apiKey: z
     .string()
@@ -67,13 +68,13 @@ export const addLLMProviderSchema = z.object({
   resilienceTimeout: z
     .string()
     .trim()
-    .refine((v) => !v || DURATION_PATTERN.test(v), "Enter a duration like 5s, 500ms, or 1m")
+    .refine((v) => !v || DURATION_PATTERN.test(v), t("Enter a duration like 5s, 500ms, or 1m"))
     .optional()
     .or(z.literal("")),
   resilienceIdleTimeout: z
     .string()
     .trim()
-    .refine((v) => !v || DURATION_PATTERN.test(v), "Enter a duration like 5s, 500ms, or 1m")
+    .refine((v) => !v || DURATION_PATTERN.test(v), t("Enter a duration like 5s, 500ms, or 1m"))
     .optional()
     .or(z.literal("")),
   gatewayIds: z.array(z.string()).optional(),

@@ -73,6 +73,7 @@ import { LoadingFallback } from "../components/LoadingFallback";
 import {
   relativeRouteMap,
   absoluteRouteMap,
+  t,
 } from "@agent-management-platform/types";
 import {
   useExternalPageModules,
@@ -143,12 +144,12 @@ function OrgGuard() {
       isLoading={isLoading}
       isError={loadFailed || (!isLoading && !orgExists)}
       title={
-        loadFailed ? "Failed to Load Organization" : "Organization Not Found"
+        loadFailed ? t("Failed to Load Organization") : t("Organization Not Found")
       }
       message={
         loadFailed
-          ? "Something went wrong while loading your organizations. Please try again."
-          : `The organization "${orgId}" doesn't exist or you don't have access to it.`
+          ? t("Something went wrong while loading your organizations. Please try again.")
+          : t("The organization \"{orgId}\" doesn't exist or you don't have access to it.", { orgId })
       }
     />
   );
@@ -164,8 +165,8 @@ function ProjectGuard() {
     <GuardedOutlet
       isLoading={isLoading}
       isError={isError}
-      title="Project Not Found"
-      message={`The project "${projectId}" doesn't exist or you don't have access to it.`}
+      title={t("Project Not Found")}
+      message={t("The project \"{projectId}\" doesn't exist or you don't have access to it.", { projectId })}
     />
   );
 }
@@ -181,8 +182,8 @@ function AgentGuard() {
     <GuardedOutlet
       isLoading={isLoading}
       isError={isError}
-      title="Agent Not Found"
-      message={`The agent "${agentId}" doesn't exist or you don't have access to it.`}
+      title={t("Agent Not Found")}
+      message={t("The agent \"{agentId}\" doesn't exist or you don't have access to it.", { agentId })}
     />
   );
 }

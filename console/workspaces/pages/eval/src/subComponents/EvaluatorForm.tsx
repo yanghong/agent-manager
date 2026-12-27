@@ -48,9 +48,10 @@ import {
   X as CloseIcon,
 } from "@wso2/oxygen-ui-icons-react";
 import Editor, { type Monaco } from "@monaco-editor/react";
-import type {
-  EvaluatorConfigParam,
-  EvaluatorLevel,
+import {
+  t,
+  type EvaluatorConfigParam,
+  type EvaluatorLevel,
 } from "@agent-management-platform/types";
 import {
   DataModelReferenceDrawer,
@@ -368,7 +369,7 @@ function validateFieldReferences(
 
     markers.push({
       severity: monaco.MarkerSeverity.Warning,
-      message: `Unknown field '${match[1]}' on ${rootVar}`,
+      message: t("Unknown field '{value1}' on {value2}", { value1: match[1], value2: rootVar }),
       startLineNumber: startPos.lineNumber,
       startColumn: startPos.column,
       endLineNumber: endPos.lineNumber,
@@ -482,16 +483,16 @@ export function validateParamKeys(
     const key = param.key?.trim();
     if (!key) continue;
     if (!VALID_PY_IDENTIFIER.test(key)) {
-      return `Config param "${key}" is not a valid Python identifier (must start with a letter or underscore and contain only letters, digits, or underscores).`;
+      return t("Config param \"{value1}\" is not a valid Python identifier (must start with a letter or underscore and contain only letters, digits, or underscores).", { value1: key });
     }
     if (PYTHON_KEYWORDS.has(key)) {
-      return `Config param "${key}" is a Python reserved word and cannot be used as a parameter name.`;
+      return t("Config param \"{value1}\" is a Python reserved word and cannot be used as a parameter name.", { value1: key });
     }
     if (key === reservedName) {
-      return `Config param "${key}" clashes with the function's first parameter name.`;
+      return t("Config param \"{value1}\" clashes with the function's first parameter name.", { value1: key });
     }
     if (seen.has(key)) {
-      return `Duplicate config param key "${key}".`;
+      return t("Duplicate config param key \"{value1}\".", { value1: key });
     }
     seen.add(key);
   }
@@ -912,9 +913,9 @@ export function EvaluatorForm({
       const oldTag = newType === "code" ? "llm-judge" : "code";
       const newTag = newType === "code" ? "code" : "llm-judge";
       const filtered = values.tags.filter(
-        (t) => t.toLowerCase() !== oldTag.toLowerCase(),
+        (tag) => tag.toLowerCase() !== oldTag.toLowerCase(),
       );
-      if (!filtered.some((t) => t.toLowerCase() === newTag.toLowerCase())) {
+      if (!filtered.some((tag) => tag.toLowerCase() === newTag.toLowerCase())) {
         filtered.unshift(newTag);
       }
       updateField("tags", filtered);
@@ -965,13 +966,13 @@ export function EvaluatorForm({
   const validate = useCallback((): boolean => {
     const newErrors: Partial<Record<keyof EvaluatorFormValues, string>> = {};
     if (!values.displayName.trim()) {
-      newErrors.displayName = "Display name is required";
+      newErrors.displayName = t("Display name is required");
     }
     if (!values.source.trim()) {
       newErrors.source =
         values.type === "code"
-          ? "Source code is required"
-          : "Prompt template is required";
+          ? t("Source code is required")
+          : t("Prompt template is required");
     }
     if (values.type === "code") {
       const sig = LEVEL_SIGNATURE[values.level];
@@ -994,7 +995,7 @@ export function EvaluatorForm({
 
   const handleNext = useCallback(() => {
     if (!canAdvance) {
-      setErrors({ displayName: "Display name is required" });
+      setErrors({ displayName: t("Display name is required") });
       return;
     }
     setPage(2);
@@ -1007,18 +1008,18 @@ export function EvaluatorForm({
   }[] = [
     {
       value: "trace",
-      label: "Trace",
-      description: "Evaluate the full end-to-end trace.",
+      label: t("Trace"),
+      description: t("Evaluate the full end-to-end trace."),
     },
     {
       value: "agent",
-      label: "Agent",
-      description: "Evaluate each agent individually within a trace.",
+      label: t("Agent"),
+      description: t("Evaluate each agent individually within a trace."),
     },
     {
       value: "llm",
-      label: "LLM",
-      description: "Evaluate individual LLM calls within a trace.",
+      label: t("LLM"),
+      description: t("Evaluate individual LLM calls within a trace."),
     },
   ];
 
@@ -1029,7 +1030,7 @@ export function EvaluatorForm({
           {(serverError as { message?: string })?.message ||
             (serverError instanceof Error
               ? serverError.message
-              : "An error occurred. Please try again.")}
+              : t("An error occurred. Please try again."))}
         </Alert>
       ) : null}
 
@@ -1039,26 +1040,26 @@ export function EvaluatorForm({
       {page === 1 && (
         <>
           <Form.Section>
-            <Form.Header>Basic Details</Form.Header>
-            <Form.ElementWrapper name="displayName" label="Name">
+            <Form.Header>{t("Basic Details")}</Form.Header>
+            <Form.ElementWrapper name="displayName" label={t("Name")}>
               <TextField
                 id="displayName"
-                placeholder="Enter evaluator name"
+                placeholder={t("Enter evaluator name")}
                 value={values.displayName}
                 onChange={(e) => updateField("displayName", e.target.value)}
                 error={!!errors.displayName}
                 helperText={
                   errors.displayName ??
-                  "A human-readable name for the evaluator"
+                  t("A human-readable name for the evaluator")
                 }
                 fullWidth
                 required
               />
             </Form.ElementWrapper>
-            <Form.ElementWrapper name="description" label="Description">
+            <Form.ElementWrapper name="description" label={t("Description")}>
               <TextField
                 id="description"
-                placeholder="Describe what this evaluator checks"
+                placeholder={t("Describe what this evaluator checks")}
                 value={values.description}
                 onChange={(e) => updateField("description", e.target.value)}
                 multiline
@@ -1069,18 +1070,18 @@ export function EvaluatorForm({
           </Form.Section>
 
           <Form.Section>
-            <Form.Header>Evaluator Type</Form.Header>
+            <Form.Header>{t("Evaluator Type")}</Form.Header>
             <Box display="flex" flexDirection="row" gap={1} flexWrap="wrap">
               <OptionCard
-                label="Code"
-                description="Write a Python function to evaluate traces programmatically."
+                label={t("Code")}
+                description={t("Write a Python function to evaluate traces programmatically.")}
                 selected={values.type === "code"}
                 disabled={!isTypeEditable}
                 onClick={() => handleTypeChange("code")}
               />
               <OptionCard
-                label="LLM Judge"
-                description="Use an LLM to assess traces with a natural language prompt."
+                label={t("LLM Judge")}
+                description={t("Use an LLM to assess traces with a natural language prompt.")}
                 selected={values.type === "llm_judge"}
                 disabled={!isTypeEditable}
                 onClick={() => handleTypeChange("llm_judge")}
@@ -1088,14 +1089,14 @@ export function EvaluatorForm({
             </Box>
             {!isTypeEditable && (
               <Typography variant="caption" color="text.secondary">
-                Evaluator type cannot be changed after creation.
+                {t("Evaluator type cannot be changed after creation.")}
               </Typography>
             )}
           </Form.Section>
 
           <Stack direction="row" spacing={2} justifyContent="space-between">
             <Button disabled variant="outlined" startIcon={<ArrowLeft />}>
-              Previous
+              {t("Previous")}
             </Button>
             <Button
               variant="contained"
@@ -1103,7 +1104,7 @@ export function EvaluatorForm({
               disabled={!canAdvance}
               endIcon={<ArrowRight />}
             >
-              Next
+              {t("Next")}
             </Button>
           </Stack>
         </>
@@ -1117,12 +1118,12 @@ export function EvaluatorForm({
           <Form.Section>
             <Form.Header>
               {values.type === "code"
-                ? "Evaluator Function"
-                : "Evaluation Prompt"}
+                ? t("Evaluator Function")
+                : t("Evaluation Prompt")}
             </Form.Header>
 
             {/* Level selector */}
-            <Form.ElementWrapper name="level" label="Evaluation Level">
+            <Form.ElementWrapper name="level" label={t("Evaluation Level")}>
               <Box display="flex" flexDirection="row" gap={1} flexWrap="wrap">
                 {levelOptions.map(({ value, label, description }) => (
                   <OptionCard
@@ -1138,7 +1139,7 @@ export function EvaluatorForm({
             </Form.ElementWrapper>
             {!isLevelEditable && (
               <Typography variant="caption" color="text.secondary">
-                Evaluation level cannot be changed after creation.
+                {t("Evaluation level cannot be changed after creation.")}
               </Typography>
             )}
 
@@ -1152,7 +1153,7 @@ export function EvaluatorForm({
               <Typography variant="body2" color="text.secondary">
                 {values.type === "code" && (
                   <>
-                    Write a Python function that receives a{" "}
+                    {t("Write a Python function that receives a")}{" "}
                     {values.level === "trace" && (
                       <>
                         <Typography
@@ -1169,7 +1170,7 @@ export function EvaluatorForm({
                         >
                           Trace
                         </Typography>{" "}
-                        object and returns an{" "}
+                        {t("object and returns an")}{" "}
                       </>
                     )}
                     {values.level === "agent" && (
@@ -1188,7 +1189,7 @@ export function EvaluatorForm({
                         >
                           AgentTrace
                         </Typography>{" "}
-                        object and returns an{" "}
+                        {t("object and returns an")}{" "}
                       </>
                     )}
                     {values.level === "llm" && (
@@ -1207,7 +1208,7 @@ export function EvaluatorForm({
                         >
                           LLMSpan
                         </Typography>{" "}
-                        object and returns an{" "}
+                        {t("object and returns an")}{" "}
                       </>
                     )}
                     <Typography
@@ -1224,8 +1225,7 @@ export function EvaluatorForm({
                     >
                       EvalResult
                     </Typography>
-                    . Add configurable parameters in the Config Params section
-                    below.
+                    {t(". Add configurable parameters in the Config Params section below.")}
                   </>
                 )}
                 {values.type === "llm_judge" &&
@@ -1233,8 +1233,7 @@ export function EvaluatorForm({
                     const info = LLM_JUDGE_VARIABLES[values.level];
                     return (
                       <>
-                        Write a prompt template using Python f-string syntax.
-                        Use{" "}
+                        {t("Write a prompt template using Python f-string syntax. Use")}{" "}
                         <Typography
                           component="span"
                           variant="body2"
@@ -1249,7 +1248,7 @@ export function EvaluatorForm({
                         >
                           {`{${info.varName}.*}`}
                         </Typography>{" "}
-                        expressions to access{" "}
+                        {t("expressions to access")}{" "}
                         <Typography
                           component="span"
                           variant="body2"
@@ -1264,8 +1263,7 @@ export function EvaluatorForm({
                         >
                           {info.className}
                         </Typography>{" "}
-                        fields. Python expressions like loops and joins are
-                        supported inside{" "}
+                        {t("fields. Python expressions like loops and joins are supported inside")}{" "}
                         <Typography
                           component="span"
                           variant="body2"
@@ -1295,7 +1293,7 @@ export function EvaluatorForm({
                   mt: -0.25,
                 }}
               >
-                Use AI to write
+                {t("Use AI to write")}
               </Button>
             </Stack>
             <Collapse in={showAiPrompt}>
@@ -1316,7 +1314,7 @@ export function EvaluatorForm({
                     alignItems="center"
                   >
                     <Typography variant="subtitle2">
-                      AI Copilot Prompt
+                      {t("AI Copilot Prompt")}
                     </Typography>
                     <IconButton
                       size="small"
@@ -1329,9 +1327,7 @@ export function EvaluatorForm({
                     </IconButton>
                   </Stack>
                   <Typography variant="body2" color="text.secondary">
-                    Copy this prompt and paste it into your AI assistant.
-                    Describe what you want to evaluate, and the AI will generate
-                    the {values.type === "code" ? "code" : "prompt"} for you.
+                    {t("Copy this prompt and paste it into your AI assistant. Describe what you want to evaluate, and the AI will generate the")} {values.type === "code" ? t("code") : t("prompt")} {t("for you.")}
                   </Typography>
                   <TextField
                     multiline
@@ -1353,7 +1349,7 @@ export function EvaluatorForm({
                         >
                           <Tooltip
                             title={
-                              aiPromptCopied ? "Copied!" : "Copy to clipboard"
+                              aiPromptCopied ? t("Copied!") : t("Copy to clipboard")
                             }
                             placement="top"
                           >
@@ -1396,7 +1392,7 @@ export function EvaluatorForm({
               </Box>
             </Collapse>
 
-            <SectionErrorBoundary fallbackMessage="The code editor failed to load. Click Retry to try again.">
+            <SectionErrorBoundary fallbackMessage={t("The code editor failed to load. Click Retry to try again.")}>
               <Box>
                 <Box
                   sx={{
@@ -1449,13 +1445,13 @@ export function EvaluatorForm({
 
             <Collapse in={values.type === "code"}>
               <Alert severity="info">
-                <strong>Available packages:</strong>{" "}
+                <strong>{t("Available packages:")}</strong>{" "}
                 {SUPPORTED_PACKAGES.join(", ")}
               </Alert>
             </Collapse>
           </Form.Section>
 
-          <SectionErrorBoundary fallbackMessage="Config params section failed to render. Click Retry to try again.">
+          <SectionErrorBoundary fallbackMessage={t("Config params section failed to render. Click Retry to try again.")}>
             <Form.Section>
               <Stack
                 direction="row"
@@ -1463,11 +1459,11 @@ export function EvaluatorForm({
                 alignItems="center"
               >
                 <Box>
-                  <Form.Header>Config Params</Form.Header>
+                  <Form.Header>{t("Config Params")}</Form.Header>
                   <Typography variant="caption" color="text.secondary">
                     {values.type === "code"
-                      ? "Params are passed as keyword arguments to your function (e.g. threshold: float = 0.5)."
-                      : "Params are available as {key} placeholders in your prompt template."}
+                      ? t("Params are passed as keyword arguments to your function (e.g. threshold: float = 0.5).")
+                      : t("Params are available as {key} placeholders in your prompt template.")}
                   </Typography>
                 </Box>
                 <Button
@@ -1480,7 +1476,7 @@ export function EvaluatorForm({
                     ])
                   }
                 >
-                  Add Param
+                  {t("Add Param")}
                 </Button>
               </Stack>
 
@@ -1510,7 +1506,7 @@ export function EvaluatorForm({
                         useFlexGap
                       >
                         <TextField
-                          placeholder="Key"
+                          placeholder={t("Key")}
                           size="small"
                           value={param.key}
                           disabled
@@ -1518,14 +1514,14 @@ export function EvaluatorForm({
                           InputProps={{ sx: { fontFamily: "monospace" } }}
                         />
                         <TextField
-                          placeholder="Type"
+                          placeholder={t("Type")}
                           size="small"
                           value={param.type}
                           disabled
                           sx={{ flex: 1, minWidth: 80 }}
                         />
                         <TextField
-                          placeholder="Default"
+                          placeholder={t("Default")}
                           size="small"
                           value={
                             param.default !== undefined
@@ -1536,7 +1532,7 @@ export function EvaluatorForm({
                           sx={{ flex: 1.5, minWidth: 100 }}
                         />
                         <TextField
-                          placeholder="Description"
+                          placeholder={t("Description")}
                           size="small"
                           value={param.description}
                           disabled
@@ -1579,7 +1575,7 @@ export function EvaluatorForm({
                           useFlexGap
                         >
                           <TextField
-                            placeholder="Key"
+                            placeholder={t("Key")}
                             size="small"
                             value={param.key}
                             onChange={(e) =>
@@ -1590,7 +1586,7 @@ export function EvaluatorForm({
                           />
                           <TextField
                             select
-                            placeholder="Type"
+                            placeholder={t("Type")}
                             size="small"
                             value={param.type}
                             onChange={(e) => {
@@ -1607,14 +1603,14 @@ export function EvaluatorForm({
                             }}
                             sx={{ flex: 1, minWidth: 80 }}
                           >
-                            {PARAM_TYPES.map((t) => (
-                              <MenuItem key={t} value={t}>
-                                {t}
+                            {PARAM_TYPES.map((paramType) => (
+                              <MenuItem key={paramType} value={paramType}>
+                                {paramType}
                               </MenuItem>
                             ))}
                           </TextField>
                           <TextField
-                            placeholder="Default"
+                            placeholder={t("Default")}
                             size="small"
                             value={
                               param.default !== undefined
@@ -1632,7 +1628,7 @@ export function EvaluatorForm({
                             sx={{ flex: 1.5, minWidth: 100 }}
                           />
                           <TextField
-                            placeholder="Description"
+                            placeholder={t("Description")}
                             size="small"
                             value={param.description}
                             onChange={(e) =>
@@ -1650,7 +1646,7 @@ export function EvaluatorForm({
                                 }
                               />
                             }
-                            label="Required"
+                            label={t("Required")}
                             sx={{ flexShrink: 0, mr: 0 }}
                           />
                           <IconButton size="small" onClick={removeParam}>
@@ -1662,7 +1658,7 @@ export function EvaluatorForm({
                           param.type === "float") && (
                           <Stack direction="row" spacing={1}>
                             <TextField
-                              placeholder="Min"
+                              placeholder={t("Min")}
                               size="small"
                               type="number"
                               value={param.min !== undefined ? param.min : ""}
@@ -1677,7 +1673,7 @@ export function EvaluatorForm({
                               sx={{ flex: 1 }}
                             />
                             <TextField
-                              placeholder="Max"
+                              placeholder={t("Max")}
                               size="small"
                               type="number"
                               value={param.max !== undefined ? param.max : ""}
@@ -1708,7 +1704,7 @@ export function EvaluatorForm({
                               })
                             }
                             fullWidth
-                            helperText="Comma-separated list of allowed values"
+                            helperText={t("Comma-separated list of allowed values")}
                           />
                         )}
                       </Stack>
@@ -1720,7 +1716,7 @@ export function EvaluatorForm({
           </SectionErrorBoundary>
 
           <Form.Section>
-            <Form.Header>Tags</Form.Header>
+            <Form.Header>{t("Tags")}</Form.Header>
             <Autocomplete
               multiple
               freeSolo
@@ -1740,7 +1736,7 @@ export function EvaluatorForm({
                 ))
               }
               renderInput={(params) => (
-                <TextField {...params} placeholder="Add tags and press Enter" />
+                <TextField {...params} placeholder={t("Add tags and press Enter")} />
               )}
             />
           </Form.Section>
@@ -1751,7 +1747,7 @@ export function EvaluatorForm({
               startIcon={<ArrowLeft />}
               onClick={() => setPage(1)}
             >
-              Previous
+              {t("Previous")}
             </Button>
             <Button
               variant="contained"
@@ -1759,13 +1755,13 @@ export function EvaluatorForm({
               onClick={handleSubmit}
               disabled={isSubmitting}
             >
-              {isSubmitting ? "Saving..." : submitLabel}
+              {isSubmitting ? t("Saving...") : submitLabel}
             </Button>
           </Stack>
         </>
       )}
 
-      <SectionErrorBoundary fallbackMessage="Data model reference failed to load.">
+      <SectionErrorBoundary fallbackMessage={t("Data model reference failed to load.")}>
         <DataModelReferenceDrawer
           open={referenceTypeKey !== null}
           onClose={() => setReferenceTypeKey(null)}

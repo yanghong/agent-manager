@@ -20,7 +20,7 @@ import React, { useCallback, useMemo } from "react";
 import { PageLayout } from "@agent-management-platform/views";
 import { generatePath, useNavigate, useParams } from "react-router-dom";
 import { getErrorMessage } from "@agent-management-platform/shared-component";
-import { absoluteRouteMap } from "@agent-management-platform/types";
+import { t, absoluteRouteMap } from "@agent-management-platform/types";
 import {
   useCreateLLMProvider,
   useListGateways,
@@ -75,7 +75,7 @@ export const AddLLMProvidersOrganization: React.FC = () => {
 
   const missingParamsMessage = useMemo(() => {
     if (!orgId) {
-      return "Organization is required to add an LLM provider.";
+      return t("Organization is required to add an LLM provider.");
     }
     return null;
   }, [orgId]);
@@ -88,7 +88,7 @@ export const AddLLMProvidersOrganization: React.FC = () => {
       return getErrorMessage(gatewaysError);
     }
     if (createError) {
-      return (createError as Error)?.message || "Failed to create LLM provider";
+      return (createError as Error)?.message || t("Failed to create LLM provider");
     }
     return null;
   }, [createError, gatewaysError, templatesError]);
@@ -123,10 +123,10 @@ export const AddLLMProvidersOrganization: React.FC = () => {
 
   return (
     <PageLayout
-      title="Add LLM Service Provider"
+      title={t("Add LLM Service Provider")}
       backHref={backHref}
       disableIcon
-      backLabel="Back to Providers List"
+      backLabel={t("Back to Providers List")}
     >
       <AddLLMProviderForm
         orgId={orgId ?? ""}

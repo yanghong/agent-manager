@@ -15,6 +15,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { User } from "@wso2/oxygen-ui-icons-react";
 import {
   DrawerWrapper,
@@ -31,7 +32,7 @@ export interface ProfileDrawerProps {
 export function ProfileDrawer({ open, onClose }: ProfileDrawerProps) {
   return (
     <DrawerWrapper open={open} onClose={onClose} minWidth={560} maxWidth={700}>
-      <DrawerHeader icon={<User size={20} />} title="Profile Settings" onClose={onClose} />
+      <DrawerHeader icon={<User size={20} />} title={t("Profile Settings")} onClose={onClose} />
       <DrawerContent>
         <ProfilePage />
       </DrawerContent>

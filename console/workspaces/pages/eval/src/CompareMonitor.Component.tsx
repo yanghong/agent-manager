@@ -40,6 +40,7 @@ import {
   useSearchParams,
 } from "react-router-dom";
 import {
+  t,
   absoluteRouteMap,
   type EvaluationLevel,
   type EvaluatorScoreSummary,
@@ -65,10 +66,10 @@ import {
 } from "./utils/monitorScoreUtils";
 
 const MONITOR_TIME_RANGE_OPTIONS = [
-  { value: TraceListTimeRange.ONE_DAY, label: "Last 1 Day" },
-  { value: TraceListTimeRange.THREE_DAYS, label: "Last 3 Days" },
-  { value: TraceListTimeRange.SEVEN_DAYS, label: "Last 7 Days" },
-  { value: TraceListTimeRange.THIRTY_DAYS, label: "Last 30 Days" },
+  { value: TraceListTimeRange.ONE_DAY, label: t("Last 1 Day") },
+  { value: TraceListTimeRange.THREE_DAYS, label: t("Last 3 Days") },
+  { value: TraceListTimeRange.SEVEN_DAYS, label: t("Last 7 Days") },
+  { value: TraceListTimeRange.THIRTY_DAYS, label: t("Last 30 Days") },
 ];
 
 /** Guard a raw query-param value before treating it as a TraceListTimeRange. */
@@ -285,8 +286,8 @@ export const CompareMonitorComponent: React.FC = () => {
     [targetScores],
   );
 
-  const sourceName = sourceMonitor?.displayName ?? sourceMonitor?.name ?? "Monitor A";
-  const targetName = targetMonitor?.displayName ?? targetMonitor?.name ?? "Monitor B";
+  const sourceName = sourceMonitor?.displayName ?? sourceMonitor?.name ?? t("Monitor A");
+  const targetName = targetMonitor?.displayName ?? targetMonitor?.name ?? t("Monitor B");
 
   const sourceColor = palette?.primary.main ?? "#3f8cff";
   // theme.palette.secondary is a neutral grey in this design system (not a
@@ -393,14 +394,13 @@ export const CompareMonitorComponent: React.FC = () => {
   if (!targetMonitorId) {
     return (
       <PageLayout
-        title="Compare Monitors"
+        title={t("Compare Monitors")}
         disableIcon
-        backLabel="Back to Monitor"
+        backLabel={t("Back to Monitor")}
         backHref={backHref}
       >
         <Alert severity="error">
-          No comparison monitor selected. Go back and choose a monitor to
-          compare against.
+          {t("No comparison monitor selected. Go back and choose a monitor to compare against.")}
         </Alert>
       </PageLayout>
     );
@@ -408,9 +408,9 @@ export const CompareMonitorComponent: React.FC = () => {
 
   return (
     <PageLayout
-      title="Compare Monitors"
+      title={t("Compare Monitors")}
       disableIcon
-      backLabel={`Back to ${sourceName}`}
+      backLabel={t("Back to {value1}", { value1: sourceName })}
       backHref={backHref}
       actions={
         <Stack direction="row" spacing={1.5} alignItems="center">
@@ -429,7 +429,7 @@ export const CompareMonitorComponent: React.FC = () => {
               onClose={handleCloseSourceMenu}
             >
               {otherMonitors.length === 0 ? (
-                <MenuItem disabled>No other monitors to compare</MenuItem>
+                <MenuItem disabled>{t("No other monitors to compare")}</MenuItem>
               ) : (
                 otherMonitors.map((m) => (
                   <MenuItem key={m.name} onClick={() => handleChangeSource(m.name)}>
@@ -462,7 +462,7 @@ export const CompareMonitorComponent: React.FC = () => {
               onClose={handleCloseTargetMenu}
             >
               {otherMonitors.length === 0 ? (
-                <MenuItem disabled>No other monitors to compare</MenuItem>
+                <MenuItem disabled>{t("No other monitors to compare")}</MenuItem>
               ) : (
                 otherMonitors.map((m) => (
                   <MenuItem key={m.name} onClick={() => handleChangeTarget(m.name)}>
@@ -498,7 +498,7 @@ export const CompareMonitorComponent: React.FC = () => {
             <Grid container spacing={3} sx={{ alignItems: "stretch" }}>
               <Grid size={{ xs: 12, md: 6 }} sx={{ display: "flex" }}>
                 <AgentPerformanceCard
-                  title="Agent Performance Comparison"
+                  title={t("Agent Performance Comparison")}
                   radarChartData={radarChartData}
                   radars={radars}
                   renderTooltipContent={({ active, payload }) => {
@@ -586,7 +586,7 @@ export const CompareMonitorComponent: React.FC = () => {
                                   color="text.secondary"
                                 >
                                   {row.isNoData
-                                    ? "all skipped"
+                                    ? t("all skipped")
                                     : `(${row.scored}/${row.total} ${cfg.unit})`}
                                 </Typography>
                               </Stack>
@@ -601,12 +601,12 @@ export const CompareMonitorComponent: React.FC = () => {
               <Grid size={{ xs: 12, md: 6 }}>
                 <Stack spacing={2} height="100%">
                   <EvaluationSummaryCard
-                    title={`${sourceName} — Summary`}
+                    title={t("{value1} — Summary", { value1: sourceName })}
                     levels={sourceLevelSummaries}
                     averageScore={sourceAverageScore}
                   />
                   <EvaluationSummaryCard
-                    title={`${targetName} — Summary`}
+                    title={t("{value1} — Summary", { value1: targetName })}
                     levels={targetLevelSummaries}
                     averageScore={targetAverageScore}
                   />

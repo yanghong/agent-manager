@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { useListAgents } from "@agent-management-platform/api-client";
 import {
   Link,
@@ -74,20 +75,20 @@ export function AgentTypeSummery() {
     >
       <CardContent>
         <Box display="flex" flexDirection="column" gap={1.5}>
-          <Typography variant="h6">Agent Deployments</Typography>
+          <Typography variant="h6">{t("Agent Deployments")}</Typography>
           <TypeLine
-            label="External"
+            label={t("External")}
             value={externalCount}
             icon={<Link size={16} />}
           />
           <Divider />
           <TypeLine
-            label="Platform"
+            label={t("Platform")}
             value={internalCount}
             icon={<RocketLaunchOutlined size={16} />}
           />
           <Divider />
-          <TypeLine label="Total" bold value={data?.agents?.length ?? 0} />
+          <TypeLine label={t("Total")} bold value={data?.agents?.length ?? 0} />
         </Box>
       </CardContent>
     </Card>

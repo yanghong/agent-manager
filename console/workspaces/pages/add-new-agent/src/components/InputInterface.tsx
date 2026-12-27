@@ -28,7 +28,7 @@ import {
 } from "@wso2/oxygen-ui";
 import { useCallback } from "react";
 import type { CreateAgentFormValues } from "../form/schema";
-import type { InputInterfaceType } from "@agent-management-platform/types";
+import { t, type InputInterfaceType } from "@agent-management-platform/types";
 
 interface InputInterfaceProps {
   formData: CreateAgentFormValues;
@@ -52,15 +52,15 @@ const inputInterfaces: Array<{
   value: InputInterfaceType;
 }> = [
   {
-    label: "Chat Agent",
-    description: "Standard chat interface with /chat endpoint on port 8000",
+    label: t("Chat Agent"),
+    description: t("Standard chat interface with /chat endpoint on port 8000"),
     default: true,
     value: "DEFAULT",
   },
   {
-    label: "Custom API Agent",
+    label: t("Custom API Agent"),
     description:
-      "Custom HTTP API with user-specified OpenAPI specification and port configuration",
+      t("Custom HTTP API with user-specified OpenAPI specification and port configuration"),
     default: false,
     value: "CUSTOM",
   },
@@ -146,9 +146,9 @@ export const InputInterface = ({
 
   return (
     <Form.Section>
-      <Form.Subheader>Agent Type</Form.Subheader>
+      <Form.Subheader>{t("Agent Type")}</Form.Subheader>
       <Typography variant="body2" color="text.secondary">
-        How your agent receives requests
+        {t("How your agent receives requests")}
       </Typography>
       <Form.Stack spacing={2}>
         <Box display="flex" flexDirection="row" gap={1}>
@@ -193,20 +193,19 @@ export const InputInterface = ({
         </Box>
         <Collapse in={formData.interfaceType === "DEFAULT"}>
           <Alert severity="info">
-            Uses the standard chat interface: <strong>POST /chat</strong> on
-            port <strong>8000</strong>
+            {t("Uses the standard chat interface:")} <strong>POST /chat</strong> {t("on port")} <strong>8000</strong>
             <br />
-            Request:{" "}
+            {t("Request:")}{" "}
             <code>{`{message: string, session_id: string, context: JSON}`}</code>
             <br />
-            Response: <code>{`{response: string}`}</code>
+            {t("Response:")} <code>{`{response: string}`}</code>
           </Alert>
         </Collapse>
         <Collapse in={formData.interfaceType === "CUSTOM"}>
           <Form.Stack spacing={2}>
             <Form.Stack direction="row" spacing={2}>
               <Box display="flex" flexDirection="column" flexGrow={1}>
-                <Form.ElementWrapper label="OpenAPI Spec Path" name="openApiPath">
+                <Form.ElementWrapper label={t("OpenAPI Spec Path")} name="openApiPath">
                   <TextField
                     id="openApiPath"
                     placeholder="/openapi.yaml"
@@ -216,14 +215,14 @@ export const InputInterface = ({
                     error={!!errors.openApiPath}
                     helperText={
                       errors.openApiPath ||
-                      "Path to OpenAPI schema file in your repository"
+                      t("Path to OpenAPI schema file in your repository")
                     }
                     fullWidth
                   />
                 </Form.ElementWrapper>
               </Box>
               <Box>
-                <Form.ElementWrapper label="Port" name="port">
+                <Form.ElementWrapper label={t("Port")} name="port">
                   <TextField
                     id="port"
                     placeholder="8080"
@@ -234,13 +233,13 @@ export const InputInterface = ({
                     error={!!errors.port}
                     helperText={
                       errors.port ||
-                      (formData.port ? undefined : "Port is required")
+                      (formData.port ? undefined : t("Port is required"))
                     }
                   />
                 </Form.ElementWrapper>
               </Box>
             </Form.Stack>
-            <Form.ElementWrapper label="Base Path" name="basePath">
+            <Form.ElementWrapper label={t("Base Path")} name="basePath">
               <TextField
                 id="basePath"
                 placeholder="/"
@@ -250,7 +249,7 @@ export const InputInterface = ({
                 error={!!errors.basePath}
                 helperText={
                   errors.basePath ||
-                  "API base path (e.g., / or /api/v1)"
+                  t("API base path (e.g., / or /api/v1)")
                 }
                 fullWidth
               />

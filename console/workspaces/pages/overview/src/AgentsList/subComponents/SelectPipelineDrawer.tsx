@@ -23,7 +23,7 @@ import {
   useDirtyState,
 } from "@agent-management-platform/views";
 import { useConfirmationDialog } from "@agent-management-platform/shared-component";
-import type { DeploymentPipelineResponse, Environment } from "@agent-management-platform/types";
+import { t, type DeploymentPipelineResponse, type Environment } from "@agent-management-platform/types";
 import { Avatar, Box, Button, Divider, Form, Stack, Typography } from "@wso2/oxygen-ui";
 import { Check, Circle, GitBranch } from "@wso2/oxygen-ui-icons-react";
 import { useCallback, useState } from "react";
@@ -63,9 +63,9 @@ export function SelectPipelineDrawer({
       return;
     }
     addConfirmation({
-      title: "Discard changes?",
-      description: "You have an unsaved pipeline selection. Closing now will discard it.",
-      confirmButtonText: "Discard",
+      title: t("Discard changes?"),
+      description: t("You have an unsaved pipeline selection. Closing now will discard it."),
+      confirmButtonText: t("Discard"),
       confirmButtonColor: "error",
       onConfirm: onClose,
     });
@@ -73,13 +73,13 @@ export function SelectPipelineDrawer({
 
   return (
     <DrawerWrapper open={open} onClose={handleRequestClose} minWidth={620} maxWidth={620}>
-      <DrawerHeader icon={<GitBranch size={24} />} title="Select Deployment Pipeline" onClose={handleRequestClose} />
+      <DrawerHeader icon={<GitBranch size={24} />} title={t("Select Deployment Pipeline")} onClose={handleRequestClose} />
       <DrawerContent>
         <Box display="flex" flexDirection="column" gap={2} flexGrow={1}>
           <Stack spacing={1}>
             {pipelines.length === 0 ? (
               <Typography variant="body2" color="text.disabled" sx={{ fontStyle: "italic" }}>
-                No deployment pipelines available for this organization.
+                {t("No deployment pipelines available for this organization.")}
               </Typography>
             ) : (
               pipelines.map((pipeline) => {
@@ -91,7 +91,7 @@ export function SelectPipelineDrawer({
                     selected={isSelected}
                     disabled={isUpdating}
                     onClick={() => handleSelectCard(pipeline.name)}
-                    aria-label={`${pipeline.displayName || pipeline.name}. ${isSelected ? "Selected" : "Click to select"}`}
+                    aria-label={`${pipeline.displayName || pipeline.name}. ${isSelected ? t("Selected") : t("Click to select")}`}
                   >
                     <Form.CardContent>
                       <Stack direction="row" spacing={2} alignItems="flex-start">
@@ -128,7 +128,7 @@ export function SelectPipelineDrawer({
           <Divider />
           <Box display="flex" justifyContent="flex-end" gap={1}>
             <Button variant="outlined" color="inherit" onClick={handleRequestClose} disabled={isUpdating}>
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button
               variant="contained"
@@ -136,7 +136,7 @@ export function SelectPipelineDrawer({
               disabled={!isDirty || isUpdating}
               onClick={() => pendingName && onSelect(pendingName)}
             >
-              {isUpdating ? "Saving..." : "Save"}
+              {isUpdating ? t("Saving...") : t("Save")}
             </Button>
           </Box>
         </Box>

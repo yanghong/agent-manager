@@ -15,6 +15,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { useMemo, useState } from "react";
 import { Alert, Avatar, Box, Button, CircularProgress, IconButton, Skeleton, Tooltip, Typography } from "@wso2/oxygen-ui";
 import { AlertTriangle, Copy, Fingerprint, Info, RefreshCw } from "@wso2/oxygen-ui-icons-react";
@@ -122,7 +123,7 @@ export const EnvAgentRolesGroupsSection: React.FC<EnvAgentRolesGroupsSectionProp
 
   return (
     <OverviewSectionCard
-      title="Agent ID"
+      title={t("Agent ID")}
       actionHref={buildAgentIdHref(orgId, projectId, agentId, envId)}
       sx={{ height: "100%" }}
     >
@@ -143,14 +144,14 @@ export const EnvAgentRolesGroupsSection: React.FC<EnvAgentRolesGroupsSectionProp
           <Skeleton variant="text" width={160} height={20} />
         ) : isFailed ? (
           <Typography variant="body2" color="error" fontWeight={600}>
-            Provisioning Status : Failed
+            {t("Provisioning Status : Failed")}
           </Typography>
         ) : (
         <Box sx={{ flex: 1, minWidth: 0 }}>
           {thunderAgentId ? (
             <Box display="flex" alignItems="center" gap={0.5} minWidth={0}>
               <Typography variant="body2" color="text.secondary" sx={{ flexShrink: 0 }}>
-                Agent ID:
+                {t("Agent ID:")}
               </Typography>
               <Typography
                 variant="body2"
@@ -160,7 +161,7 @@ export const EnvAgentRolesGroupsSection: React.FC<EnvAgentRolesGroupsSectionProp
               >
                 {thunderAgentId}
               </Typography>
-              <Tooltip title={copied ? "Copied" : "Copy Agent ID"}>
+              <Tooltip title={copied ? t("Copied") : t("Copy Agent ID")}>
                 <IconButton size="small" onClick={handleCopy} sx={{ p: 0.25, flexShrink: 0 }}>
                   <Copy size={14} />
                 </IconButton>
@@ -168,19 +169,19 @@ export const EnvAgentRolesGroupsSection: React.FC<EnvAgentRolesGroupsSectionProp
             </Box>
           ) : isAgentsError ? (
             <Typography variant="body2" color="error">
-              Unable to load Agent ID. Try again later.
+              {t("Unable to load Agent ID. Try again later.")}
             </Typography>
           ) : canSelfProvision ? (
             <Typography variant="body2" color="text.disabled">
-              Not created for this environment yet
+              {t("Not created for this environment yet")}
             </Typography>
           ) : provisioned ? (
             <Typography variant="body2" color="text.disabled">
-              Provisioning identity…
+              {t("Provisioning identity…")}
             </Typography>
           ) : (
             <Typography variant="body2" color="text.disabled">
-              Agent ID not available
+              {t("Agent ID not available")}
             </Typography>
           )}
           {/* Roles/groups are meaningless before any identity exists, and
@@ -193,24 +194,24 @@ export const EnvAgentRolesGroupsSection: React.FC<EnvAgentRolesGroupsSectionProp
                 <Skeleton variant="text" width={180} height={16} />
               ) : isRolesGroupsError ? (
                 <Typography variant="caption" color="error">
-                  Unable to load roles/groups. Try again later.
+                  {t("Unable to load roles/groups. Try again later.")}
                 </Typography>
               ) : hasTags ? (
                 <>
                   {roles.length > 0 && (
                     <Typography variant="caption" color="text.disabled" display="block">
-                      Roles: {roles.map((role) => role.name).join(", ")}
+                      {t("Roles:")} {roles.map((role) => role.name).join(", ")}
                     </Typography>
                   )}
                   {groups.length > 0 && (
                     <Typography variant="caption" color="text.disabled" display="block">
-                      Groups: {groups.map((group) => group.name).join(", ")}
+                      {t("Groups:")} {groups.map((group) => group.name).join(", ")}
                     </Typography>
                   )}
                 </>
               ) : (
                 <Typography variant="caption" color="text.disabled">
-                  No roles or groups assigned
+                  {t("No roles or groups assigned")}
                 </Typography>
               )}
             </Box>
@@ -231,12 +232,12 @@ export const EnvAgentRolesGroupsSection: React.FC<EnvAgentRolesGroupsSectionProp
               startIcon={isRetrying ? <CircularProgress size={14} color="inherit" /> : <RefreshCw size={14} />}
               sx={{ whiteSpace: "nowrap" }}
             >
-              {isRetrying ? "Retrying..." : "Retry"}
+              {isRetrying ? t("Retrying...") : t("Retry")}
             </Button>
           }
           sx={{ mt: 1.5, flexWrap: "wrap", "& .MuiAlert-action": { flexShrink: 0 } }}
         >
-          Provisioning failed{binding?.lastError ? `: ${binding.lastError}` : ""}
+          {t("Provisioning failed")}{binding?.lastError ? `: ${binding.lastError}` : ""}
         </Alert>
       )}
       {canSelfProvision && (
@@ -252,14 +253,14 @@ export const EnvAgentRolesGroupsSection: React.FC<EnvAgentRolesGroupsSectionProp
               startIcon={isProvisioning ? <CircularProgress size={14} color="inherit" /> : <Fingerprint size={14} />}
               sx={{ whiteSpace: "nowrap" }}
             >
-              {isProvisioning ? "Creating..." : "Create Agent ID"}
+              {isProvisioning ? t("Creating...") : t("Create Agent ID")}
             </Button>
           }
           sx={{ mt: 1.5, flexWrap: "wrap", "& .MuiAlert-action": { flexShrink: 0 } }}
         >
           {isProvisionError
-            ? "Couldn't create the Agent ID for this environment. Check that the environment is reachable, then try again."
-            : "This environment was added after the agent was created, so it has no Agent ID yet."}
+            ? t("Couldn't create the Agent ID for this environment. Check that the environment is reachable, then try again.")
+            : t("This environment was added after the agent was created, so it has no Agent ID yet.")}
         </Alert>
       )}
     </OverviewSectionCard>

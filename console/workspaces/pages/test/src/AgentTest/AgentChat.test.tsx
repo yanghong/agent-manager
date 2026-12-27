@@ -20,14 +20,15 @@ import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
-  useGetAgent,
+  useGetAgentConfigurations,
   useGetAgentEndpoints,
   useTestAgentAPIKey,
 } from "@agent-management-platform/api-client";
 import { AgentChat } from "./AgentChat";
 
 vi.mock("@agent-management-platform/api-client", () => ({
-  useGetAgent: vi.fn(),
+  useGetAgent: () => ({ data: { displayName: "Test Agent" } }),
+  useGetAgentConfigurations: vi.fn(),
   useGetAgentEndpoints: vi.fn(),
   useTestAgentAPIKey: vi.fn(),
 }));
@@ -59,15 +60,9 @@ function mockHooks() {
     isLoading: false,
   } as unknown as ReturnType<typeof useGetAgentEndpoints>);
 
-  vi.mocked(useGetAgent).mockReturnValue({
-    data: {
-      displayName: "Test Agent",
-      configurations: {
-        enableApiKeySecurity: false,
-        enableOAuthSecurity: false,
-      },
-    },
-  } as ReturnType<typeof useGetAgent>);
+  vi.mocked(useGetAgentConfigurations).mockReturnValue({
+    data: { enableApiKeySecurity: false, enableOAuthSecurity: false },
+  } as ReturnType<typeof useGetAgentConfigurations>);
 
   vi.mocked(useTestAgentAPIKey).mockReturnValue({
     data: undefined,
@@ -78,14 +73,16 @@ function mockHooks() {
 }
 
 async function sendMessage(text: string) {
-  const input = await screen.findByPlaceholderText("Type your message...");
+  const input = await screen.findByPlaceholderText("输入消息…");
   fireEvent.change(input, { target: { value: text } });
-  const sendButton = screen.getByRole("button", { name: /send/i });
+  const sendButton = screen.getByRole("button", { name: "发送" });
   fireEvent.click(sendButton);
 }
 
 describe("AgentChat", () => {
   beforeEach(() => {
+    // jsdom does not implement scrolling.
+    HTMLElement.prototype.scrollIntoView = vi.fn();
     mockHooks();
     pushSnackBar.mockClear();
   });
@@ -102,7 +99,9 @@ describe("AgentChat", () => {
     );
 
     render(<AgentChat />);
-    await sendMessage("Hi");
+    await sendMessage("中文验证 Build $&");
+    const request = vi.mocked(fetch).mock.calls[0][1];
+    expect(JSON.parse(String(request?.body)).message).toEqual("中文验证 Build $&");
 
     await waitFor(() =>
       expect(screen.getByText("Hello from agent")).toBeInTheDocument(),
@@ -132,7 +131,7 @@ describe("AgentChat", () => {
     await sendMessage("Hi");
 
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: /stop/i })).toBeInTheDocument(),
+      expect(screen.getByRole("button", { name: "停止" })).toBeInTheDocument(),
     );
 
     controller.enqueue(
@@ -151,7 +150,7 @@ describe("AgentChat", () => {
 
     controller.close();
     await waitFor(() =>
-      expect(screen.queryByRole("button", { name: /stop/i })).not.toBeInTheDocument(),
+      expect(screen.queryByRole("button", { name: "停止" })).not.toBeInTheDocument(),
     );
   });
 
@@ -183,7 +182,7 @@ describe("AgentChat", () => {
     await sendMessage("Hi");
 
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: /stop/i })).toBeInTheDocument(),
+      expect(screen.getByRole("button", { name: "停止" })).toBeInTheDocument(),
     );
 
     controller.enqueue(
@@ -193,10 +192,10 @@ describe("AgentChat", () => {
     );
     await waitFor(() => expect(screen.getByText("Partial")).toBeInTheDocument());
 
-    fireEvent.click(screen.getByRole("button", { name: /stop/i }));
+    fireEvent.click(screen.getByRole("button", { name: "停止" }));
 
     await waitFor(() =>
-      expect(screen.queryByRole("button", { name: /stop/i })).not.toBeInTheDocument(),
+      expect(screen.queryByRole("button", { name: "停止" })).not.toBeInTheDocument(),
     );
     expect(screen.getByText("Partial")).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -217,10 +216,10 @@ describe("AgentChat", () => {
     await sendMessage("Hi");
 
     await waitFor(() =>
-      expect(screen.getByText(/Expected JSON body/i)).toBeInTheDocument(),
+      expect(screen.getByText(/预期的 JSON 格式/)).toBeInTheDocument(),
     );
     expect(pushSnackBar).toHaveBeenCalledWith(
-      expect.objectContaining({ type: "info", message: expect.stringContaining("Response didn't match") }),
+      expect.objectContaining({ type: "info", message: expect.stringContaining("响应格式不符合预期") }),
     );
   });
 
@@ -247,17 +246,17 @@ describe("AgentChat", () => {
     await sendMessage("Hi");
 
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: /stop/i })).toBeInTheDocument(),
+      expect(screen.getByRole("button", { name: "停止" })).toBeInTheDocument(),
     );
 
     controller.enqueue(encoder.encode('data: {"unexpected":"shape"}\n\n'));
     controller.close();
 
     await waitFor(() =>
-      expect(screen.getByText(/Expected an SSE data:/i)).toBeInTheDocument(),
+      expect(screen.getByText(/预期的 SSE 格式/)).toBeInTheDocument(),
     );
     expect(pushSnackBar).toHaveBeenCalledWith(
-      expect.objectContaining({ type: "info", message: expect.stringContaining("Streamed response didn't match") }),
+      expect.objectContaining({ type: "info", message: expect.stringContaining("流式响应的格式不符合预期") }),
     );
   });
 });

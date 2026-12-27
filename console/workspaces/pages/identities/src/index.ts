@@ -16,12 +16,12 @@
  */
 
 import { Users } from "@wso2/oxygen-ui-icons-react";
-import type { PageMetadata } from "@agent-management-platform/types";
+import { t, type PageMetadata } from "@agent-management-platform/types";
 import { IdentitiesOrganization } from "./Identities.Organization";
 
 export const metaData: PageMetadata = {
-  title: "Identities",
-  description: "Manage users, roles, and groups",
+  title: t('Identities'),
+  description: t('Manage users, roles, and groups'),
   icon: Users,
   path: "/identities",
   component: IdentitiesOrganization,

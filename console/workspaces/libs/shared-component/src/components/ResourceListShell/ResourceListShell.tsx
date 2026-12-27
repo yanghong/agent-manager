@@ -15,6 +15,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import React from "react";
 import {
   Alert,
@@ -150,7 +151,7 @@ export const ResourceListShell: React.FC<ResourceListShellProps> = ({
           >
             {error instanceof Error
               ? error.message
-              : "Failed to load. Please try again."}
+              : t("Failed to load. Please try again.")}
           </Alert>
         </ListingTable.Container>
       );
@@ -179,7 +180,7 @@ export const ResourceListShell: React.FC<ResourceListShellProps> = ({
     if (isSearchEmpty) {
       const empty = searchEmptyState ?? {
         illustration: <Search size={64} />,
-        title: "No results match your search",
+        title: t("No results match your search"),
         description: "Try a different keyword or clear the search filter.",
       };
       return (

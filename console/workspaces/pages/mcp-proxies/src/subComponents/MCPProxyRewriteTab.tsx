@@ -43,20 +43,16 @@ import {
 } from "@wso2/oxygen-ui";
 import { ChevronDown } from "@wso2/oxygen-ui-icons-react";
 import { useMCPPoliciesCatalog } from "@agent-management-platform/api-client";
-import type {
-  MCPEndpointConfig,
-  MCPProxy,
-  MCPProxyPolicy,
+import {
+  t,
+  type MCPEndpointConfig,
+  type MCPProxy,
+  type MCPProxyPolicy,
 } from "@agent-management-platform/types";
 import { TextInput } from "@agent-management-platform/views";
 import { REWRITE_POLICY_NAME } from "../constants";
 import type { CapabilityKind } from "./mcpEndpoints";
-
-const KIND_LABEL: Record<CapabilityKind, string> = {
-  tool: "Tool",
-  resource: "Resource",
-  prompt: "Prompt",
-};
+import { capabilityLabels } from "./capabilityLabels";
 
 const KIND_CHIP_COLOR: Record<CapabilityKind, "info" | "success" | "error"> = {
   tool: "info",
@@ -477,7 +473,7 @@ export function MCPProxyRewriteTab({
       if (!availableRewritePolicy) {
         setStatus({
           message:
-            "Rewrite policy is not available on the active gateway.",
+            t("Rewrite policy is not available on the active gateway."),
           severity: "error",
         });
         return;
@@ -509,13 +505,13 @@ export function MCPProxyRewriteTab({
       lastSavedRef.current = { enabled, state };
       setStatus({
         message: enabled
-          ? "Rewrite policy updated successfully."
-          : "Rewrite policy disabled.",
+          ? t("Rewrite policy updated successfully.")
+          : t("Rewrite policy disabled."),
         severity: "success",
       });
     } catch {
       setStatus({
-        message: "Failed to update rewrite policy.",
+        message: t("Failed to update rewrite policy."),
         severity: "error",
       });
     }
@@ -553,10 +549,10 @@ export function MCPProxyRewriteTab({
         sx={{ minHeight: 200, textAlign: "center" }}
       >
         <Typography variant="subtitle1" fontWeight={600}>
-          No Capabilities Available
+          {t("No Capabilities Available")}
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          This MCP Server has no tools, resources, or prompts to rewrite.
+          {t("This MCP Server has no tools, resources, or prompts to rewrite.")}
         </Typography>
       </Stack>
     );
@@ -574,16 +570,15 @@ export function MCPProxyRewriteTab({
       >
         <Stack spacing={0.5} sx={{ flex: 1, minWidth: 0 }}>
           <Typography variant="subtitle1" fontWeight={600}>
-            Rewrite
+            {t("Rewrite")}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Rewrite the user-facing names of tools, resources, and prompts
-            exposed by this MCP Server.
+            {t("Rewrite the user-facing names of tools, resources, and prompts exposed by this MCP Server.")}
           </Typography>
         </Stack>
         <Stack direction="row" alignItems="center" spacing={1}>
           <Typography variant="body2" color="text.secondary">
-            {enabled ? "Enabled" : "Disabled"}
+            {enabled ? t("Enabled") : t("Disabled")}
           </Typography>
           <Switch
             checked={enabled}
@@ -595,8 +590,7 @@ export function MCPProxyRewriteTab({
 
       {enabled && !availableRewritePolicy && (
         <Alert severity="warning">
-          The rewrite policy ({REWRITE_POLICY_NAME}) is not reported as available
-          by the active gateway. Saving is disabled.
+          {t("The rewrite policy (")}{REWRITE_POLICY_NAME}{t(") is not reported as available by the active gateway. Saving is disabled.")}
         </Alert>
       )}
 
@@ -629,7 +623,7 @@ export function MCPProxyRewriteTab({
                 <AccordionSummary expandIcon={<ChevronDown size={18} />}>
                   <Stack direction="row" alignItems="center" spacing={1}>
                     <Typography variant="subtitle2" fontWeight={600}>
-                      {KIND_LABEL[kind]}s
+                      {capabilityLabels[kind].plural}
                     </Typography>
                     <Chip label={items.length} size="small" variant="outlined" />
                   </Stack>
@@ -647,7 +641,7 @@ export function MCPProxyRewriteTab({
                           sx={{ gap: 1 }}
                         >
                           <Chip
-                            label={KIND_LABEL[m.kind]}
+                            label={capabilityLabels[m.kind].singular}
                             size="small"
                             color={KIND_CHIP_COLOR[m.kind]}
                             variant={isSelected ? "filled" : "outlined"}
@@ -693,11 +687,10 @@ export function MCPProxyRewriteTab({
               sx={{ py: 6, textAlign: "center" }}
             >
               <Typography variant="subtitle2" fontWeight={600}>
-                Select a capability
+                {t("Select a capability")}
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                Pick a tool, resource, or prompt from the list to configure its
-                rewrite.
+                {t("Pick a tool, resource, or prompt from the list to configure its rewrite.")}
               </Typography>
             </Stack>
           )}
@@ -723,7 +716,7 @@ export function MCPProxyRewriteTab({
             onClick={handleDiscard}
             disabled={!isDirty || isUpdating}
           >
-            Discard
+            {t("Discard")}
           </Button>
           <Button
             variant="contained"
@@ -734,7 +727,7 @@ export function MCPProxyRewriteTab({
               (enabled && !availableRewritePolicy)
             }
           >
-            {isUpdating ? "Saving..." : "Save"}
+            {isUpdating ? t("Saving...") : t("Save")}
           </Button>
         </Stack>
       </Stack>
@@ -763,7 +756,7 @@ function RewriteFieldsForm({
     <Stack spacing={2}>
       <Stack direction="row" alignItems="center" spacing={1}>
         <Chip
-          label={KIND_LABEL[meta.kind]}
+          label={capabilityLabels[meta.kind].singular}
           size="small"
           color={KIND_CHIP_COLOR[meta.kind]}
           variant="outlined"
@@ -777,14 +770,13 @@ function RewriteFieldsForm({
         </Typography>
       </Stack>
       <Typography variant="caption" color="text.secondary">
-        Backend identifier — sent to the upstream MCP server. Rewrite the
-        values below to control what clients see.
+        {t("Backend identifier — sent to the upstream MCP server. Rewrite the values below to control what clients see.")}
       </Typography>
 
       {meta.kind === "tool" && (
         <>
           <TextInput
-            label="Name"
+            label={t("Name")}
             size="small"
             fullWidth
             value={state.tool[meta.backendId]?.name ?? ""}
@@ -793,7 +785,7 @@ function RewriteFieldsForm({
             }
           />
           <TextInput
-            label="Description"
+            label={t("Description")}
             size="small"
             fullWidth
             multiline
@@ -804,7 +796,7 @@ function RewriteFieldsForm({
             }
           />
           <TextInput
-            label="Input Schema"
+            label={t("Input Schema")}
             size="small"
             fullWidth
             multiline
@@ -824,13 +816,13 @@ function RewriteFieldsForm({
           >
             <AccordionSummary expandIcon={<ChevronDown size={16} />}>
               <Typography variant="body2" fontWeight={600} color="primary.main">
-                Advanced
+                {t("Advanced")}
               </Typography>
             </AccordionSummary>
             <AccordionDetails>
               <Stack spacing={2}>
                 <TextInput
-                  label="Output Schema"
+                  label={t("Output Schema")}
                   size="small"
                   fullWidth
                   multiline
@@ -846,10 +838,10 @@ function RewriteFieldsForm({
                   }}
                 />
                 <TextInput
-                  label="Target"
+                  label={t("Target")}
                   size="small"
                   fullWidth
-                  helperText="Backend tool name to forward calls to."
+                  helperText={t("Backend tool name to forward calls to.")}
                   value={state.tool[meta.backendId]?.target ?? ""}
                   onChange={(e) =>
                     onChangeTool(meta.backendId, { target: e.target.value })
@@ -878,7 +870,7 @@ function RewriteFieldsForm({
             sx={{ "& .MuiInputBase-input": { fontFamily: "monospace" } }}
           />
           <TextInput
-            label="Description"
+            label={t("Description")}
             size="small"
             fullWidth
             multiline
@@ -896,16 +888,16 @@ function RewriteFieldsForm({
           >
             <AccordionSummary expandIcon={<ChevronDown size={16} />}>
               <Typography variant="body2" fontWeight={600}>
-                Advanced
+                {t("Advanced")}
               </Typography>
             </AccordionSummary>
             <AccordionDetails>
               <Stack spacing={2}>
                 <TextInput
-                  label="Target"
+                  label={t("Target")}
                   size="small"
                   fullWidth
-                  helperText="Backend resource URI to forward reads to."
+                  helperText={t("Backend resource URI to forward reads to.")}
                   value={state.resource[meta.backendId]?.target ?? ""}
                   onChange={(e) =>
                     onChangeResource(meta.backendId, {
@@ -925,7 +917,7 @@ function RewriteFieldsForm({
       {meta.kind === "prompt" && (
         <>
           <TextInput
-            label="Name"
+            label={t("Name")}
             size="small"
             fullWidth
             value={state.prompt[meta.backendId]?.name ?? ""}
@@ -934,7 +926,7 @@ function RewriteFieldsForm({
             }
           />
           <TextInput
-            label="Description"
+            label={t("Description")}
             size="small"
             fullWidth
             multiline
@@ -952,16 +944,16 @@ function RewriteFieldsForm({
           >
             <AccordionSummary expandIcon={<ChevronDown size={16} />}>
               <Typography variant="body2" fontWeight={600}>
-                Advanced
+                {t("Advanced")}
               </Typography>
             </AccordionSummary>
             <AccordionDetails>
               <Stack spacing={2}>
                 <TextInput
-                  label="Target"
+                  label={t("Target")}
                   size="small"
                   fullWidth
-                  helperText="Backend prompt name to forward requests to."
+                  helperText={t("Backend prompt name to forward requests to.")}
                   value={state.prompt[meta.backendId]?.target ?? ""}
                   onChange={(e) =>
                     onChangePrompt(meta.backendId, { target: e.target.value })

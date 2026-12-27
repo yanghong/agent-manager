@@ -16,8 +16,9 @@
  * under the License.
  */
 
+import { zhCN } from "date-fns/locale/zh-CN";
 import { useGetAgentKind } from "@agent-management-platform/api-client";
-import { absoluteRouteMap } from "@agent-management-platform/types";
+import { t, getConsoleLocale, absoluteRouteMap } from "@agent-management-platform/types";
 import { MarkdownView } from "@agent-management-platform/views";
 import {
     Box,
@@ -81,14 +82,14 @@ export const KindInfoCard: React.FC<KindInfoCardProps> = ({
                         <>
                             <Box display="flex" alignItems="center" gap={0.5} minWidth={0}>
                                 <Typography variant="h6" noWrap>
-                                    Kind: {kind?.displayName ?? kindName}
+                                    {t("Kind:")} {kind?.displayName ?? kindName}
                                 </Typography>
                                 <IconButton
                                     size="small"
                                     component={Link}
                                     to={kindHref}
                                     sx={{ p: 0.25, flexShrink: 0 }}
-                                    aria-label="View Agent Kind details"
+                                    aria-label={t("View Agent Kind details")}
                                 >
                                     <ExternalLink size={12} />
                                 </IconButton>
@@ -106,7 +107,7 @@ export const KindInfoCard: React.FC<KindInfoCardProps> = ({
                                         <Typography variant="body2" color="text.secondary" noWrap>
                                             {formatDistanceToNow(
                                                 new Date(versionData.createdAt),
-                                                { addSuffix: true },
+                                                { addSuffix: true, locale: getConsoleLocale() === "zh-CN" ? zhCN : undefined },
                                             )}
                                         </Typography>
                                     )}
@@ -118,7 +119,7 @@ export const KindInfoCard: React.FC<KindInfoCardProps> = ({
                 <Divider sx={{ mb: 1.5 }} />
                 <Box minWidth={0}>
                     <UppercaseCaptionLabel sx={{ display: "block", mb: 0.75 }}>
-                        Description
+                        {t("Description")}
                     </UppercaseCaptionLabel>
                     {isLoading ? (
                         <Skeleton variant="text" width={200} />
@@ -136,7 +137,7 @@ export const KindInfoCard: React.FC<KindInfoCardProps> = ({
                         </Tooltip>
                     ) : (
                         <Typography variant="body2" color="text.secondary">
-                            No description provided.
+                            {t("No description provided.")}
                         </Typography>
                     )}
                 </Box>

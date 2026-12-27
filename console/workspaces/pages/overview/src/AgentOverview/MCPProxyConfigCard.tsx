@@ -22,9 +22,10 @@ import {
     useGetMCPProxy,
     useListEnvironments,
 } from "@agent-management-platform/api-client";
-import type {
-    AgentModelConfigListItem,
-    ProviderConfig,
+import {
+    t,
+    type AgentModelConfigListItem,
+    type ProviderConfig,
 } from "@agent-management-platform/types";
 import { buildMCPProxyViewHref } from "./configureTabLink";
 import { ConfigListCard } from "./ConfigListCard";
@@ -124,10 +125,10 @@ export const MCPProxyConfigCard: React.FC<MCPProxyConfigCardProps> = ({
     const isLoading = isLoadingConfig || isLoadingProxy || isLoadingEnvironments;
     const hasLoadError = isConfigError || isProxyError || isEnvironmentsError;
     const subtitle = hasLoadError
-        ? "Unable to load tools"
+        ? t("Unable to load tools")
         : toolNames.length > 0
-            ? `Tools: ${toolNames.join(", ")}`
-            : "No tools exposed";
+            ? t("Tools: {value1}", { value1: toolNames.join(", ") })
+            : t("No tools exposed");
 
     if (!visible) {
         return null;

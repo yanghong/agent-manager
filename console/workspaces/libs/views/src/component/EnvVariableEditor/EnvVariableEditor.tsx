@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import {
   Box,
   Checkbox,
@@ -212,11 +213,11 @@ export function EnvVariableEditor({
   const valueEndAdornment =
     isSecretField && !isValueLocked ? (
       <InputAdornment position="end">
-        <Tooltip title={showValue ? 'Hide value' : 'Show value'}>
+        <Tooltip title={showValue ? t("Hide value") : t("Show value")}>
           <IconButton
             size="small"
             edge="end"
-            aria-label={showValue ? 'Hide value' : 'Show value'}
+            aria-label={showValue ? t("Hide value") : t("Show value")}
             onClick={() => setShowValue((prev) => !prev)}
           >
             {showValue ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -287,7 +288,7 @@ export function EnvVariableEditor({
                   onChange={(e) => onSensitiveChange?.(e.target.checked)}
                 />
               }
-              label="Mark as Secret"
+              label={t("Mark as Secret")}
               sx={{ whiteSpace: 'nowrap', marginRight: 0 }}
             />
           </FormControl>
@@ -305,10 +306,10 @@ export function EnvVariableEditor({
                   for the whole edit session even after typing clears the stored
                   secret flag upstream. System rows are excluded outright, even when
                   they happen to be an existing secret — they're never editable. */}
-              <Tooltip title={isEditing ? 'Cancel edit' : 'Edit key/value'}>
+              <Tooltip title={isEditing ? t("Cancel edit") : t("Edit key/value")}>
                 <IconButton
                   size="small"
-                  aria-label={isEditing ? 'Cancel edit' : 'Edit key/value'}
+                  aria-label={isEditing ? t("Cancel edit") : t("Edit key/value")}
                   onClick={isEditing ? handleCancelEdit : handleStartEdit}
                   sx={
                     isEditing
@@ -325,12 +326,12 @@ export function EnvVariableEditor({
               {isSystem ? (
                 // Same slot/size as the delete button below, so system rows line up
                 // pixel-for-pixel with editable rows instead of drifting left.
-                <Tooltip title="System-injected variable — managed by the platform, not editable">
+                <Tooltip title={t("System-injected variable — managed by the platform, not editable")}>
                   <IconButton
                     size="small"
                     disableRipple
                     tabIndex={-1}
-                    aria-label="System-injected variable — managed by the platform, not editable"
+                    aria-label={t("System-injected variable — managed by the platform, not editable")}
                     sx={{ cursor: 'default' }}
                   >
                     <Lock size={16} />

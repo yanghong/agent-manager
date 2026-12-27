@@ -16,15 +16,30 @@
  * under the License.
  */
 
-import { type EvaluationLevel } from "@agent-management-platform/types";
+import { t, type EvaluationLevel } from "@agent-management-platform/types";
 
 export const LEVEL_CONFIG: Record<
   EvaluationLevel,
-  { label: string; color: string; unit: string }
+  { label: string; color: string; unit: string; allSkipped: string }
 > = {
-  trace: { label: "Trace", color: "#7c3aed", unit: "traces" },
-  agent: { label: "Agent", color: "#3f8cff", unit: "agent executions" },
-  llm: { label: "LLM", color: "#22c55e", unit: "LLM invocations" },
+  trace: {
+    label: t("Trace"),
+    color: "#7c3aed",
+    unit: t("traces"),
+    allSkipped: t("All traces skipped"),
+  },
+  agent: {
+    label: t("Agent"),
+    color: "#3f8cff",
+    unit: t("agent executions"),
+    allSkipped: t("All agent executions skipped"),
+  },
+  llm: {
+    label: t("LLM"),
+    color: "#22c55e",
+    unit: t("LLM invocations"),
+    allSkipped: t("All LLM invocations skipped"),
+  },
 };
 
 export const levelChipSx = (

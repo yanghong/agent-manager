@@ -32,6 +32,7 @@ import {
   Typography,
 } from "@wso2/oxygen-ui";
 import { AlertTriangle, ArrowRight, Edit, GitBranch, Plus, Search, Trash } from "@wso2/oxygen-ui-icons-react";
+import { zhCN } from "date-fns/locale/zh-CN";
 import { formatDistanceToNow } from "date-fns";
 import { useParams } from "react-router-dom";
 import {
@@ -39,7 +40,7 @@ import {
   useListDeploymentPipelines,
   useListEnvironments,
 } from "@agent-management-platform/api-client";
-import type { DeploymentPipelineResponse } from "@agent-management-platform/types";
+import { getConsoleLocale, t, type DeploymentPipelineResponse } from "@agent-management-platform/types";
 import { getIsolationTierMeta, useConfirmationDialog } from "@agent-management-platform/shared-component";
 import { FadeIn } from "@agent-management-platform/views";
 import { validatePromotionChain } from "../utils/validatePromotionChain";
@@ -69,7 +70,7 @@ function PromotionChainCell({
         <Stack direction="row" spacing={0.5} alignItems="center" sx={{ cursor: "default" }}>
           <AlertTriangle size={14} color="var(--oxygen-palette-warning-main)" />
           <Typography variant="body2" color="warning.main">
-            Invalid paths
+            {t("Invalid paths")}
           </Typography>
         </Stack>
       </Tooltip>
@@ -92,7 +93,7 @@ function PromotionChainCell({
                   <Typography component="span">
                     <Typography variant="body2" component="span">{env?.displayName ?? envName}</Typography>
                     {env?.isProduction && (
-                      <Typography component="span" variant="caption"> (Production)</Typography>
+                      <Typography component="span" variant="caption"> {t("(Production)")}</Typography>
                     )}
                   </Typography>
                 }
@@ -162,7 +163,7 @@ export function DeploymentPipelineTable(
             setSearch(e.target.value);
             setPage(0);
           }}
-          placeholder="Search pipelines..."
+          placeholder={t("Search pipelines...")}
           size="small"
           fullWidth
           disabled={isLoading}
@@ -174,7 +175,7 @@ export function DeploymentPipelineTable(
           startIcon={<Plus size={16} />}
           onClick={onCreatePipeline}
         >
-          Create Pipeline
+          {t("Create Pipeline")}
         </Button>
       )}
     </Stack>
@@ -186,8 +187,8 @@ export function DeploymentPipelineTable(
         {toolbar}
         <ListingTable.Container>
           <Alert severity="error" icon={<AlertTriangle size={18} />} sx={{ alignSelf: "stretch" }}>
-            Failed to load pipelines.{" "}
-            {error instanceof Error ? error.message : "Please try again."}
+            {t("Failed to load pipelines.")}{" "}
+            {error instanceof Error ? error.message : t("Please try again.")}
           </Alert>
         </ListingTable.Container>
       </Stack>
@@ -239,8 +240,8 @@ export function DeploymentPipelineTable(
         <ListingTable.Container>
           <ListingTable.EmptyState
             illustration={<GitBranch size={64} />}
-            title="No deployment pipelines yet"
-            description="Deployment pipelines define the promotion path for your agents across environments."
+            title={t("No deployment pipelines yet")}
+            description={t("Deployment pipelines define the promotion path for your agents across environments.")}
             action={
               onCreatePipeline && (
                 <Button
@@ -248,7 +249,7 @@ export function DeploymentPipelineTable(
                   startIcon={<Plus size={16} />}
                   onClick={onCreatePipeline}
                 >
-                  Create Pipeline
+                  {t("Create Pipeline")}
                 </Button>
               )
             }
@@ -265,8 +266,8 @@ export function DeploymentPipelineTable(
         <ListingTable.Container>
           <ListingTable.EmptyState
             illustration={<Search size={64} />}
-            title="No pipelines match your search"
-            description="Try a different keyword or clear the search filter."
+            title={t("No pipelines match your search")}
+            description={t("Try a different keyword or clear the search filter.")}
           />
         </ListingTable.Container>
       </Stack>
@@ -283,9 +284,9 @@ export function DeploymentPipelineTable(
           <ListingTable variant="card">
             <ListingTable.Head>
               <ListingTable.Row>
-                <ListingTable.Cell width="280px">Pipeline</ListingTable.Cell>
-                <ListingTable.Cell>Promotion Chain</ListingTable.Cell>
-                <ListingTable.Cell align="right" width="160px">Created</ListingTable.Cell>
+                <ListingTable.Cell width="280px">{t("Pipeline")}</ListingTable.Cell>
+                <ListingTable.Cell>{t("Promotion Chain")}</ListingTable.Cell>
+                <ListingTable.Cell align="right" width="160px">{t("Created")}</ListingTable.Cell>
               </ListingTable.Row>
             </ListingTable.Head>
             <ListingTable.Body>
@@ -332,20 +333,20 @@ export function DeploymentPipelineTable(
                       {hoveredId === pipeline.name ? (
                         <FadeIn>
                           <Stack direction="row" spacing={0.5}>
-                            <Tooltip title="Edit pipeline">
+                            <Tooltip title={t("Edit pipeline")}>
                               <IconButton size="small" onClick={() => onEditPipeline?.(pipeline)}>
                                 <Edit size={16} />
                               </IconButton>
                             </Tooltip>
-                            <Tooltip title="Delete pipeline">
+                            <Tooltip title={t("Delete pipeline")}>
                               <IconButton
                                 size="small"
                                 color="error"
                                 onClick={() =>
                                   addConfirmation({
-                                    title: "Delete Deployment Pipeline",
-                                    description: `Are you sure you want to delete "${pipeline.displayName}"? This action cannot be undone.`,
-                                    confirmButtonText: "Delete",
+                                    title: t("Delete Deployment Pipeline"),
+                                    description: t("Are you sure you want to delete \"{value1}\"? This action cannot be undone.", { value1: pipeline.displayName }),
+                                    confirmButtonText: t("Delete"),
                                     confirmButtonColor: "error",
                                     confirmButtonIcon: <Trash size={16} />,
                                     onConfirm: () =>
@@ -363,7 +364,7 @@ export function DeploymentPipelineTable(
                         </FadeIn>
                       ) : (
                         <Typography variant="caption" color="text.secondary">
-                          {formatDistanceToNow(new Date(pipeline.createdAt), { addSuffix: true })}
+                          {formatDistanceToNow(new Date(pipeline.createdAt), { addSuffix: true, locale: getConsoleLocale() === "zh-CN" ? zhCN : undefined })}
                         </Typography>
                       )}
                     </Stack>

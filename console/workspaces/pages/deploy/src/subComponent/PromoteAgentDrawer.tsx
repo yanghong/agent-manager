@@ -51,10 +51,7 @@ import {
   useGetDeploymentPipeline,
   useListEnvironments,
 } from "@agent-management-platform/api-client";
-import type {
-  Environment,
-  EnvironmentVariable,
-} from "@agent-management-platform/types";
+import { t, type Environment, type EnvironmentVariable } from "@agent-management-platform/types";
 import {
   RestrictedAction,
   useAgentEnvironmentAccess,
@@ -395,7 +392,7 @@ export function PromoteAgentDrawer({
   );
 
   const errorMessage = useMemo(
-    () => (error ? (extractServerErrorMessage(error) ?? "Failed to promote agent") : null),
+    () => (error ? (extractServerErrorMessage(error) ?? t('Failed to promote agent')) : null),
     [error],
   );
 
@@ -403,7 +400,7 @@ export function PromoteAgentDrawer({
     <DrawerWrapper open={open} onClose={onClose}>
       <DrawerHeader
         icon={<ArrowUpFromLine size={24} />}
-        title={`Promote from ${sourceEnvironment.displayName ?? sourceEnvironment.name} Environment`}
+        title={t('Promote from {environment} Environment', { environment: sourceEnvironment.displayName ?? sourceEnvironment.name })}
         onClose={onClose}
       />
       <DrawerContent>
@@ -426,7 +423,7 @@ export function PromoteAgentDrawer({
             {targetEnvOptions.length > 1 && (
               <>
                 <Form.Section>
-                  <Form.Header>Target Environment</Form.Header>
+                  <Form.Header>{t('Target Environment')}</Form.Header>
                   <Form.Stack spacing={2}>
                     <FormControl fullWidth required>
                       <Select
@@ -442,15 +439,15 @@ export function PromoteAgentDrawer({
                         disabled={isPending}
                       >
                         <MenuItem value="" disabled>
-                          <em>Select target environment</em>
+                          <em>{t('Select target environment')}</em>
                         </MenuItem>
-                        {targetEnvOptions.map((t) => (
+                        {targetEnvOptions.map((target) => (
                           <MenuItem
-                            key={t.name}
-                            value={t.name}
-                            disabled={!targetAccess(t.name).allowed}
+                            key={target.name}
+                            value={target.name}
+                            disabled={!targetAccess(target.name).allowed}
                           >
-                            {envDisplayName(t.name)}
+                            {envDisplayName(target.name)}
                           </MenuItem>
                         ))}
                       </Select>
@@ -463,7 +460,7 @@ export function PromoteAgentDrawer({
             )}
 
             <Form.Section>
-              <Form.Header>Configuration</Form.Header>
+              <Form.Header>{t('Configuration')}</Form.Header>
               <Form.Stack spacing={2}>
                 <FormControlLabel
                   control={
@@ -478,12 +475,10 @@ export function PromoteAgentDrawer({
                   label={
                     <Stack>
                       <Typography variant="body2">
-                        Use config from source environment
+                        {t('Use config from source environment')}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
-                        Inherit environment variables and file mounts from{" "}
-                        {sourceEnvironment.displayName ??
-                          sourceEnvironment.name}
+                        {t('Inherit environment variables and file mounts from {environment}', { environment: sourceEnvironment.displayName ?? sourceEnvironment.name })}
                       </Typography>
                     </Stack>
                   }
@@ -504,7 +499,7 @@ export function PromoteAgentDrawer({
                             alignItems="center"
                           >
                             <Typography variant="h6">
-                              Environment Variables
+                              {t('Environment Variables')}
                             </Typography>
                             <Stack direction="row" gap={1}>
                               <EnvFileUploadButton
@@ -518,14 +513,13 @@ export function PromoteAgentDrawer({
                                 onClick={handleAddEnv}
                                 disabled={isPending || !targetConfigReady}
                               >
-                                Add
+                                {t('Add')}
                               </Button>
                             </Stack>
                           </Stack>
                           {formState.env.length === 0 ? (
                             <Typography variant="body2" color="text.secondary">
-                              No environment variables. Click Add to define
-                              them.
+                              {t('No environment variables. Click Add to define them.')}
                             </Typography>
                           ) : (
                             <Stack spacing={1}>
@@ -564,7 +558,7 @@ export function PromoteAgentDrawer({
                             justifyContent="space-between"
                             alignItems="center"
                           >
-                            <Typography variant="h6">File Mounts</Typography>
+                            <Typography variant="h6">{t('File Mounts')}</Typography>
                             <Button
                               size="small"
                               variant="outlined"
@@ -572,12 +566,12 @@ export function PromoteAgentDrawer({
                               onClick={handleAddFile}
                               disabled={isPending || !targetConfigReady}
                             >
-                              Add
+                              {t('Add')}
                             </Button>
                           </Stack>
                           {formState.files.length === 0 ? (
                             <Typography variant="body2" color="text.secondary">
-                              No file mounts. Click Add to define them.
+                              {t('No file mounts. Click Add to define them.')}
                             </Typography>
                           ) : (
                             <Stack spacing={1} divider={<Divider />}>
@@ -610,20 +604,16 @@ export function PromoteAgentDrawer({
                         <CardContent>
                           <Stack spacing={1.5}>
                             <Typography variant="h6">
-                              AMP Instrumentation Version
+                              {t('AMP Instrumentation Version')}
                             </Typography>
                             <Typography variant="body2" color="text.secondary">
-                              Pins the init-container image and the bundled
-                              OpenLLMetry SDK version for{" "}
-                              {envDisplayName(formState.targetEnvironment)}.
+                              {t('Pins the init-container image and the bundled OpenLLMetry SDK version for {environment}.', { environment: envDisplayName(formState.targetEnvironment) })}
                             </Typography>
                             {compatibleInstrumentation.length === 0 &&
                             buildOptions ? (
                               <Alert severity="info">
                                 <Typography variant="body2">
-                                  No AMP-provided instrumentation is available for
-                                  Python {agentPythonVersion ?? "the selected version"}.
-                                  You can still promote and instrument manually.
+                                  {t('No AMP-provided instrumentation is available for Python {version}. You can still promote and instrument manually.', { version: agentPythonVersion ?? t('the selected version') })}
                                 </Typography>
                               </Alert>
                             ) : (
@@ -675,7 +665,7 @@ export function PromoteAgentDrawer({
                 onClick={onClose}
                 disabled={isPending}
               >
-                Cancel
+                {t('Cancel')}
               </Button>
               <RestrictedAction decision={selectedTargetAccess}>
                 <Button
@@ -684,7 +674,7 @@ export function PromoteAgentDrawer({
                   color="primary"
                   disabled={isPending || !formState.targetEnvironment}
                 >
-                  {isPending ? "Promoting..." : "Promote"}
+                  {isPending ? t('Promoting...') : t('Promote')}
                 </Button>
               </RestrictedAction>
             </Box>

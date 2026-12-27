@@ -45,6 +45,7 @@ import {
   useRemoveGroupMembers,
 } from "@agent-management-platform/api-client";
 import {
+  t,
   absoluteRouteMap,
   type ThunderUser,
   type ThunderRole,
@@ -190,7 +191,7 @@ export const GroupEditPage: React.FC = () => {
       setPendingAdds([]);
       setRemovedIds(new Set());
     } catch {
-      setSaveError("Failed to update group members. Please try again.");
+      setSaveError(t('Failed to update group members. Please try again.'));
     } finally {
       setIsSaving(false);
     }
@@ -205,7 +206,7 @@ export const GroupEditPage: React.FC = () => {
   if (isLoading) {
     return (
       <>
-        <BackButton to={groupsPath} label="Groups" />
+        <BackButton to={groupsPath} label={t('Groups')} />
         <EditFormSkeleton tabs={2} />
       </>
     );
@@ -216,7 +217,7 @@ export const GroupEditPage: React.FC = () => {
 
   return (
     <>
-      <BackButton to={groupsPath} label="Groups" />
+      <BackButton to={groupsPath} label={t('Groups')} />
       <Stack spacing={3}>
         <EntityHeader
           fallback="G"
@@ -226,7 +227,7 @@ export const GroupEditPage: React.FC = () => {
         />
         {saveError != null && <Alert severity="error">{saveError}</Alert>}
         {saveSuccess && (
-          <Alert severity="success">Group updated successfully.</Alert>
+          <Alert severity="success">{t('Group updated successfully.')}</Alert>
         )}
 
         <Form.Section>
@@ -235,20 +236,20 @@ export const GroupEditPage: React.FC = () => {
             onChange={(_e, v) => setActiveTab(v as ActiveTab)}
             sx={{ borderBottom: 1, borderColor: "divider" }}
           >
-            <Tab label="Users" value="users" />
-            <Tab label="Roles" value="roles" />
+            <Tab label={t('Users')} value="users" />
+            <Tab label={t('Roles')} value="roles" />
           </Tabs>
 
           {/* ── Users tab ── */}
           {activeTab === "users" && (
             <>
-              <Form.Header>Users</Form.Header>
+              <Form.Header>{t('Users')}</Form.Header>
               <Typography variant="body2" color="text.secondary">
-                Search and add users to this group.
+                {t('Search and add users to this group.')}
               </Typography>
 
               <Box sx={{ mt: 1 }}>
-                <Form.ElementWrapper label="Add User" name="addUser">
+                <Form.ElementWrapper label={t('Add User')} name="addUser">
                   <Autocomplete
                     id="addUser"
                     options={availableUsers}
@@ -258,9 +259,9 @@ export const GroupEditPage: React.FC = () => {
                     onChange={handleAddUser}
                     value={null}
                     renderInput={(params) => (
-                      <TextField {...params} placeholder="Search users..." />
+                      <TextField {...params} placeholder={t('Search users...')} />
                     )}
-                    noOptionsText="No users available"
+                    noOptionsText={t('No users available')}
                   />
                 </Form.ElementWrapper>
               </Box>
@@ -268,14 +269,14 @@ export const GroupEditPage: React.FC = () => {
               {pendingAdds.length > 0 && (
                 <Box mb={2}>
                   <Typography variant="body2" fontWeight={500} mb={1}>
-                    Pending additions (unsaved)
+                    {t('Pending additions (unsaved)')}
                   </Typography>
                   <ListingTable.Container>
                     <ListingTable>
                       <ListingTable.Head>
                         <ListingTable.Row>
-                          <ListingTable.Cell>Username</ListingTable.Cell>
-                          <ListingTable.Cell>User ID</ListingTable.Cell>
+                          <ListingTable.Cell>{t('Username')}</ListingTable.Cell>
+                          <ListingTable.Cell>{t('User ID')}</ListingTable.Cell>
                           <ListingTable.Cell />
                         </ListingTable.Row>
                       </ListingTable.Head>
@@ -287,7 +288,7 @@ export const GroupEditPage: React.FC = () => {
                             </ListingTable.Cell>
                             <ListingTable.Cell>{user.id}</ListingTable.Cell>
                             <ListingTable.Cell align="right">
-                              <Tooltip title="Remove from group">
+                              <Tooltip title={t('Remove from group')}>
                                 <IconButton
                                   size="small"
                                   onClick={() => handleRemoveUser(user.id)}
@@ -308,8 +309,8 @@ export const GroupEditPage: React.FC = () => {
                 <ListingTable.Container>
                   <ListingTable.EmptyState
                     illustration={<Users size={64} />}
-                    title="No members yet"
-                    description="Search and add users above."
+                    title={t('No members yet')}
+                    description={t('Search and add users above.')}
                   />
                 </ListingTable.Container>
               ) : membersTotal > 0 ? (
@@ -317,8 +318,8 @@ export const GroupEditPage: React.FC = () => {
                   <ListingTable>
                     <ListingTable.Head>
                       <ListingTable.Row>
-                        <ListingTable.Cell>Username</ListingTable.Cell>
-                        <ListingTable.Cell>User ID</ListingTable.Cell>
+                        <ListingTable.Cell>{t('Username')}</ListingTable.Cell>
+                        <ListingTable.Cell>{t('User ID')}</ListingTable.Cell>
                         <ListingTable.Cell />
                       </ListingTable.Row>
                     </ListingTable.Head>
@@ -330,7 +331,7 @@ export const GroupEditPage: React.FC = () => {
                           </ListingTable.Cell>
                           <ListingTable.Cell>{user.id}</ListingTable.Cell>
                           <ListingTable.Cell align="right">
-                            <Tooltip title="Remove from group">
+                            <Tooltip title={t('Remove from group')}>
                               <IconButton
                                 size="small"
                                 onClick={() => handleRemoveUser(user.id)}
@@ -363,10 +364,9 @@ export const GroupEditPage: React.FC = () => {
           {/* ── Roles tab ── */}
           {activeTab === "roles" && (
             <>
-              <Form.Header>Assigned Roles</Form.Header>
+              <Form.Header>{t('Assigned Roles')}</Form.Header>
               <Typography variant="body2" color="text.secondary">
-                Roles currently assigned to this group. Manage role assignments
-                from the Roles page.
+                {t('Roles currently assigned to this group. Manage role assignments from the Roles page.')}
               </Typography>
 
               <Box sx={{ mt: 1 }}>
@@ -374,13 +374,13 @@ export const GroupEditPage: React.FC = () => {
                   <CircularProgress size={20} />
                 ) : isRolesError ? (
                   <Typography variant="body2" color="error">
-                    Failed to load roles. Please try again.
+                    {t('Failed to load roles. Please try again.')}
                   </Typography>
                 ) : roles.length === 0 ? (
                   <ListingTable.Container>
                     <ListingTable.EmptyState
                       illustration={<Shield size={64} />}
-                      title="No roles assigned to this group"
+                      title={t('No roles assigned to this group')}
                     />
                   </ListingTable.Container>
                 ) : (
@@ -388,8 +388,8 @@ export const GroupEditPage: React.FC = () => {
                     <ListingTable>
                       <ListingTable.Head>
                         <ListingTable.Row>
-                          <ListingTable.Cell>Name</ListingTable.Cell>
-                          <ListingTable.Cell>Description</ListingTable.Cell>
+                          <ListingTable.Cell>{t('Name')}</ListingTable.Cell>
+                          <ListingTable.Cell>{t('Description')}</ListingTable.Cell>
                         </ListingTable.Row>
                       </ListingTable.Head>
                       <ListingTable.Body>
@@ -418,14 +418,14 @@ export const GroupEditPage: React.FC = () => {
               onClick={() => navigate(groupsPath)}
               disabled={isSaving}
             >
-              Cancel
+              {t('Cancel')}
             </Button>
             <Button
               variant="contained"
               onClick={handleSave}
               disabled={isSaving}
             >
-              {isSaving ? "Saving..." : "Save Changes"}
+              {isSaving ? t('Saving...') : t('Save Changes')}
             </Button>
           </Stack>
         )}

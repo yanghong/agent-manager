@@ -28,6 +28,7 @@ import { FadeIn, scoreColor } from "@agent-management-platform/views";
 
 const { DataGrid: DataGridComponent } = DataGrid;
 import {
+  t,
   TraceOverview,
 } from "@agent-management-platform/types";
 import {
@@ -66,12 +67,12 @@ export function TracesTable({
   onLoadNewer,
 }: TracesTableProps) {
   const isDesc = sortOrder === "desc";
-  const topLabel = isDesc ? "Load Newer Traces" : "Load Older Traces";
+  const topLabel = isDesc ? t("Load Newer Traces") : t("Load Older Traces");
   const topOnClick = isDesc ? onLoadNewer : onLoadOlder;
   const topDisabled = isDesc ? (!onLoadNewer || isLoadingNewer) : (!onLoadOlder || isLoadingOlder);
   const topLoading = isDesc ? isLoadingNewer : isLoadingOlder;
 
-  const bottomLabel = isDesc ? "Load Older Traces" : "Load Newer Traces";
+  const bottomLabel = isDesc ? t("Load Older Traces") : t("Load Newer Traces");
   const bottomOnClick = isDesc ? onLoadOlder : onLoadNewer;
   const bottomDisabled = isDesc
     ? !onLoadOlder || isLoadingOlder
@@ -83,15 +84,15 @@ export function TracesTable({
         <DataGridComponent
           rows={[]}
           columns={[
-            { field: "status", headerName: "Status", flex: 5 },
-            { field: "name", headerName: "Name", flex: 10 },
-            { field: "input", headerName: "Input", flex: 18 },
-            { field: "output", headerName: "Output", flex: 18 },
-            { field: "startTime", headerName: "Start Time", flex: 12 },
-            { field: "duration", headerName: "Duration", flex: 8 },
-            { field: "tokens", headerName: "Tokens", flex: 8 },
-            { field: "spans", headerName: "Spans", flex: 8 },
-            { field: "score", headerName: "Score", flex: 8 },
+            { field: "status", headerName: t("Status"), flex: 5 },
+            { field: "name", headerName: t("Name"), flex: 10 },
+            { field: "input", headerName: t("Input"), flex: 18 },
+            { field: "output", headerName: t("Output"), flex: 18 },
+            { field: "startTime", headerName: t("Start Time"), flex: 12 },
+            { field: "duration", headerName: t("Duration"), flex: 8 },
+            { field: "tokens", headerName: t("Tokens"), flex: 8 },
+            { field: "spans", headerName: t("Spans"), flex: 8 },
+            { field: "score", headerName: t("Score"), flex: 8 },
           ]}
           loading
           hideFooter
@@ -106,31 +107,31 @@ export function TracesTable({
                   width="5%"
                   sx={{ maxWidth: 20 }}
                 >
-                  Status
+                  {t("Status")}
                 </ListingTable.Cell>
                 <ListingTable.Cell align="left" width="10%">
-                  Name
+                  {t("Name")}
                 </ListingTable.Cell>
                 <ListingTable.Cell align="left" width="18%">
-                  Input
+                  {t("Input")}
                 </ListingTable.Cell>
                 <ListingTable.Cell align="left" width="18%">
-                  Output
+                  {t("Output")}
                 </ListingTable.Cell>
                 <ListingTable.Cell align="center" width="12%">
-                  Start Time
+                  {t("Start Time")}
                 </ListingTable.Cell>
                 <ListingTable.Cell align="right" width="8%">
-                  Duration
+                  {t("Duration")}
                 </ListingTable.Cell>
                 <ListingTable.Cell align="right" width="8%">
-                  Tokens
+                  {t("Tokens")}
                 </ListingTable.Cell>
                 <ListingTable.Cell align="right" width="8%">
-                  Spans
+                  {t("Spans")}
                 </ListingTable.Cell>
                 <ListingTable.Cell align="right" width="8%">
-                  Score
+                  {t("Score")}
                 </ListingTable.Cell>
               </ListingTable.Row>
             </ListingTable.Head>
@@ -150,7 +151,7 @@ export function TracesTable({
                       )
                     }
                   >
-                    {topLoading ? "Loading..." : topLabel}
+                    {topLoading ? t("Loading...") : topLabel}
                   </Button>
                 </ListingTable.Cell>
               </ListingTable.Row>
@@ -173,7 +174,7 @@ export function TracesTable({
                     }}
                   >
                     <Tooltip
-                      title={`${trace.status?.errorCount} errors found`}
+                      title={t("{value1} errors found", { value1: trace.status?.errorCount })}
                       disableHoverListener={
                         !trace.status?.errorCount ||
                         trace.status?.errorCount === 0
@@ -204,7 +205,7 @@ export function TracesTable({
                   </ListingTable.Cell>
                   <ListingTable.Cell align="left" sx={{ maxWidth: 200 }}>
                     <Tooltip
-                      title="Preview only. Open the trace for the full input."
+                      title={t("Preview only. Open the trace for the full input.")}
                       disableHoverListener={!trace.input}
                     >
                       <Typography
@@ -224,7 +225,7 @@ export function TracesTable({
                   </ListingTable.Cell>
                   <ListingTable.Cell align="left" sx={{ maxWidth: 200 }}>
                     <Tooltip
-                      title="Preview only. Open the trace for the full output."
+                      title={t("Preview only. Open the trace for the full output.")}
                       disableHoverListener={!trace.output}
                     >
                       <Typography
@@ -273,8 +274,8 @@ export function TracesTable({
                       // and an explanatory tooltip.
                       const tooltip = hasTotal
                         ? tu?.partial
-                          ? "Approximate total. This trace has more LLM spans than the list view aggregates. Open the trace for the exact total."
-                          : `${tu?.inputTokens} input tokens, ${tu?.outputTokens} output tokens`
+                          ? t("Approximate total. This trace has more LLM spans than the list view aggregates. Open the trace for the exact total.")
+                          : t("{value1} input tokens, {value2} output tokens", { value1: tu?.inputTokens, value2: tu?.outputTokens })
                         : "";
                       return (
                         <Tooltip
@@ -312,7 +313,7 @@ export function TracesTable({
                       }
                       return (
                         <Tooltip
-                          title={`${scoreSummary.totalCount} evaluations, ${scoreSummary.skippedCount} skipped`}
+                          title={t("{value1} evaluations, {value2} skipped", { value1: scoreSummary.totalCount, value2: scoreSummary.skippedCount })}
                         >
                           <Typography
                             variant="caption"
@@ -345,7 +346,7 @@ export function TracesTable({
                       )
                     }
                   >
-                    {bottomLoading ? "Loading..." : bottomLabel}
+                    {bottomLoading ? t("Loading...") : bottomLabel}
                   </Button>
                 </ListingTable.Cell>
               </ListingTable.Row>
@@ -356,8 +357,8 @@ export function TracesTable({
         <ListingTable.Container>
           <ListingTable.EmptyState
             illustration={<Workflow size={64} />}
-            title="No traces found!"
-            description="Try changing the time range"
+            title={t("No traces found!")}
+            description={t("Try changing the time range")}
           />
         </ListingTable.Container>
       )}

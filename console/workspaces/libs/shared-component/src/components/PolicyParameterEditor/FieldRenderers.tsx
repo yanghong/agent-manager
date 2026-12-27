@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import React, { useMemo, useState } from "react";
 import {
   Button,
@@ -106,7 +107,7 @@ const SimpleTagInput: React.FC<SimpleTagInputProps> = ({
               onDelete={
                 disabled
                   ? undefined
-                  : () => onChange(normalizedValues.filter((t) => t !== tag))
+                  : () => onChange(normalizedValues.filter((item) => item !== tag))
               }
             />
           ))}
@@ -159,7 +160,7 @@ export const StringFieldRenderer: React.FC<FieldRendererProps> = ({
               variant="outlined"
             >
               <MenuItem value="">
-                <em>Select...</em>
+                <em>{t("Select...")}</em>
               </MenuItem>
               {node.schema.enum!.map((opt) => (
                 <MenuItem key={opt} value={opt}>
@@ -307,7 +308,7 @@ export const SimpleArrayFieldRenderer: React.FC<FieldRendererProps> = ({
     <Stack spacing={0.75} pb={2}>
       <Form.ElementWrapper label={label} name={node.path}>
         <SimpleTagInput
-          placeholder="Type a value and press Enter"
+          placeholder={t("Type a value and press Enter")}
           value={arrayValue}
           onChange={handleArrayChange}
           helperText={error || node.schema.description}
@@ -388,7 +389,7 @@ export const KeyValueFieldRenderer: React.FC<FieldRendererProps> = ({
             <TextField
               value={newKey}
               onChange={(e) => setNewKey(e.target.value)}
-              placeholder="Key"
+              placeholder={t("Key")}
               disabled={disabled}
               size="small"
               sx={{ width: "40%" }}
@@ -397,7 +398,7 @@ export const KeyValueFieldRenderer: React.FC<FieldRendererProps> = ({
             <TextField
               value={newValue}
               onChange={(e) => setNewValue(e.target.value)}
-              placeholder="Value"
+              placeholder={t("Value")}
               disabled={disabled}
               size="small"
               sx={{ width: "40%" }}
@@ -410,7 +411,7 @@ export const KeyValueFieldRenderer: React.FC<FieldRendererProps> = ({
               disabled={disabled || !newKey.trim()}
               startIcon={<Plus size={14} />}
             >
-              Add
+              {t("Add")}
             </Button>
           </Stack>
           {node.schema.description && (

@@ -31,6 +31,7 @@ import {
     useMonitorScores,
 } from "@agent-management-platform/api-client";
 import {
+    t,
     absoluteRouteMap,
     TraceListTimeRange,
     type EvaluatorScoreSummary,
@@ -59,13 +60,13 @@ const getMean = (evaluators: EvaluatorScoreSummary[]): number | null => {
 /** Human-friendly run cadence for continuous monitors, e.g. "Runs every 10 mins". */
 const formatRunInterval = (minutes?: number): string | null => {
     if (!minutes || minutes <= 0) return null;
-    if (minutes < 60) return `Runs every ${minutes} min${minutes === 1 ? "" : "s"}`;
-    if (minutes === 60) return "Runs hourly";
-    if (minutes === 1440) return "Runs daily";
-    if (minutes % 1440 === 0) return `Runs every ${minutes / 1440} days`;
-    if (minutes % 60 === 0) return `Runs every ${minutes / 60} hours`;
+    if (minutes < 60) return t(minutes === 1 ? "Runs every {value1} min" : "Runs every {value1} mins", { value1: minutes });
+    if (minutes === 60) return t("Runs hourly");
+    if (minutes === 1440) return t("Runs daily");
+    if (minutes % 1440 === 0) return t("Runs every {value1} days", { value1: minutes / 1440 });
+    if (minutes % 60 === 0) return t("Runs every {value1} hours", { value1: minutes / 60 });
     const hours = Math.floor(minutes / 60);
-    return `Runs every ${hours}h ${minutes % 60}m`;
+    return t("Runs every {value1}h {value2}m", { value1: hours, value2: minutes % 60 });
 };
 
 interface MonitorTileProps {
@@ -190,7 +191,7 @@ export const EnvMonitorsSection: React.FC<EnvMonitorsSectionProps> = ({
 
     return (
         <>
-            <SectionHeader title="Evaluations" viewAllHref={allMonitorsHref} />
+            <SectionHeader title={t("Evaluations")} viewAllHref={allMonitorsHref} />
             {isLoading ? (
                 <Box sx={gridSx}>
                     {[1, 2, 3].map((i) => <Skeleton key={i} variant="rounded" height={96} />)}

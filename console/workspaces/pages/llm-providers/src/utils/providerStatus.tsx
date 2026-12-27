@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import React from "react";
 import { CircularProgress } from "@wso2/oxygen-ui";
 import {
@@ -46,15 +47,15 @@ export function resolveProviderStatusLabel(status: string | undefined): string {
   switch (status?.toLowerCase()) {
     case "active":
     case "deployed":
-      return "Active";
+      return t("Active");
     case "pending":
-      return "Pending";
+      return t("Pending");
     case "failed":
-      return "Failed";
+      return t("Failed");
     default:
       return status
         ? status.charAt(0).toUpperCase() + status.slice(1)
-        : "Unknown";
+        : t("Unknown");
   }
 }
 

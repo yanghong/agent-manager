@@ -17,7 +17,7 @@
 
 import { useRef, useState } from "react";
 import { generatePath, useParams } from "react-router-dom";
-import { absoluteRouteMap } from "@agent-management-platform/types";
+import { t, absoluteRouteMap } from "@agent-management-platform/types";
 import {
   DrawerContent,
   DrawerHeader,
@@ -84,7 +84,7 @@ export const ProviderSelectDrawer: React.FC<ProviderSelectDrawerProps> = ({
     <DrawerWrapper open={open} onClose={onClose} minWidth={740} maxWidth={740}>
       <DrawerHeader
         icon={<Link size={24} />}
-        title="Select LLM Service"
+        title={t("Select LLM Service")}
         onClose={onClose}
       />
       <DrawerContent>
@@ -95,7 +95,7 @@ export const ProviderSelectDrawer: React.FC<ProviderSelectDrawerProps> = ({
             </Typography>
           )}
           <SearchBar
-            placeholder="Search providers"
+            placeholder={t("Search providers")}
             size="small"
             fullWidth
             value={searchQuery}
@@ -114,13 +114,13 @@ export const ProviderSelectDrawer: React.FC<ProviderSelectDrawerProps> = ({
                   illustration={<Search size={64} />}
                   title={
                     debouncedSearch.trim()
-                      ? "No service providers match your search"
-                      : "No service providers available"
+                      ? t("No service providers match your search")
+                      : t("No service providers available")
                   }
                   description={
                     debouncedSearch.trim()
-                      ? "Try a different keyword or clear the search filter."
-                      : "No service providers are available in the catalog."
+                      ? t("Try a different keyword or clear the search filter.")
+                      : t("No service providers are available in the catalog.")
                   }
                 />
               </ListingTable.Container>
@@ -135,7 +135,7 @@ export const ProviderSelectDrawer: React.FC<ProviderSelectDrawerProps> = ({
                       onClose();
                     }}
                     selected={isSelected}
-                    aria-label={`${p.name}. ${isSelected ? "Selected" : "Click to select"}`}
+                    aria-label={`${p.name}. ${isSelected ? t("Selected") : t("Click to select")}`}
                   >
                     <Form.CardContent>
                       <ProviderDisplay
@@ -170,7 +170,7 @@ export const ProviderSelectDrawer: React.FC<ProviderSelectDrawerProps> = ({
               >
                 <Plus size={16} />
                 <Typography variant="body2" color="primary">
-                  Add LLM Provider
+                  {t("Add LLM Provider")}
                 </Typography>
                 <ExternalLink size={14} />
               </Box>

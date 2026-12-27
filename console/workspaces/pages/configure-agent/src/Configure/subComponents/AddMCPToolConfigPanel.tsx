@@ -42,7 +42,7 @@ import {
   DrawerWrapper,
   TextInput,
 } from "@agent-management-platform/views";
-import { absoluteRouteMap } from "@agent-management-platform/types";
+import { t, absoluteRouteMap } from "@agent-management-platform/types";
 import {
   useCreateAgentMCPConfig,
   useGetAgent,
@@ -64,8 +64,8 @@ import {
 } from "../../utils/envConfig";
 
 const ENV_VAR_DESCRIPTIONS: Record<EnvVarKey, string> = {
-  url: "Base URL of the MCP server endpoint",
-  apikey: "API key for authenticating with the MCP server endpoint",
+  url: t("Base URL of the MCP server endpoint"),
+  apikey: t("API key for authenticating with the MCP server endpoint"),
 };
 
 export interface AddMCPToolConfigPanelProps {
@@ -292,7 +292,7 @@ export function AddMCPToolConfigPanel({
     <DrawerWrapper open={open} onClose={onClose} minWidth={740}>
       <DrawerHeader
         icon={<ServerCog size={24} />}
-        title="Add Tool Configuration"
+        title={t("Add Tool Configuration")}
         onClose={onClose}
       />
       <DrawerContent>
@@ -306,7 +306,7 @@ export function AddMCPToolConfigPanel({
               {String(
                 createConfig.error instanceof Error
                   ? createConfig.error.message
-                  : "Failed to create MCP configuration. Please try again.",
+                  : t("Failed to create MCP configuration. Please try again."),
               )}
             </Alert>
           ) : null}
@@ -315,10 +315,10 @@ export function AddMCPToolConfigPanel({
             /* Step 1 — pick an MCP server from the list. */
             <Stack spacing={1}>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                Choose the MCP server for this agent.
+                {t("Choose the MCP server for this agent.")}
               </Typography>
               <SearchBar
-                placeholder="Search MCP servers"
+                placeholder={t("Search MCP servers")}
                 size="small"
                 fullWidth
                 value={search}
@@ -334,8 +334,8 @@ export function AddMCPToolConfigPanel({
                   <ListingTable.Container>
                     <ListingTable.EmptyState
                       illustration={<ServerCog size={64} />}
-                      title="No MCP servers available"
-                      description="No MCP servers found. Add MCP servers from the organization MCP Servers page first."
+                      title={t("No MCP servers available")}
+                      description={t("No MCP servers found. Add MCP servers from the organization MCP Servers page first.")}
                       action={
                         orgId ? (
                           <Button
@@ -352,7 +352,7 @@ export function AddMCPToolConfigPanel({
                               )
                             }
                           >
-                            Register MCP Server
+                            {t("Register MCP Server")}
                           </Button>
                         ) : undefined
                       }
@@ -362,8 +362,8 @@ export function AddMCPToolConfigPanel({
                   <ListingTable.Container>
                     <ListingTable.EmptyState
                       illustration={<Search size={64} />}
-                      title="No MCP servers match your search"
-                      description="Try a different keyword or clear the search filter."
+                      title={t("No MCP servers match your search")}
+                      description={t("Try a different keyword or clear the search filter.")}
                     />
                   </ListingTable.Container>
                 ) : (
@@ -372,7 +372,7 @@ export function AddMCPToolConfigPanel({
                       key={server.id}
                       selected={false}
                       onClick={() => setSelectedProxyId(server.id ?? null)}
-                      aria-label={`${server.name}. Click to select`}
+                      aria-label={t("{value1}. Click to select", { value1: server.name })}
                     >
                       <Form.CardContent>
                         <MCPServerDisplay server={server} isSelected={false} />
@@ -386,14 +386,14 @@ export function AddMCPToolConfigPanel({
             /* Step 2 — the same drawer shows the selection + configuration. */
             <Stack spacing={3}>
               <Form.Section>
-                <Form.Subheader>MCP Server</Form.Subheader>
+                <Form.Subheader>{t("MCP Server")}</Form.Subheader>
                 <Form.CardButton
                   onClick={() => setSelectedProxyId(null)}
                   selected
-                  aria-label={`Selected: ${selectedProxy?.name}. Click to change.`}
+                  aria-label={t("Selected: {value1}. Click to change.", { value1: selectedProxy?.name })}
                   sx={{ position: "relative" }}
                 >
-                  <Tooltip title="Change MCP server" placement="top" arrow>
+                  <Tooltip title={t("Change MCP server")} placement="top" arrow>
                     <Box
                       sx={{
                         position: "absolute",
@@ -422,58 +422,55 @@ export function AddMCPToolConfigPanel({
                   configNameEditedRef.current = true;
                   setConfigName(value);
                 }}
-                description="A name for this MCP configuration."
+                description={t("A name for this MCP configuration.")}
                 placeholder="my-mcp-configuration"
               />
 
               {!isExternal && isSecurityUnknown ? (
                 <Form.Section>
-                  <Form.Subheader>Environment Variable Names</Form.Subheader>
+                  <Form.Subheader>{t("Environment Variable Names")}</Form.Subheader>
                   <Alert severity="error">
-                    Couldn&apos;t load this MCP server&apos;s security settings, so
-                    the runtime variables it needs are unknown. Reselect the server
-                    or retry once it is reachable — saving now could leave the agent
-                    without a credential it needs.
+                    {t("Couldn't load this MCP server's security settings, so the runtime variables it needs are unknown. Reselect the server or retry once it is reachable — saving now could leave the agent without a credential it needs.")}
                   </Alert>
                 </Form.Section>
               ) : null}
 
               {!isExternal && isSecurityLoading ? (
                 <Form.Section>
-                  <Form.Subheader>Environment Variable Names</Form.Subheader>
+                  <Form.Subheader>{t("Environment Variable Names")}</Form.Subheader>
                   <Skeleton variant="rounded" height={120} />
                 </Form.Section>
               ) : null}
 
               {!isExternal && !isSecurityPending ? (
                 <Form.Section>
-                  <Form.Subheader>Environment Variable Names</Form.Subheader>
+                  <Form.Subheader>{t("Environment Variable Names")}</Form.Subheader>
                   <Typography
                     variant="body2"
                     color="text.secondary"
                     sx={{ mb: 2 }}
                   >
                     {authenticationType === "identity"
-                      ? "Your agent still needs this tool's URL, even with OAuth. Shared across all environments; edit only if your code uses a different name."
+                      ? t("Your agent still needs this tool's URL, even with OAuth. Shared across all environments; edit only if your code uses a different name.")
                       : authenticationType === ""
-                        ? "This MCP server is unsecured, so your agent needs only its URL. Shared across all environments; edit only if your code uses a different name."
-                        : "These names are shared across all environments. The platform injects the MCP server URL and API key values at runtime per environment (empty in environments the proxy is not configured for). Edit only if your code uses different names."}
+                        ? t("This MCP server is unsecured, so your agent needs only its URL. Shared across all environments; edit only if your code uses a different name.")
+                        : t("These names are shared across all environments. The platform injects the MCP server URL and API key values at runtime per environment (empty in environments the proxy is not configured for). Edit only if your code uses different names.")}
                   </Typography>
                   <ListingTable.Container>
                     <ListingTable density="compact">
                       <ListingTable.Head>
                         <ListingTable.Row>
                           <ListingTable.Cell>
-                            Variable Name{" "}
+                            {t("Variable Name")}{" "}
                             <Typography
                               component="span"
                               variant="caption"
                               color="text.secondary"
                             >
-                              (editable)
+                              {t("(editable)")}
                             </Typography>
                           </ListingTable.Cell>
-                          <ListingTable.Cell>Description</ListingTable.Cell>
+                          <ListingTable.Cell>{t("Description")}</ListingTable.Cell>
                         </ListingTable.Row>
                       </ListingTable.Head>
                       <ListingTable.Body>
@@ -490,7 +487,7 @@ export function AddMCPToolConfigPanel({
                                   }));
                                 }}
                                 copyable
-                                copyTooltipText={`Copy ${envVarNames[key] || key}`}
+                                copyTooltipText={t("Copy {value1}", { value1: envVarNames[key] || key })}
                                 size="small"
                               />
                             </ListingTable.Cell>
@@ -509,20 +506,16 @@ export function AddMCPToolConfigPanel({
 
               {!isExternal && usesIdentitySecurity ? (
                 <Form.Section>
-                  <Form.Subheader>AgentID Variables</Form.Subheader>
+                  <Form.Subheader>{t("AgentID Variables")}</Form.Subheader>
                   <Alert severity="info" sx={{ mb: 2 }}>
                     <Typography variant="body2">
-                      This tool uses OAuth (AgentID) security. These values
-                      are injected into the agent&apos;s pod at runtime, use
-                      them in your code to request a token. Scopes are
-                      configured on this MCP Server&apos;s own security
-                      settings.
+                      {t("This tool uses OAuth (AgentID) security. These values are injected into the agent's pod at runtime, use them in your code to request a token. Scopes are configured on this MCP Server's own security settings.")}
                     </Typography>
                   </Alert>
                   <EnvironmentVariablesReference
                     variant="plain"
-                    title="Injected at runtime"
-                    description="These names are fixed, only their values change per environment, and they're injected automatically at runtime alongside the URL above."
+                    title={t("Injected at runtime")}
+                    description={t("These names are fixed, only their values change per environment, and they're injected automatically at runtime alongside the URL above.")}
                     rows={AGENTID_ENV_VAR_ROWS}
                   />
                 </Form.Section>
@@ -532,10 +525,10 @@ export function AddMCPToolConfigPanel({
 
           <Box sx={{ display: "flex", gap: 1, justifyContent: "flex-end" }}>
             <Button variant="outlined" onClick={onClose}>
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button variant="contained" onClick={handleSave} disabled={!canSave}>
-              {createConfig.isPending ? "Saving..." : "Save"}
+              {createConfig.isPending ? t("Saving...") : t("Save")}
             </Button>
           </Box>
         </Stack>

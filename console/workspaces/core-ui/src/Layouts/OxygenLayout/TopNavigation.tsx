@@ -3,7 +3,7 @@ import {
   useListOrganizations,
   useListProjects,
 } from "@agent-management-platform/api-client";
-import { absoluteRouteMap } from "@agent-management-platform/types";
+import { absoluteRouteMap, t } from "@agent-management-platform/types";
 import {
   ButtonBase,
   ComplexSelect,
@@ -75,7 +75,7 @@ export function TopNavigation() {
                 value={orgId}
                 size="small"
                 sx={{ minWidth: 180 }}
-                label="Organizations"
+                label={t("Organizations")}
                 renderValue={() => (
                   <ComplexSelect.MenuItem.Text
                     primary={selectedOrganization?.displayName}
@@ -101,9 +101,9 @@ export function TopNavigation() {
             )}
             {selectedOrganization && organizations.total == 1 && (
               <>
-                <Tooltip title="Go to organization">
+                <Tooltip title={t("Go to organization")}>
                   <ButtonBase
-                   aria-label="Go to organization"
+                   aria-label={t("Go to organization")}
                    {...asLink(
                         generatePath(absoluteRouteMap.children.org.path, {
                           orgId: selectedOrganization.name,
@@ -126,8 +126,8 @@ export function TopNavigation() {
 
         {projects?.projects && (
           <LevelSwitcherCard
-            label="Projects"
-            chevronLabel={selectedProject ? "Switch project" : "Select or create a project"}
+            label={t("Projects")}
+            chevronLabel={selectedProject ? t("Switch project") : t("Select or create a project")}
             anchorEl={projectAnchorEl}
             onOpenMenu={(e) => setProjectAnchorEl(e.currentTarget)}
             onCloseMenu={() => setProjectAnchorEl(null)}
@@ -138,8 +138,8 @@ export function TopNavigation() {
                     absoluteRouteMap.children.org.children.projects.path,
                     { orgId, projectId },
                   ) + (commonProjectPages ? `/${commonProjectPages}` : ""),
-                goToLabel: `Go to ${selectedProject.displayName}`,
-                closeLabel: "Close project",
+                goToLabel: t("Go to {name}", { name: selectedProject.displayName }),
+                closeLabel: t("Close project"),
                 onClose: () =>
                   navigate(
                     generatePath(absoluteRouteMap.children.org.path, { orgId }),
@@ -162,7 +162,7 @@ export function TopNavigation() {
               )}
             >
               <Plus size={20} style={{ marginRight: theme.spacing(1) }} />
-              Create a Project
+              {t("Create a Project")}
             </MenuItem>
             {projects.projects.map((project) => (
               <MenuItem
@@ -184,8 +184,8 @@ export function TopNavigation() {
 
         {agents?.agents && (
           <LevelSwitcherCard
-            label="Agents"
-            chevronLabel={selectedAgent ? "Switch agent" : "Select or create an agent"}
+            label={t("Agents")}
+            chevronLabel={selectedAgent ? t("Switch agent") : t("Select or create an agent")}
             anchorEl={agentAnchorEl}
             onOpenMenu={(e) => setAgentAnchorEl(e.currentTarget)}
             onCloseMenu={() => setAgentAnchorEl(null)}
@@ -197,8 +197,8 @@ export function TopNavigation() {
                       .agents.path,
                     { orgId, projectId, agentId },
                   ) + (commonAgentPages ? `/${commonAgentPages}` : ""),
-                goToLabel: `Go to ${selectedAgent.displayName}`,
-                closeLabel: "Close agent",
+                goToLabel: t("Go to {name}", { name: selectedAgent.displayName }),
+                closeLabel: t("Close agent"),
                 onClose: () =>
                   navigate(
                     generatePath(
@@ -232,7 +232,7 @@ export function TopNavigation() {
               )}
             >
               <Plus size={20} style={{ marginRight: theme.spacing(1) }} />
-              Create an Agent
+              {t("Create an Agent")}
             </MenuItem>
             {agents.agents.map((agent) => (
               <MenuItem

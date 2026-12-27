@@ -1,4 +1,4 @@
-import type { PageMetadata } from "@agent-management-platform/types";
+import { t, type PageMetadata } from "@agent-management-platform/types";
 import { Layers as KindIcon } from "@wso2/oxygen-ui-icons-react";
 import { PublishedList } from "./Publish.List";
 import { PublishComponent } from "./Publish.Component";
@@ -6,8 +6,8 @@ import { CatalogOrganization } from "./Catalog.Organization";
 import { CatalogKindDetails } from "./Catalog.KindDetails";
 
 export const metaData: PageMetadata = {
-  title: "Agent Kind",
-  description: "Agent Kind pages",
+  title: t("Agent Kind"),
+  description: t("Agent Kind pages"),
   icon: KindIcon,
   path: "/agent-kind",
   component: PublishComponent,

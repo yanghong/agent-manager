@@ -47,6 +47,7 @@ import {
   useListAMPPermissions,
 } from "@agent-management-platform/api-client";
 import {
+  t,
   absoluteRouteMap,
   type ThunderUser,
   type ThunderGroup,
@@ -322,7 +323,7 @@ export const RoleEditPage: React.FC = () => {
       setRemovedGroupIds(new Set());
       hasEditedPermissions.current = false;
     } catch {
-      setSaveError("Failed to update role. Please try again.");
+      setSaveError(t('Failed to update role. Please try again.'));
     } finally {
       setIsSaving(false);
     }
@@ -356,7 +357,7 @@ export const RoleEditPage: React.FC = () => {
   if (isLoading) {
     return (
       <>
-        <BackButton to={rolesPath} label="Roles" />
+        <BackButton to={rolesPath} label={t('Roles')} />
         <EditFormSkeleton tabs={3} />
       </>
     );
@@ -364,18 +365,18 @@ export const RoleEditPage: React.FC = () => {
 
   return (
     <>
-      <BackButton to={rolesPath} label="Roles" />
+      <BackButton to={rolesPath} label={t('Roles')} />
       <Stack spacing={3}>
         <EntityHeader
           fallback="R"
           name={roleData?.name ?? ""}
           subtitle={roleData?.description}
           id={roleId ?? ""}
-          badge={isPermissionsReadOnly ? <Chip label="Read-only" size="small" /> : undefined}
+          badge={isPermissionsReadOnly ? <Chip label={t('Read-only')} size="small" /> : undefined}
         />
         {saveError != null && <Alert severity="error">{saveError}</Alert>}
         {saveSuccess && (
-          <Alert severity="success">Role updated successfully.</Alert>
+          <Alert severity="success">{t('Role updated successfully.')}</Alert>
         )}
 
         <Form.Section>
@@ -384,19 +385,19 @@ export const RoleEditPage: React.FC = () => {
             onChange={(_e, v) => setActiveTab(v as ActiveTab)}
             sx={{ borderBottom: 1, borderColor: "divider" }}
           >
-            <Tab label="Permissions" value="permissions" />
-            <Tab label="Users" value="users" />
-            <Tab label="Groups" value="groups" />
+            <Tab label={t('Permissions')} value="permissions" />
+            <Tab label={t('Users')} value="users" />
+            <Tab label={t('Groups')} value="groups" />
           </Tabs>
 
           {/* ── Permissions tab ── */}
           {activeTab === "permissions" && (
             <>
-              <Form.Header>Permissions</Form.Header>
+              <Form.Header>{t('Permissions')}</Form.Header>
               <Typography variant="body2" color="text.secondary">
                 {isPermissionsReadOnly
-                  ? "Permissions for predefined roles cannot be modified."
-                  : "Check the permissions to assign to this role."}
+                  ? t('Permissions for predefined roles cannot be modified.')
+                  : t('Check the permissions to assign to this role.')}
               </Typography>
 
               <Box sx={{ mt: 1 }}>
@@ -405,7 +406,7 @@ export const RoleEditPage: React.FC = () => {
                   selectedIds={selectedPermissionIds}
                   onChange={handlePermissionSelectionChange}
                   readOnly={isPermissionsReadOnly}
-                  emptyMessage="No permissions available."
+                  emptyMessage={t('No permissions available.')}
                 />
               </Box>
             </>
@@ -414,13 +415,13 @@ export const RoleEditPage: React.FC = () => {
           {/* ── Users tab ── */}
           {activeTab === "users" && (
             <>
-              <Form.Header>Assigned Users</Form.Header>
+              <Form.Header>{t('Assigned Users')}</Form.Header>
               <Typography variant="body2" color="text.secondary">
-                Search and add users to this role.
+                {t('Search and add users to this role.')}
               </Typography>
 
               <Box sx={{ mt: 1, mb: 2 }}>
-                <Form.ElementWrapper label="Add User" name="addUser">
+                <Form.ElementWrapper label={t('Add User')} name="addUser">
                   <Autocomplete
                     id="addUser"
                     options={availableUsers}
@@ -430,9 +431,9 @@ export const RoleEditPage: React.FC = () => {
                     onChange={handleAddUser}
                     value={null}
                     renderInput={(params) => (
-                      <TextField {...params} placeholder="Search users..." />
+                      <TextField {...params} placeholder={t('Search users...')} />
                     )}
-                    noOptionsText="No users available"
+                    noOptionsText={t('No users available')}
                   />
                 </Form.ElementWrapper>
               </Box>
@@ -441,8 +442,8 @@ export const RoleEditPage: React.FC = () => {
                 <ListingTable.Container>
                   <ListingTable.EmptyState
                     illustration={<Users size={64} />}
-                    title="No users assigned yet"
-                    description="Search and add users above."
+                    title={t('No users assigned yet')}
+                    description={t('Search and add users above.')}
                   />
                 </ListingTable.Container>
               ) : (
@@ -450,8 +451,8 @@ export const RoleEditPage: React.FC = () => {
                   <ListingTable>
                     <ListingTable.Head>
                       <ListingTable.Row>
-                        <ListingTable.Cell>Username</ListingTable.Cell>
-                        <ListingTable.Cell>User ID</ListingTable.Cell>
+                        <ListingTable.Cell>{t('Username')}</ListingTable.Cell>
+                        <ListingTable.Cell>{t('User ID')}</ListingTable.Cell>
                         <ListingTable.Cell />
                       </ListingTable.Row>
                     </ListingTable.Head>
@@ -463,7 +464,7 @@ export const RoleEditPage: React.FC = () => {
                           </ListingTable.Cell>
                           <ListingTable.Cell>{user.id}</ListingTable.Cell>
                           <ListingTable.Cell align="right">
-                            <Tooltip title="Remove from role">
+                            <Tooltip title={t('Remove from role')}>
                               <IconButton
                                 size="small"
                                 onClick={() => handleRemoveUser(user.id)}
@@ -484,13 +485,13 @@ export const RoleEditPage: React.FC = () => {
           {/* ── Groups tab ── */}
           {activeTab === "groups" && (
             <>
-              <Form.Header>Assigned Groups</Form.Header>
+              <Form.Header>{t('Assigned Groups')}</Form.Header>
               <Typography variant="body2" color="text.secondary">
-                Search and add groups to this role.
+                {t('Search and add groups to this role.')}
               </Typography>
 
               <Box sx={{ mt: 1, mb: 2 }}>
-                <Form.ElementWrapper label="Add Group" name="addGroup">
+                <Form.ElementWrapper label={t('Add Group')} name="addGroup">
                   <Autocomplete
                     id="addGroup"
                     options={availableGroups}
@@ -498,9 +499,9 @@ export const RoleEditPage: React.FC = () => {
                     onChange={handleAddGroup}
                     value={null}
                     renderInput={(params) => (
-                      <TextField {...params} placeholder="Search groups..." />
+                      <TextField {...params} placeholder={t('Search groups...')} />
                     )}
-                    noOptionsText="No groups available"
+                    noOptionsText={t('No groups available')}
                   />
                 </Form.ElementWrapper>
               </Box>
@@ -509,8 +510,8 @@ export const RoleEditPage: React.FC = () => {
                 <ListingTable.Container>
                   <ListingTable.EmptyState
                     illustration={<Folder size={64} />}
-                    title="No groups assigned yet"
-                    description="Search and add groups above."
+                    title={t('No groups assigned yet')}
+                    description={t('Search and add groups above.')}
                   />
                 </ListingTable.Container>
               ) : (
@@ -518,8 +519,8 @@ export const RoleEditPage: React.FC = () => {
                   <ListingTable>
                     <ListingTable.Head>
                       <ListingTable.Row>
-                        <ListingTable.Cell>Name</ListingTable.Cell>
-                        <ListingTable.Cell>Description</ListingTable.Cell>
+                        <ListingTable.Cell>{t('Name')}</ListingTable.Cell>
+                        <ListingTable.Cell>{t('Description')}</ListingTable.Cell>
                         <ListingTable.Cell />
                       </ListingTable.Row>
                     </ListingTable.Head>
@@ -531,7 +532,7 @@ export const RoleEditPage: React.FC = () => {
                             {group.description ?? "-"}
                           </ListingTable.Cell>
                           <ListingTable.Cell align="right">
-                            <Tooltip title="Remove from role">
+                            <Tooltip title={t('Remove from role')}>
                               <IconButton
                                 size="small"
                                 onClick={() => handleRemoveGroup(group.id)}
@@ -558,14 +559,14 @@ export const RoleEditPage: React.FC = () => {
               onClick={() => navigate(rolesPath)}
               disabled={isSaving}
             >
-              Cancel
+              {t('Cancel')}
             </Button>
             <Button
               variant="contained"
               onClick={handleSave}
               disabled={isSaving}
             >
-              {isSaving ? "Saving..." : "Save Changes"}
+              {isSaving ? t('Saving...') : t('Save Changes')}
             </Button>
           </Stack>
         )}

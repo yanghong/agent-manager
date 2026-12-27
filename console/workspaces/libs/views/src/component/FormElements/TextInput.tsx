@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import {
   Box,
   FormControl,
@@ -76,12 +77,12 @@ export const TextInput = ({
 
   const endAdornment = isPasswordField ? (
     <InputAdornment position="end">
-      <Tooltip title={showPassword ? 'Hide password' : 'Show password'}>
+      <Tooltip title={showPassword ? t("Hide password") : t("Show password")}>
         <IconButton
           onClick={() => setShowPassword(!showPassword)}
           edge="end"
           size="small"
-          aria-label={showPassword ? 'Hide password' : 'Show password'}
+          aria-label={showPassword ? t("Hide password") : t("Show password")}
         >
           {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
         </IconButton>

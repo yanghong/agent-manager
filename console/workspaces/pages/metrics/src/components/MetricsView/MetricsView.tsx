@@ -32,9 +32,10 @@ import {
   useTheme,
 } from "@wso2/oxygen-ui";
 import { LineChart, ChartTooltip } from "@wso2/oxygen-ui-charts-react";
-import type {
-  MetricDataPoint,
-  MetricsResponse,
+import {
+  t,
+  type MetricDataPoint,
+  type MetricsResponse,
 } from "@agent-management-platform/types";
 
 const toGb = (value: number) => value / 1024 ** 3;
@@ -164,7 +165,7 @@ export const MetricsView: React.FC<MetricsViewProps> = ({
   if (error) {
     return (
       <Alert severity="error">
-        {error instanceof Error ? error.message : "Failed to load metrics"}
+        {error instanceof Error ? error.message : t("Failed to load metrics")}
       </Alert>
     );
   }
@@ -173,7 +174,7 @@ export const MetricsView: React.FC<MetricsViewProps> = ({
     <Grid container spacing={3}>
       <Grid size={{ xs: 12, md: 6 }}>
         <Card variant="outlined" sx={{ height: "100%" }}>
-          <CardHeader title="CPU Usage" />
+          <CardHeader title={t("CPU Usage")} />
           <CardContent
             sx={{
               display: "flex",
@@ -195,8 +196,8 @@ export const MetricsView: React.FC<MetricsViewProps> = ({
                 height={260}
               >
                 <NoDataFound
-                  message="No CPU metrics available"
-                  subtitle="Try changing the time range"
+                  message={t("No CPU metrics available")}
+                  subtitle={t("Try changing the time range")}
                   disableBackground
                 />
               </Box>
@@ -210,33 +211,33 @@ export const MetricsView: React.FC<MetricsViewProps> = ({
                 xAxisDataKey="label"
                 tooltip={{ show: false }}
                 xAxis={{ show: true, interval: "preserveStartEnd" }}
-                yAxis={{ show: true, name: "Cores" }}
+                yAxis={{ show: true, name: t("Cores") }}
                 syncId="metricsSync"
                 lines={[
                   {
                     dataKey: "cpuUsage",
-                    name: "Usage",
+                    name: t("Usage"),
                     stroke: theme.palette.info.main,
                     dot: false,
                     connectNulls: true,
-                    unit: " cores",
+                    unit: t(" cores"),
                   },
                   {
                     dataKey: "cpuRequests",
-                    name: "Requests",
+                    name: t("Resource Requests"),
                     stroke: theme.palette.warning.main,
                     dot: false,
                     connectNulls: true,
-                    unit: " cores",
+                    unit: t(" cores"),
                   },
                   {
                     dataKey: "cpuLimits",
-                    name: "Limits",
+                    name: t("Limits"),
                     stroke: theme.palette.error.main,
                     dot: false,
                     connectNulls: true,
                     strokeDasharray: "0",
-                    unit: " cores",
+                    unit: t(" cores"),
                   },
                 ]}
               >
@@ -244,7 +245,7 @@ export const MetricsView: React.FC<MetricsViewProps> = ({
                   content={
                     <MetricsTooltip
                       title="CPU"
-                      formatter={(value) => `${value.toFixed(3)} cores`}
+                      formatter={(value) => t("{value1} cores", { value1: value.toFixed(3) })}
                     />
                   }
                 />
@@ -255,7 +256,7 @@ export const MetricsView: React.FC<MetricsViewProps> = ({
       </Grid>
       <Grid size={{ xs: 12, md: 6 }}>
         <Card variant="outlined" sx={{ height: "100%" }}>
-          <CardHeader title="Memory Usage" />
+          <CardHeader title={t("Memory Usage")} />
           <CardContent
             sx={{
               display: "flex",
@@ -277,8 +278,8 @@ export const MetricsView: React.FC<MetricsViewProps> = ({
                 height={260}
               >
                 <NoDataFound
-                  message="No memory metrics available"
-                  subtitle="Try changing the time range"
+                  message={t("No memory metrics available")}
+                  subtitle={t("Try changing the time range")}
                   disableBackground
                 />
               </Box>
@@ -309,7 +310,7 @@ export const MetricsView: React.FC<MetricsViewProps> = ({
                 lines={[
                   {
                     dataKey: "memoryUsage",
-                    name: "Usage",
+                    name: t("Usage"),
                     stroke: theme.palette.info.main,
                     dot: false,
                     connectNulls: true,
@@ -317,7 +318,7 @@ export const MetricsView: React.FC<MetricsViewProps> = ({
                   },
                   {
                     dataKey: "memoryRequests",
-                    name: "Requests",
+                    name: t("Resource Requests"),
                     stroke: theme.palette.warning.main,
                     dot: false,
                     connectNulls: true,
@@ -325,7 +326,7 @@ export const MetricsView: React.FC<MetricsViewProps> = ({
                   },
                   {
                     dataKey: "memoryLimits",
-                    name: "Limits",
+                    name: t("Limits"),
                     stroke: theme.palette.error.main,
                     dot: false,
                     connectNulls: true,
@@ -337,7 +338,7 @@ export const MetricsView: React.FC<MetricsViewProps> = ({
                 <ChartTooltip
                   content={
                     <MetricsTooltip
-                      title="Memory"
+                      title={t("Memory")}
                       formatter={(value) => `${value.toFixed(2)} GB`}
                     />
                   }

@@ -25,7 +25,7 @@ import {
   useListDeploymentPipelines,
   useListEnvironments,
 } from "@agent-management-platform/api-client";
-import { type Environment } from "@agent-management-platform/types";
+import { t, type Environment } from "@agent-management-platform/types";
 import { PageLayout } from "@agent-management-platform/views";
 
 export const DeployComponent = () => {
@@ -44,10 +44,13 @@ export const DeployComponent = () => {
     if (!paths.length) return environments;
 
     const allTargets = new Set(
-      paths.flatMap((p) => p.targetEnvironmentRefs.map((t) => t.name)),
+      paths.flatMap((p) => p.targetEnvironmentRefs.map((target) => target.name)),
     );
     const adjacency = new Map(
-      paths.map((p) => [p.sourceEnvironmentRef, p.targetEnvironmentRefs.map((t) => t.name)]),
+      paths.map((p) => [
+        p.sourceEnvironmentRef,
+        p.targetEnvironmentRefs.map((target) => target.name),
+      ]),
     );
     const roots = [...new Set(paths.map((p) => p.sourceEnvironmentRef))]
       .filter((s) => !allTargets.has(s));
@@ -60,7 +63,7 @@ export const DeployComponent = () => {
       visited.add(current);
       current = (adjacency.get(current) ?? [])[0];
     }
-    allTargets.forEach((t) => { if (!visited.has(t)) chain.push(t); });
+    allTargets.forEach((target) => { if (!visited.has(target)) chain.push(target); });
 
     return chain
       .map((name) => environments.find((e) => e.name === name))
@@ -68,7 +71,7 @@ export const DeployComponent = () => {
   }, [environments, pipelinesData, project?.deploymentPipeline]);
 
   return (
-    <PageLayout title="Deploy" disableIcon>
+    <PageLayout title={t('Deploy')} disableIcon>
       <Stack direction="row" pb={4} width="100%" minHeight="calc(100vh - 300px)" overflow="auto">
         <BuildCard initialEnvironment={pipelineEnvironments[0]} />
         {pipelineEnvironments.map((env) => (

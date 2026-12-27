@@ -45,7 +45,7 @@ const renderWithTheme = (component: React.ReactElement, mode: 'light' | 'dark' =
 describe('CodeBlock', () => {
     it('renders code with syntax highlighting', () => {
         renderWithTheme(<CodeBlock code="pip install agent-instrumentation" />);
-        expect(screen.getByText(/pip install agent-instrumentation/i)).toBeInTheDocument();
+        expect(document.querySelector("code")).toHaveTextContent(/pip install agent-instrumentation/i);
     });
 
     it('displays copy button by default', () => {
@@ -78,7 +78,7 @@ describe('CodeBlock', () => {
         fireEvent.click(copyButton);
 
         await waitFor(() => {
-            expect(screen.getByText('Copied!')).toBeInTheDocument();
+            expect(copyButton).toHaveAccessibleName('已复制');
         });
     });
 
@@ -89,9 +89,9 @@ export VAR3="value3"`;
         
         renderWithTheme(<CodeBlock code={multiLineCode} />);
         
-        expect(screen.getByText(/export VAR1/)).toBeInTheDocument();
-        expect(screen.getByText(/export VAR2/)).toBeInTheDocument();
-        expect(screen.getByText(/export VAR3/)).toBeInTheDocument();
+        expect(document.querySelector("code")).toHaveTextContent(/export VAR1/);
+        expect(document.querySelector("code")).toHaveTextContent(/export VAR2/);
+        expect(document.querySelector("code")).toHaveTextContent(/export VAR3/);
     });
 
     it('uses correct theme for dark mode', () => {
@@ -116,7 +116,7 @@ export VAR3="value3"`;
 
     it('applies custom language prop', () => {
         renderWithTheme(<CodeBlock code="const x = 1;" language="javascript" />);
-        expect(screen.getByText(/const x = 1;/)).toBeInTheDocument();
+        expect(document.querySelector("code")).toHaveTextContent(/const x = 1;/);
     });
 
     it('handles copy errors gracefully', async () => {

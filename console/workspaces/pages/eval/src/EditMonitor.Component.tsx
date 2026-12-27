@@ -22,6 +22,7 @@ import { Alert, Skeleton, Stack } from "@wso2/oxygen-ui";
 import { PageLayout } from "@agent-management-platform/views";
 import { generatePath, useNavigate, useParams } from "react-router-dom";
 import {
+  t,
   absoluteRouteMap,
   type UpdateMonitorRequest,
 } from "@agent-management-platform/types";
@@ -65,10 +66,10 @@ export const EditMonitorComponent: React.FC = () => {
   });
 
   const missingParamsMessage = useMemo(() => {
-    if (!orgId) return "Organization is required to edit a monitor.";
-    if (!projectId) return "Project context is required.";
-    if (!agentId) return "Select an agent before editing a monitor.";
-    if (!monitorId) return "Monitor identifier is missing.";
+    if (!orgId) return t("Organization is required to edit a monitor.");
+    if (!projectId) return t("Project context is required.");
+    if (!agentId) return t("Select an agent before editing a monitor.");
+    if (!monitorId) return t("Monitor identifier is missing.");
     return null;
   }, [agentId, monitorId, orgId, projectId]);
 
@@ -151,10 +152,10 @@ export const EditMonitorComponent: React.FC = () => {
   if (missingParamsMessage) {
     return (
       <PageLayout
-        title="Edit Monitor"
-        description="Update monitor configuration and evaluator settings."
+        title={t("Edit Monitor")}
+        description={t("Update monitor configuration and evaluator settings.")}
         disableIcon
-        backLabel="Back to Monitors"
+        backLabel={t("Back to Monitors")}
         backHref={backHref}
       >
         <Alert severity="error">{missingParamsMessage}</Alert>
@@ -165,10 +166,10 @@ export const EditMonitorComponent: React.FC = () => {
   if (isLoading) {
     return (
       <PageLayout
-        title="Edit Monitor"
-        description="Update monitor configuration and evaluator settings."
+        title={t("Edit Monitor")}
+        description={t("Update monitor configuration and evaluator settings.")}
         disableIcon
-        backLabel="Back to Monitors"
+        backLabel={t("Back to Monitors")}
         backHref={backHref}
       >
         <Stack spacing={3}>
@@ -182,16 +183,16 @@ export const EditMonitorComponent: React.FC = () => {
   if (fetchError) {
     return (
       <PageLayout
-        title="Edit Monitor"
-        description="Update monitor configuration and evaluator settings."
+        title={t("Edit Monitor")}
+        description={t("Update monitor configuration and evaluator settings.")}
         disableIcon
-        backLabel="Back to Monitors"
+        backLabel={t("Back to Monitors")}
         backHref={backHref}
       >
         <Alert severity="error">
           {fetchError
             ? getErrorMessage(fetchError)
-            : "Failed to load monitor details."}
+            : t("Failed to load monitor details.")}
         </Alert>
       </PageLayout>
     );
@@ -200,21 +201,21 @@ export const EditMonitorComponent: React.FC = () => {
   if (!initialValues) {
     return (
       <PageLayout
-        title="Edit Monitor"
+        title={t("Edit Monitor")}
         disableIcon
-        backLabel="Back to Monitors"
+        backLabel={t("Back to Monitors")}
         backHref={backHref}
       >
-        <Alert severity="error">Unable to load monitor details.</Alert>
+        <Alert severity="error">{t("Unable to load monitor details.")}</Alert>
       </PageLayout>
     );
   }
 
   return (
     <MonitorFormWizard
-      title={"Edit " + (monitorData?.displayName ?? "Monitor")}
+      title={t("Edit ") + (monitorData?.displayName ?? t("Monitor"))}
       backHref={backHref}
-      submitLabel="Save Changes"
+      submitLabel={t("Save Changes")}
       initialValues={initialValues}
       onSubmit={handleUpdateMonitor}
       isSubmitting={isUpdating}

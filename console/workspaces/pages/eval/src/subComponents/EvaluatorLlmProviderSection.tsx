@@ -16,7 +16,7 @@
  * under the License.
  */
 
-import { absoluteRouteMap } from "@agent-management-platform/types";
+import { t, absoluteRouteMap } from "@agent-management-platform/types";
 import { useListLLMProviders } from "@agent-management-platform/api-client";
 import {
   CircularProgress,
@@ -60,10 +60,10 @@ export function EvaluatorLlmProviderSection({
 
   return (
     <FormControl fullWidth size="small">
-      <InputLabel id="llm-provider-label">LLM Provider</InputLabel>
+      <InputLabel id="llm-provider-label">{t("LLM Provider")}</InputLabel>
       <Select
         labelId="llm-provider-label"
-        label="LLM Provider"
+        label={t("LLM Provider")}
         open={open}
         onOpen={() => {
           setOpen(true);
@@ -83,7 +83,7 @@ export function EvaluatorLlmProviderSection({
           if (val === NONE_VALUE) {
             return (
               <Typography variant="body2" color="text.secondary">
-                None
+                {t("None")}
               </Typography>
             );
           }
@@ -95,7 +95,7 @@ export function EvaluatorLlmProviderSection({
       >
         <MenuItem value={NONE_VALUE}>
           <Typography variant="body2" color="text.secondary">
-            — None —
+            {t("— None —")}
           </Typography>
         </MenuItem>
 
@@ -119,7 +119,7 @@ export function EvaluatorLlmProviderSection({
                 <Plus size={16} />
               </ListItemIcon>
               <Typography variant="body2" color="primary">
-                Add LLM Provider
+                {t("Add LLM Provider")}
               </Typography>
               <ListItemIcon sx={{ ml: "auto", minWidth: "unset" }}>
                 <ExternalLink size={14} />
@@ -131,7 +131,7 @@ export function EvaluatorLlmProviderSection({
 
       {!isFetching && availableProviders.length === 0 && (
         <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5 }}>
-          No providers configured yet. Use the option above to add one.
+          {t("No providers configured yet. Use the option above to add one.")}
         </Typography>
       )}
     </FormControl>

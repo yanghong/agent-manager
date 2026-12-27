@@ -16,7 +16,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { format } from "date-fns";
-import type { LogLevel, LogEntry } from "@agent-management-platform/types";
+import { t, type LogLevel, type LogEntry } from "@agent-management-platform/types";
 import {
     Box,
     CircularProgress,
@@ -102,9 +102,9 @@ const LogsPanelHeader = (
     { showTimestamp, showLogLevel }: { showTimestamp: boolean; showLogLevel: boolean }
 ) => (
     <Box sx={{ display: "flex", flexShrink: 0, borderBottom: "2px solid", borderColor: "divider", bgcolor: "background.default" }}>
-        {showTimestamp && <Box sx={{ ...HEADER_CELL_SX, width: TS_WIDTH, flexShrink: 0, borderBottom: "none" }}>Timestamp</Box>}
-        {showLogLevel && <Box sx={{ ...HEADER_CELL_SX, width: LV_WIDTH, flexShrink: 0, borderBottom: "none" }}>LogLevel</Box>}
-        <Box sx={{ ...HEADER_CELL_SX, borderBottom: "none" }}>Log</Box>
+        {showTimestamp && <Box sx={{ ...HEADER_CELL_SX, width: TS_WIDTH, flexShrink: 0, borderBottom: "none" }}>{t("Timestamp")}</Box>}
+        {showLogLevel && <Box sx={{ ...HEADER_CELL_SX, width: LV_WIDTH, flexShrink: 0, borderBottom: "none" }}>{t("LogLevel")}</Box>}
+        <Box sx={{ ...HEADER_CELL_SX, borderBottom: "none" }}>{t("Log")}</Box>
     </Box>
 );
 
@@ -226,7 +226,7 @@ const LogsPanelRows = (
 };
 
 const defaultEmptyState = {
-    title: "No logs found",
+    title: t("No logs found"),
     description: "Try adjusting your search or time range",
     illustration: <FileText size={64} />,
 };
@@ -285,8 +285,8 @@ export function LogsPanel({
             <Paper variant="outlined" sx={{ flex: 1, display: "flex", justifyContent: "center", alignItems: "center", p: 4 }}>
                 <ListingTable.EmptyState
                     illustration={<AlertCircle size={64} />}
-                    title="Something went wrong"
-                    description="Failed to retrieve logs. Please try again later."
+                    title={t("Something went wrong")}
+                    description={t("Failed to retrieve logs. Please try again later.")}
                 />
             </Paper>
         );
@@ -309,7 +309,7 @@ export function LogsPanel({
                         {showSearch && (
                             <Box display="flex" sx={{ flexGrow: 1, minWidth: 400 }}>
                                 <SearchBar
-                                    placeholder="Search logs..."
+                                    placeholder={t("Search logs...")}
                                     size="small"
                                     fullWidth
                                     onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
@@ -319,12 +319,12 @@ export function LogsPanel({
                             </Box>
                         )}
                         {showPanel && (
-                            <Tooltip title={wrap ? "Disable line wrap" : "Enable line wrap"}>
+                            <Tooltip title={wrap ? t("Disable line wrap") : t("Enable line wrap")}>
                                 <IconButton
                                     size="small"
                                     onClick={() => setWrap(v => !v)}
                                     color={wrap ? "primary" : "default"}
-                                    aria-label={wrap ? "Disable line wrap" : "Enable line wrap"}
+                                    aria-label={wrap ? t("Disable line wrap") : t("Enable line wrap")}
                                     aria-pressed={wrap}
                                 >
                                     <TextWrap size={16} />

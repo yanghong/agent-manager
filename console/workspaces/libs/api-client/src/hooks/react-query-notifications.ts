@@ -1,3 +1,4 @@
+import { t } from "@agent-management-platform/types";
 import {
   useMutation,
   useQuery,
@@ -97,7 +98,7 @@ function resolveMessage<TValue, TVariables>(
 }
 
 function getActionSuccessMessage(action: MutationActionConfig): string {
-  return `${toTitleCase(action.target)} ${SUCCESS_VERB_MAP[action.verb]} successfully`;
+  return t(`${toTitleCase(action.target)} ${SUCCESS_VERB_MAP[action.verb]} successfully`);
 }
 
 // Max `reason` length shown inline in the single-line, non-wrapping snackbar
@@ -268,7 +269,7 @@ export function useApiQuery<
         apiCallName = queryTarget;
     }
 
-    const fallbackMessage = `Failed to fetch ${apiCallName}`;
+    const fallbackMessage = t("Failed to fetch {item}", { item: t(apiCallName) });
     // Always show only the generic message for any HTTP/network error
     const errorMessage = fallbackMessage;
 
@@ -331,7 +332,7 @@ export function useApiMutation<
             resolveMessage(successMessage, data, variables) ??
             (action
               ? getActionSuccessMessage(action)
-              : "Request completed successfully"),
+              : t("Request completed successfully")),
           type: "success",
         });
       }
@@ -348,7 +349,7 @@ export function useApiMutation<
         // caller-supplied resolver, then the server-provided message (e.g. a
         // CONFLICT explaining a failed delete), then a friendly generic fallback.
         const subject = action?.target || "data";
-        const fallbackMessage = `Failed to submit ${subject}`;
+        const fallbackMessage = t("Failed to submit {item}", { item: t(toTitleCase(subject)) });
         pushSnackBar({
           message:
             resolveMessage(errorMessage, error, variables) ??

@@ -18,12 +18,12 @@
 import { OverviewComponent } from './Overview.Component';
 import { OverviewProject } from './Overview.Project';
 import { OverviewOrganization } from './Overview.Organization';
-import type { PageMetadata } from '@agent-management-platform/types';
+import { t, type PageMetadata } from "@agent-management-platform/types";
 import { Home } from '@wso2/oxygen-ui-icons-react';
 
 export const metaData: PageMetadata = {
-  title: 'Overview',
-  description: 'A page component for Overview',
+  title: t("Overview"),
+  description: t("A page component for Overview"),
   icon: Home,
   path: '/overview',
   component: OverviewComponent,

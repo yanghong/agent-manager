@@ -31,7 +31,7 @@ import {
   useListAgentIdentityAgents,
   useOrgAgentDisplayNames,
 } from "@agent-management-platform/api-client";
-import { absoluteRouteMap, type AgentIdentityAgentResponse } from "@agent-management-platform/types";
+import { t, absoluteRouteMap, type AgentIdentityAgentResponse } from "@agent-management-platform/types";
 import { withSearchParams } from "../../utils/withSearchParams";
 
 const AVATAR_SX = { width: 28, height: 28, fontSize: 12 } as const;
@@ -69,8 +69,10 @@ export const AgentsTab: React.FC = () => {
       agents.map((agent) => {
         const displayName = resolveAgentName(agent.projectName, agent.agentName);
         const projectDisplayName = resolveProjectName(agent.projectName, agent.agentName);
+        const statusLabel = t(agent.status);
         return {
           ...agent,
+          statusLabel,
           displayName,
           projectDisplayName,
           filterText: [
@@ -79,6 +81,7 @@ export const AgentsTab: React.FC = () => {
             agent.projectName,
             projectDisplayName,
             agent.status,
+            statusLabel,
             agent.thunderAgentId ?? "",
           ]
             .join(" ")
@@ -110,7 +113,7 @@ export const AgentsTab: React.FC = () => {
   if (error != null) {
     return (
       <Alert severity="error" icon={<AlertTriangle size={18} />}>
-        Failed to load agents. Please try again.
+        {t('Failed to load agents. Please try again.')}
       </Alert>
     );
   }
@@ -118,29 +121,29 @@ export const AgentsTab: React.FC = () => {
   return (
     <ListingTable.Provider searchValue={search} onSearchChange={setSearch}>
       <ListingTable.Container>
-        <ListingTable.Toolbar showSearch searchPlaceholder="Search agents..." />
+        <ListingTable.Toolbar showSearch searchPlaceholder={t('Search agents...')} />
         {!isLoading && filteredAgents.length === 0 ? (
           search ? (
             <ListingTable.EmptyState
               illustration={<Search size={64} />}
-              title="No agents found"
-              description={`No agents match "${search}". Try a different search term.`}
+              title={t('No agents found')}
+              description={t('No agents match "{search}". Try a different search term.', { search })}
             />
           ) : (
             <ListingTable.EmptyState
               illustration={<Users size={64} />}
-              title="No agents yet"
-              description="Agents provisioned in this environment will appear here."
+              title={t('No agents yet')}
+              description={t('Agents provisioned in this environment will appear here.')}
             />
           )
         ) : (
           <ListingTable variant="table">
             <ListingTable.Head>
               <ListingTable.Row>
-                <ListingTable.Cell>Agent</ListingTable.Cell>
-                <ListingTable.Cell>Project</ListingTable.Cell>
-                <ListingTable.Cell>Status</ListingTable.Cell>
-                <ListingTable.Cell>Agent ID</ListingTable.Cell>
+                <ListingTable.Cell>{t('Agent')}</ListingTable.Cell>
+                <ListingTable.Cell>{t('Project')}</ListingTable.Cell>
+                <ListingTable.Cell>{t('Status')}</ListingTable.Cell>
+                <ListingTable.Cell>{t('Agent ID')}</ListingTable.Cell>
               </ListingTable.Row>
             </ListingTable.Head>
             <ListingTable.Body>
@@ -180,7 +183,7 @@ export const AgentsTab: React.FC = () => {
                     <ListingTable.Cell>{agent.projectDisplayName}</ListingTable.Cell>
                     <ListingTable.Cell>
                       <Chip
-                        label={agent.status}
+                        label={agent.statusLabel}
                         size="small"
                         color={STATUS_COLORS[agent.status] ?? "default"}
                         variant="outlined"

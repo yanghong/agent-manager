@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import React, { useEffect, useMemo, useState, useRef } from "react";
 import {
   Box,
@@ -52,15 +53,15 @@ const FORMAT_MISMATCH_SNACKBAR_DURATION_MS = 15000;
 
 const FORMAT_MISMATCH_SNACKBAR_TEXT: Record<"streaming" | "http", string> = {
   streaming:
-    "Streamed response didn't match the expected format",
-  http: "Response didn't match the expected format ",
+    t('Streamed response didn\'t match the expected format'),
+  http: t('Response didn\'t match the expected format '),
 };
 
 
 const FORMAT_HINT_DETAIL: Record<"streaming" | "http", string> = {
   streaming:
-    "Expected an SSE data:{node: string, content: [{type: string, text?: string}]}",
-  http: "Expected JSON body: {response: string}",
+    t('Expected an SSE data:{node: string, content: [{type: string, text?: string}]}'),
+  http: t('Expected JSON body: {response: string}'),
 };
 
 export function AgentChat() {
@@ -197,7 +198,7 @@ export function AgentChat() {
       const errorMsg =
         err instanceof Error
           ? err.message
-          : "An error occurred while streaming the response";
+          : t('An error occurred while streaming the response');
       setError(errorMsg);
     }
   };
@@ -209,7 +210,7 @@ export function AgentChat() {
   const handleSendMessage = async () => {
     if (!message.trim() || isLoading || oauthOnly) return;
     if (securityEnabled && !testKey?.apiKey) {
-      setError("API key security is enabled, but a test API key is not available yet.");
+      setError(t('API key security is enabled, but a test API key is not available yet.'));
       return;
     }
 
@@ -320,13 +321,13 @@ export function AgentChat() {
             ? responseData
             : JSON.stringify(responseData, null, 2);
         setError(
-          `Request failed with status ${apiResponse.status}: ${errorMessage}`,
+          t('Request failed with status {status}: {message}', { status: apiResponse.status, message: errorMessage }),
         );
 
         const errorMessageObj: ChatMessage = {
           id: (Date.now() + 1).toString(),
           role: "assistant",
-          content: `Error: ${errorMessage}`,
+          content: t('Error: {message}', { message: errorMessage }),
           timestamp: new Date(),
         };
         setMessages((prev) => [...prev, errorMessageObj]);
@@ -355,13 +356,13 @@ export function AgentChat() {
       const errorMsg =
         err instanceof Error
           ? err.message
-          : "An error occurred while making the request";
+          : t('An error occurred while making the request');
       setError(errorMsg);
 
       const errorMessageObj: ChatMessage = {
         id: (Date.now() + 1).toString(),
         role: "assistant",
-        content: `Error: ${errorMsg}`,
+        content: t('Error: {message}', { message: errorMsg }),
         timestamp: new Date(),
       };
       setMessages((prev) => [...prev, errorMessageObj]);
@@ -392,9 +393,7 @@ export function AgentChat() {
     <>
       {securityEnabled && testKey?.gatewayConnected === false && (
         <Alert severity="warning" sx={{ borderRadius: 1 }}>
-          The gateway is not connected to the control plane right now. The
-          test API key has been stored but will only work once the gateway
-          reconnects.
+          {t('The gateway is not connected to the control plane right now. The test API key has been stored but will only work once the gateway reconnects.')}
         </Alert>
       )}
       {keyAlert === "unauthorized" && (
@@ -407,13 +406,12 @@ export function AgentChat() {
               onClick={handleRefreshTestKey}
               disabled={isRefreshingKey}
             >
-              {isRefreshingKey ? "Refreshing..." : "Refresh test key"}
+              {isRefreshingKey ? t('Refreshing...') : t('Refresh test key')}
             </Button>
           }
           sx={{ borderRadius: 1 }}
         >
-          The request was not authorized. The test API key may not be active
-          on the gateway yet.
+          {t('The request was not authorized. The test API key may not be active on the gateway yet.')}
         </Alert>
       )}
       {keyAlert === "refreshed" && (
@@ -422,7 +420,7 @@ export function AgentChat() {
           onClose={() => setKeyAlert(null)}
           sx={{ borderRadius: 1 }}
         >
-          Test key refreshed. Send your message again.
+          {t('Test key refreshed. Send your message again.')}
         </Alert>
       )}
     </>
@@ -440,8 +438,7 @@ export function AgentChat() {
     return (
       <Alert severity="info">
         <Typography variant="caption">
-          Testing is unavailable while OAuth is enabled. Test this endpoint out-of-band with a
-          valid token.
+          {t('Testing is unavailable while OAuth is enabled. Test this endpoint out-of-band with a valid token.')}
         </Typography>
       </Alert>
     );
@@ -466,9 +463,9 @@ export function AgentChat() {
             alignItems="center"
           >
             <MessageCircle size={40} />
-            <Typography variant="h5">Start a conversation</Typography>
+            <Typography variant="h5">{t('Start a conversation')}</Typography>
             <Typography variant="body2">
-              Send a message to begin chatting with the agent
+              {t('Send a message to begin chatting with the agent')}
             </Typography>
           </Box>
           <Box width="100%" maxWidth={600} display="flex" flexDirection="column" gap={1}>
@@ -485,7 +482,7 @@ export function AgentChat() {
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Type your message..."
+                placeholder={t('Type your message...')}
                 variant="outlined"
                 disabled={inputDisabled}
               />
@@ -502,7 +499,7 @@ export function AgentChat() {
                   )
                 }
               >
-                {isLoading ? "Sending" : "Send"}
+                {isLoading ? t('Sending') : t('Send')}
               </Button>
             </Box>
           </Box>
@@ -548,8 +545,8 @@ export function AgentChat() {
                   sx={{ fontSize: "0.875rem" }}
                 >
                   {isRetryingAuth
-                    ? "Waiting for the test API key to become active..."
-                    : "Loading..."}
+                    ? t('Waiting for the test API key to become active...')
+                    : t('Loading...')}
                 </Typography>
               </Box>
             </Box>
@@ -572,7 +569,7 @@ export function AgentChat() {
         )}
         {!!testKeyError && (
           <Alert severity="error" sx={{ borderRadius: 1 }}>
-            Failed to obtain a test API key. Send may fail until this is resolved.
+            {t('Failed to obtain a test API key. Send may fail until this is resolved.')}
           </Alert>
         )}
 
@@ -589,14 +586,14 @@ export function AgentChat() {
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Type your message..."
+            placeholder={t('Type your message...')}
             variant="outlined"
             size="small"
             disabled={inputDisabled}
           />
           {isStreaming ? (
             <Button variant="outlined" color="primary" onClick={handleStopStreaming}>
-              Stop
+              {t('Stop')}
             </Button>
           ) : (
             <Button
@@ -612,7 +609,7 @@ export function AgentChat() {
                 )
               }
             >
-              {isLoading || isEndpointsLoading ? "Sending" : "Send"}
+              {isLoading || isEndpointsLoading ? t('Sending') : t('Send')}
             </Button>
           )}
         </Box>

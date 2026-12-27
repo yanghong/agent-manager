@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { Box, Button, Card, CardContent, Stack, Typography } from "@wso2/oxygen-ui";
 import { LogOut, RefreshCw, TriangleAlert } from "@wso2/oxygen-ui-icons-react";
 import type { ReactNode } from "react";
@@ -99,11 +100,11 @@ function NotFoundErrorPage() {
                     404
                 </Typography>
             }
-            title="Page Not Found"
-            message="The page you are looking for does not exist or has been moved."
+            title={t("Page Not Found")}
+            message={t("The page you are looking for does not exist or has been moved.")}
             action={
                 <Button variant="contained" color="primary" href="/">
-                    Go to Home
+                    {t("Go to Home")}
                 </Button>
             }
         />
@@ -114,11 +115,11 @@ function OopsErrorPage() {
     return (
         <ErrorLayout
             visual={errorVisual}
-            title="Something went wrong."
-            message="An unexpected error has occurred. Please try again later."
+            title={t("Something went wrong.")}
+            message={t("An unexpected error has occurred. Please try again later.")}
             action={
                 <Button variant="contained" color="primary" href="/">
-                    Go to Home
+                    {t("Go to Home")}
                 </Button>
             }
         />
@@ -149,7 +150,7 @@ function ErrorPage({ message, title, subTitle, onLogout }: ErrorPageProps) {
                             startIcon={<LogOut size={18} />}
                             onClick={onLogout}
                         >
-                            Log Out
+                            {t("Log Out")}
                         </Button>
                     )}
                     <Button
@@ -158,7 +159,7 @@ function ErrorPage({ message, title, subTitle, onLogout }: ErrorPageProps) {
                         startIcon={<RefreshCw size={18} />}
                         onClick={() => window.location.reload()}
                     >
-                        Try Again
+                        {t("Try Again")}
                     </Button>
                 </>
             }

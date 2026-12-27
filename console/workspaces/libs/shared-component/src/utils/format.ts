@@ -15,7 +15,9 @@
  * under the License.
  */
 
+import { getConsoleLocale } from "@agent-management-platform/types";
 import { formatDistanceToNow } from "date-fns";
+import { zhCN } from "date-fns/locale/zh-CN";
 
 export function normalizeVersion(value: string): string;
 export function normalizeVersion(value: string | undefined): string | undefined;
@@ -46,5 +48,8 @@ export function formatRelativeTime(
   if (value === undefined || value === null || value === "") return fallback;
   const date = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(date.getTime())) return fallback;
-  return formatDistanceToNow(date, { addSuffix: true });
+  return formatDistanceToNow(date, {
+    addSuffix: true,
+    locale: getConsoleLocale() === "zh-CN" ? zhCN : undefined,
+  });
 }

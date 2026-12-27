@@ -15,11 +15,11 @@ import {
   isToolBlockedByAcl,
   type CapabilityKind,
 } from "./subComponents/mcpEndpoints";
-import type { PageMetadata } from "@agent-management-platform/types";
+import { t, type PageMetadata } from "@agent-management-platform/types";
 
 export const metaData: PageMetadata = {
-  title: "MCP Servers",
-  description: "A page component for MCP Server management",
+  title: t("MCP Servers"),
+  description: t("A page component for MCP Server management"),
   icon: MCPLogo,
   path: "/mcp-proxies",
   component: MCPProxiesOrganization,

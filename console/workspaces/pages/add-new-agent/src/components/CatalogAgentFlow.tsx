@@ -30,7 +30,7 @@ import {
 } from "@wso2/oxygen-ui";
 import { PageLayout, useFormValidation } from "@agent-management-platform/views";
 import { generatePath, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { absoluteRouteMap, type AgentKindVersionResponse, OrgProjPathParams } from "@agent-management-platform/types";
+import { t, absoluteRouteMap, type AgentKindVersionResponse, OrgProjPathParams } from "@agent-management-platform/types";
 import {
   useCreateAgent,
   useGetAgent,
@@ -233,7 +233,7 @@ export const CatalogAgentFlow: React.FC = () => {
 
     if ((llmProviders.length > 0 || mcpProxies.length > 0) && !initialEnvironmentName) {
       setLastSubmittedValidationErrors({
-        llmProvider: "Unable to resolve the initial deployment environment for LLM provider / MCP Server configuration.",
+        llmProvider: t("Unable to resolve the initial deployment environment for LLM provider / MCP Server configuration."),
       });
       return;
     }
@@ -280,11 +280,11 @@ export const CatalogAgentFlow: React.FC = () => {
 
   return (
     <PageLayout
-      title={kind ? `Create a "${kind.displayName}" Agent` : isKindLoading ? "Loading..." : `Create a "${kindId}" Agent`}
-      description="Add agent details and configure deployment settings."
+      title={kind ? t("Create a \"{value1}\" Agent", { value1: kind.displayName }) : isKindLoading ? t("Loading...") : t("Create a \"{value1}\" Agent", { value1: kindId })}
+      description={t("Add agent details and configure deployment settings.")}
       disableIcon
       backHref={backHref}
-      backLabel="Back to Kind Selection"
+      backLabel={t("Back to Kind Selection")}
     >
       {isKindLoading && (
         <>
@@ -303,10 +303,10 @@ export const CatalogAgentFlow: React.FC = () => {
 
         {sortedVersions.length > 0 && (
           <Form.Section>
-            <Form.Subheader>Agent Kind Version</Form.Subheader>
+            <Form.Subheader>{t("Agent Kind Version")}</Form.Subheader>
             <Form.Stack spacing={2}>
               <Form.ElementWrapper
-                label="Version"
+                label={t("Version")}
                 name="kindVersion"
               >
                 <Select
@@ -332,7 +332,7 @@ export const CatalogAgentFlow: React.FC = () => {
             rather than only afterwards. */}
         {isInstrumentableKind && (
           <Form.Section>
-            <Form.Subheader>Tracing - Instrumentation</Form.Subheader>
+            <Form.Subheader>{t("Tracing - Instrumentation")}</Form.Subheader>
             <Form.Stack spacing={1}>
               <FormControlLabel
                 control={
@@ -346,12 +346,10 @@ export const CatalogAgentFlow: React.FC = () => {
                     }
                   />
                 }
-                label="Enable auto instrumentation"
+                label={t("Enable auto instrumentation")}
               />
               <Typography variant="body2" color="text.secondary">
-                Adds OTEL tracing automatically. Turn this off if the agent kind is
-                already instrumented in its own code, which would otherwise produce
-                duplicate traces. You can change this per environment when deploying.
+                {t("Adds OTEL tracing automatically. Turn this off if the agent kind is already instrumented in its own code, which would otherwise produce duplicate traces. You can change this per environment when deploying.")}
               </Typography>
             </Form.Stack>
           </Form.Section>
@@ -359,9 +357,7 @@ export const CatalogAgentFlow: React.FC = () => {
 
         {firstEnvOnlyNotice && (
           <Alert severity="info">
-            LLM providers, environment variables, and file mounts below apply
-            only to the <strong>{firstEnvOnlyNotice}</strong> environment.
-            Configure values for other environments when promoting.
+            {t("LLM providers, environment variables, and file mounts below apply only to the")} <strong>{firstEnvOnlyNotice}</strong> {t("environment. Configure values for other environments when promoting.")}
           </Alert>
         )}
 
@@ -419,7 +415,7 @@ export const CatalogAgentFlow: React.FC = () => {
 
         {!!error && (
           <Alert severity="error" sx={{ mt: 2 }}>
-            {error instanceof Error ? error.message : "Failed to create agent"}
+            {error instanceof Error ? error.message : t("Failed to create agent")}
           </Alert>
         )}
 

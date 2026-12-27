@@ -28,9 +28,10 @@ import {
   Stack,
   Typography,
 } from "@wso2/oxygen-ui";
-import type {
-  Environment,
-  GatewayResponse,
+import {
+  t,
+  type Environment,
+  type GatewayResponse,
 } from "@agent-management-platform/types";
 import {
   useListEnvironments,
@@ -382,7 +383,7 @@ export const EnvironmentGatewaySelectorView: React.FC<
               )}
               {row.lockedGateway && (
                 <Chip
-                  label="Deployed"
+                  label={t("Deployed")}
                   size="small"
                   variant="outlined"
                   color="success"
@@ -416,7 +417,7 @@ export const EnvironmentGatewaySelectorView: React.FC<
             <Box sx={{ flex: 1, minWidth: 0 }}>
               <Stack direction="row" spacing={1} alignItems="center">
                 <Typography variant="body2">{label}</Typography>
-                <Chip label="Unmapped" size="small" variant="outlined" />
+                <Chip label={t("Unmapped")} size="small" variant="outlined" />
               </Stack>
             </Box>
           </Stack>
@@ -424,7 +425,7 @@ export const EnvironmentGatewaySelectorView: React.FC<
       })}
       {rows.length > 1 && (
         <Typography variant="caption" color="text.secondary">
-          {selectedCount} of {rows.length} environments selected.
+          {t("{selected} of {total} environments selected.", { selected: selectedCount, total: rows.length })}
         </Typography>
       )}
     </Stack>

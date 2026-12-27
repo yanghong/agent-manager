@@ -35,6 +35,7 @@ import {
 } from "@agent-management-platform/views";
 import { useMonitorRunLogs } from "@agent-management-platform/api-client";
 import {
+  t,
   type EvaluationLevel,
   type EvaluatorScoreSummary,
   type MonitorRunResponse,
@@ -96,8 +97,8 @@ export function MonitorRunDrawer({
 
   const logs = [...(data?.logs ?? [])].reverse();
   const logsEmptyState = {
-    title: "No logs yet",
-    description: "Run logs will appear once this monitor produces output.",
+    title: t("No logs yet"),
+    description: t("Run logs will appear once this monitor produces output."),
     illustration: <Logs size={64} />,
   };
   const chipColor = RUN_STATUS_CHIP_COLOR_MAP[run.status] ?? "default";
@@ -118,7 +119,7 @@ export function MonitorRunDrawer({
 
   const statCards = [
     {
-      label: "Duration",
+      label: t("Duration"),
       value: durationLabel || "—",
       icon: <Timer size={24} />,
       iconColor: "primary" as const,
@@ -126,7 +127,7 @@ export function MonitorRunDrawer({
     ...(hasScores && avgScore != null
       ? [
           {
-            label: "Avg Score",
+            label: t("Avg Score"),
             value: `${(avgScore * 100).toFixed(1)}%`,
             icon: <ChartBar size={24} />,
             iconColor: "success" as const,
@@ -134,7 +135,7 @@ export function MonitorRunDrawer({
         ]
       : []),
     {
-      label: "Evaluators",
+      label: t("Evaluators"),
       value: evaluatorCount.toString(),
       icon: <Users size={24} />,
       iconColor: "secondary" as const,
@@ -145,7 +146,7 @@ export function MonitorRunDrawer({
     <Stack direction="column" height="100%" width="100%">
       <DrawerHeader
         icon={<Logs size={24} />}
-        title="Run Details"
+        title={t("Run Details")}
         onClose={onClose}
         isFullscreen={isFullscreen}
         onToggleFullscreen={handleToggleFullscreen}
@@ -192,9 +193,9 @@ export function MonitorRunDrawer({
               onChange={(_, v) => setActiveTab(v as number)}
               sx={{ borderBottom: 1, borderColor: "divider", mb: 1 }}
             >
-              <Tab label="Logs" />
-              {hasScores && <Tab label="Scores" />}
-              <Tab label="Evaluator Configs" />
+              <Tab label={t("Logs")} />
+              {hasScores && <Tab label={t("Scores")} />}
+              <Tab label={t("Evaluator Configs")} />
             </Tabs>
 
             {activeTab === 0 && (
@@ -256,7 +257,7 @@ export function MonitorRunDrawer({
                               variant="caption"
                               color="text.secondary"
                             >
-                              N/A
+                              {t("N/A")}
                             </Typography>
                           )}
                         </Stack>
@@ -276,14 +277,14 @@ export function MonitorRunDrawer({
                         )}
                         <Stack direction="row" spacing={2}>
                           <Typography variant="caption" color="text.secondary">
-                            Evaluated: {ev.count}
+                            {t("Evaluated:")} {ev.count}
                           </Typography>
                           {ev.skippedCount > 0 && (
                             <Typography
                               variant="caption"
                               color="text.secondary"
                             >
-                              Skipped: {ev.skippedCount}
+                              {t("Skipped:")} {ev.skippedCount}
                             </Typography>
                           )}
                         </Stack>
@@ -304,10 +305,10 @@ export function MonitorRunDrawer({
                     gap={1}
                   >
                     <Typography variant="body2" fontWeight={500}>
-                      No evaluators configured
+                      {t("No evaluators configured")}
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
-                      This run has no evaluator configuration data.
+                      {t("This run has no evaluator configuration data.")}
                     </Typography>
                   </Stack>
                 ) : (
@@ -364,7 +365,7 @@ export function MonitorRunDrawer({
                           </Stack>
                         ) : (
                           <Typography variant="caption" color="text.secondary">
-                            No configuration parameters.
+                            {t("No configuration parameters.")}
                           </Typography>
                         )}
                       </Box>

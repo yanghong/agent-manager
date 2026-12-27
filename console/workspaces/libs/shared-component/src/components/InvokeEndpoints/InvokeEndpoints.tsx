@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { useCallback, useMemo, useState } from "react";
 import {
   Alert,
@@ -165,7 +166,7 @@ export function InvokeEndpoints({
         color="text.secondary"
         sx={{ fontWeight: 600 }}
       >
-        Invoke URL & API Key
+        {t("Invoke URL & API Key")}
       </Typography>
 
       {endpoints.length === 0 ? (
@@ -192,7 +193,7 @@ export function InvokeEndpoints({
                           size="small"
                           variant="outlined"
                           color="success"
-                          label="Production"
+                          label={t("Production")}
                         />
                       )}
                     </Stack>
@@ -219,14 +220,14 @@ export function InvokeEndpoints({
                                   <Tooltip
                                     title={
                                       copiedUrlId === endpoint.gatewayId
-                                        ? "Copied!"
-                                        : "Copy"
+                                        ? t("Copied!")
+                                        : t("Copy")
                                     }
                                   >
                                     <IconButton
                                       size="small"
                                       onClick={() => handleCopyUrl(endpoint)}
-                                      aria-label="Copy Invoke URL"
+                                      aria-label={t("Copy Invoke URL")}
                                     >
                                       <Copy size={16} />
                                     </IconButton>
@@ -249,10 +250,10 @@ export function InvokeEndpoints({
               <Stack spacing={1.5}>
                 <Box>
                   <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-                    Generate API Key
+                    {t("Generate API Key")}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
-                    One API key works across all environments above.
+                    {t("One API key works across all environments above.")}
                   </Typography>
                 </Box>
                 <Box>
@@ -263,7 +264,7 @@ export function InvokeEndpoints({
                     onClick={onGenerateApiKey}
                     disabled={isGeneratingApiKey}
                   >
-                    {isGeneratingApiKey ? "Generating..." : "Generate API Key"}
+                    {isGeneratingApiKey ? t("Generating...") : t("Generate API Key")}
                   </Button>
                 </Box>
                 {apiKeyError && (
@@ -277,10 +278,10 @@ export function InvokeEndpoints({
                     sx={{ "& .MuiAlert-message": { flexGrow: 1 } }}
                   >
                     <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
-                      API Key Generated
+                      {t("API Key Generated")}
                     </Typography>
                     <Typography variant="body2" sx={{ mb: 1 }}>
-                      Copy this API key now. It will not be shown again.
+                      {t("Copy this API key now. It will not be shown again.")}
                     </Typography>
                     <Stack
                       direction="row"
@@ -298,12 +299,12 @@ export function InvokeEndpoints({
                             endAdornment: (
                               <InputAdornment position="end">
                                 <Tooltip
-                                  title={apiKeyCopied ? "Copied!" : "Copy"}
+                                  title={apiKeyCopied ? t("Copied!") : t("Copy")}
                                 >
                                   <IconButton
                                     size="small"
                                     onClick={handleCopyApiKey}
-                                    aria-label="Copy API Key"
+                                    aria-label={t("Copy API Key")}
                                   >
                                     <Copy size={16} />
                                   </IconButton>

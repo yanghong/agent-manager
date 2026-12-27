@@ -32,7 +32,11 @@ import {
   Typography,
 } from "@wso2/oxygen-ui";
 import { Activity } from "@wso2/oxygen-ui-icons-react";
-import { type GroupedScoresResponse } from "@agent-management-platform/types";
+import {
+  getConsoleLocale,
+  t,
+  type GroupedScoresResponse,
+} from "@agent-management-platform/types";
 import ScoreChip from "./ScoreChip";
 
 interface ScoreBreakdownCardProps {
@@ -42,8 +46,8 @@ interface ScoreBreakdownCardProps {
 }
 
 const CARD_TITLES: Record<"agent" | "llm", string> = {
-  agent: "Score Breakdown by Agent",
-  llm: "Score Breakdown by Model",
+  agent: t("Score Breakdown by Agent"),
+  llm: t("Score Breakdown by Model"),
 };
 
 const ScoreBreakdownCard: React.FC<ScoreBreakdownCardProps> = ({
@@ -83,7 +87,9 @@ const ScoreBreakdownCard: React.FC<ScoreBreakdownCardProps> = ({
           >
             <Activity size={36} />
             <Typography variant="body2" fontWeight={500}>
-              No {level} span data
+              {level === "agent"
+                ? t("No agent span data")
+                : t("No LLM span data")}
             </Typography>
             <Typography
               variant="caption"
@@ -91,8 +97,8 @@ const ScoreBreakdownCard: React.FC<ScoreBreakdownCardProps> = ({
               textAlign="center"
             >
               {level === "agent"
-                ? "Agent-level scores will appear once agent span evaluators run."
-                : "LLM-level scores will appear once LLM span evaluators run."}
+                ? t("Agent-level scores will appear once agent span evaluators run.")
+                : t("LLM-level scores will appear once LLM span evaluators run.")}
             </Typography>
           </Box>
         ) : (
@@ -101,7 +107,7 @@ const ScoreBreakdownCard: React.FC<ScoreBreakdownCardProps> = ({
               <TableHead>
                 <TableRow>
                   <TableCell sx={{ fontWeight: 600 }}>
-                    {level === "agent" ? "Agent" : "Model"}
+                    {level === "agent" ? t("Agent") : t("Model")}
                   </TableCell>
                   {evaluatorNames.map((name) => (
                     <TableCell
@@ -113,7 +119,7 @@ const ScoreBreakdownCard: React.FC<ScoreBreakdownCardProps> = ({
                     </TableCell>
                   ))}
                   <TableCell align="right" sx={{ fontWeight: 600 }}>
-                    Count
+                    {t("Count")}
                   </TableCell>
                 </TableRow>
               </TableHead>
@@ -156,7 +162,7 @@ const ScoreBreakdownCard: React.FC<ScoreBreakdownCardProps> = ({
                       })}
                       <TableCell align="right">
                         <Typography variant="body2">
-                          {uniqueCount.toLocaleString()}
+                          {uniqueCount.toLocaleString(getConsoleLocale())}
                         </Typography>
                       </TableCell>
                     </TableRow>

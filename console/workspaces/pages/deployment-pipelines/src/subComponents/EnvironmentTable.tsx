@@ -32,11 +32,12 @@ import {
   Typography,
 } from "@wso2/oxygen-ui";
 import { AlertTriangle, Edit, Plus, Search, Server, Trash } from "@wso2/oxygen-ui-icons-react";
+import { zhCN } from "date-fns/locale/zh-CN";
 import { formatDistanceToNow } from "date-fns";
 import { generatePath, useNavigate, useParams } from "react-router-dom";
 import { useListEnvironments } from "@agent-management-platform/api-client";
 import { getErrorMessage, IsolationTierChip } from "@agent-management-platform/shared-component";
-import { absoluteRouteMap, type Environment } from "@agent-management-platform/types";
+import { getConsoleLocale, t, absoluteRouteMap, type Environment } from "@agent-management-platform/types";
 import { FadeIn } from "@agent-management-platform/views";
 
 interface EnvironmentTableProps {
@@ -88,7 +89,7 @@ export function EnvironmentTable(
         <SearchBar
           value={search}
           onChange={(e: ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
-          placeholder="Search environments..."
+          placeholder={t("Search environments...")}
           size="small"
           fullWidth
           disabled={isLoading}
@@ -100,7 +101,7 @@ export function EnvironmentTable(
           startIcon={<Plus size={16} />}
           onClick={onCreateEnvironment}
         >
-          Create Environment
+          {t("Create Environment")}
         </Button>
       )}
     </Stack>
@@ -112,8 +113,8 @@ export function EnvironmentTable(
         {toolbar}
         <ListingTable.Container>
           <Alert severity="error" icon={<AlertTriangle size={18} />} sx={{ alignSelf: "stretch" }}>
-            Failed to load environments.{" "}
-            {getErrorMessage(error) || "Please try again."}
+            {t("Failed to load environments.")}{" "}
+            {getErrorMessage(error) || t("Please try again.")}
           </Alert>
         </ListingTable.Container>
       </Stack>
@@ -163,8 +164,8 @@ export function EnvironmentTable(
         <ListingTable.Container>
           <ListingTable.EmptyState
             illustration={<Server size={64} />}
-            title="No environments yet"
-            description="Create an environment to define where your agents are deployed."
+            title={t("No environments yet")}
+            description={t("Create an environment to define where your agents are deployed.")}
             action={
               onCreateEnvironment && (
                 <Button
@@ -172,7 +173,7 @@ export function EnvironmentTable(
                   startIcon={<Plus size={16} />}
                   onClick={onCreateEnvironment}
                 >
-                  Create Environment
+                  {t("Create Environment")}
                 </Button>
               )
             }
@@ -189,8 +190,8 @@ export function EnvironmentTable(
         <ListingTable.Container>
           <ListingTable.EmptyState
             illustration={<Search size={64} />}
-            title="No environments match your search"
-            description="Try a different keyword or clear the search filter."
+            title={t("No environments match your search")}
+            description={t("Try a different keyword or clear the search filter.")}
           />
         </ListingTable.Container>
       </Stack>
@@ -207,11 +208,11 @@ export function EnvironmentTable(
           <ListingTable variant="card">
             <ListingTable.Head>
               <ListingTable.Row>
-                <ListingTable.Cell>Environment</ListingTable.Cell>
-                <ListingTable.Cell>Data Plane</ListingTable.Cell>
-                <ListingTable.Cell align="center" width="160px">Type</ListingTable.Cell>
-                <ListingTable.Cell align="center" width="160px">Isolation Tier</ListingTable.Cell>
-                <ListingTable.Cell align="right" width="160px">Created</ListingTable.Cell>
+                <ListingTable.Cell>{t("Environment")}</ListingTable.Cell>
+                <ListingTable.Cell>{t("Data Plane")}</ListingTable.Cell>
+                <ListingTable.Cell align="center" width="160px">{t("Type")}</ListingTable.Cell>
+                <ListingTable.Cell align="center" width="160px">{t("Isolation Tier")}</ListingTable.Cell>
+                <ListingTable.Cell align="right" width="160px">{t("Created")}</ListingTable.Cell>
               </ListingTable.Row>
             </ListingTable.Head>
             <ListingTable.Body>
@@ -255,7 +256,7 @@ export function EnvironmentTable(
 
                   <ListingTable.Cell align="center">
                     <Chip
-                      label={env.isProduction ? "Production" : "Non-production"}
+                      label={env.isProduction ? t("Production") : t("Non-production")}
                       size="small"
                       variant="outlined"
                       color={env.isProduction ? "primary" : "default"}
@@ -271,13 +272,13 @@ export function EnvironmentTable(
                       {hoveredId === env.name ? (
                         <FadeIn>
                           <Stack direction="row" spacing={0.5}>
-                            <Tooltip title="Edit environment">
+                            <Tooltip title={t("Edit environment")}>
                               <IconButton size="small" onClick={() => onEditEnvironment?.(env)}>
                                 <Edit size={16} />
                               </IconButton>
                             </Tooltip>
                             {env.name !== "default" && onDeleteEnvironment && (
-                              <Tooltip title="Delete environment">
+                              <Tooltip title={t("Delete environment")}>
                                 <IconButton
                                   size="small"
                                   color="error"
@@ -291,7 +292,7 @@ export function EnvironmentTable(
                         </FadeIn>
                       ) : (
                         <Typography variant="caption" color="text.secondary">
-                          {formatDistanceToNow(new Date(env.createdAt), { addSuffix: true })}
+                          {formatDistanceToNow(new Date(env.createdAt), { addSuffix: true, locale: getConsoleLocale() === "zh-CN" ? zhCN : undefined })}
                         </Typography>
                       )}
                     </Stack>

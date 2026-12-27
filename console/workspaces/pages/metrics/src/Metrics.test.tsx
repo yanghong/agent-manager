@@ -18,7 +18,17 @@
 
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { MetricsComponent } from "./index";
+import { vi } from "vitest";
+import { MetricsComponent } from "./Metrics.Component";
+
+vi.mock("@agent-management-platform/api-client", () => ({
+  isObserverConfigured: () => true,
+  useListAgentDeployments: () => ({ data: { env1: { status: "active" } } }),
+  useGetAgentMetrics: () => ({ isLoading: false, refetch: vi.fn() }),
+}));
+vi.mock("@agent-management-platform/shared-component", () => ({
+  EnvironmentSelector: () => null,
+}));
 
 const route =
   "/org/org1/project/proj1/agents/agent1/environment/env1/observability/metrics";
@@ -39,11 +49,11 @@ function renderWithRouter(initialEntry = route) {
 describe("MetricsComponent", () => {
   it("renders without crashing", () => {
     renderWithRouter();
-    expect(screen.getByText("System Metrics")).toBeInTheDocument();
+    expect(screen.getByText("系统指标")).toBeInTheDocument();
   });
 
   it("renders refresh control", () => {
     renderWithRouter();
-    expect(screen.getByLabelText("Refresh")).toBeInTheDocument();
+    expect(screen.getByLabelText("刷新")).toBeInTheDocument();
   });
 });

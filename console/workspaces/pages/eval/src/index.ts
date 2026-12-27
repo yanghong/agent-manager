@@ -26,7 +26,7 @@ import { CreateEvaluatorOrganization } from "./CreateEvaluator.Organization";
 import { ViewEvaluatorOrganization } from "./ViewEvaluator.Organization";
 import { EditEvaluatorOrganization } from "./EditEvaluator.Organization";
 
-import type { EvalPageMetadata } from '@agent-management-platform/types';
+import { t, type EvalPageMetadata } from '@agent-management-platform/types';
 import { MonitorCheck, Code } from "@wso2/oxygen-ui-icons-react";
 
 export const metaData: EvalPageMetadata = {
@@ -35,64 +35,64 @@ export const metaData: EvalPageMetadata = {
       evalEvaluators: {
         component: EvalEvaluatorsOrganization,
         icon: Code,
-        title: "Evaluators",
+        title: t("Evaluators"),
         description:
-          "Manage built-in and custom evaluators for agent evaluation.",
+          t("Manage built-in and custom evaluators for agent evaluation."),
         path: "/eval/evaluators",
       },
       createEvaluator: {
         component: CreateEvaluatorOrganization,
         icon: Code,
-        title: "Create Evaluator",
-        description: "Wizard for creating a custom evaluator.",
+        title: t("Create Evaluator"),
+        description: t("Wizard for creating a custom evaluator."),
         path: "/eval/evaluators/create",
       },
       viewEvaluator: {
         component: ViewEvaluatorOrganization,
         icon: Code,
-        title: "View Evaluator",
-        description: "Detail page for an evaluator.",
+        title: t("View Evaluator"),
+        description: t("Detail page for an evaluator."),
         path: "/eval/evaluators/view",
       },
       editEvaluator: {
         component: EditEvaluatorOrganization,
         icon: Code,
-        title: "Edit Evaluator",
-        description: "Edit an existing custom evaluator.",
+        title: t("Edit Evaluator"),
+        description: t("Edit an existing custom evaluator."),
       },
       evalMonitors: {
         component: EvalMonitorsComponent,
         icon: MonitorCheck,
-        title: "Monitors",
+        title: t("Monitors"),
         description:
-          "Monitor runtime eval signals once data sources are connected.",
+          t("Monitor runtime eval signals once data sources are connected."),
         path: "/eval/monitors",
       },
       createMonitor: {
         component: CreateMonitorComponent,
         icon: MonitorCheck,
-        title: "Create Monitor",
-        description: "Wizard for registering a new eval monitor.",
+        title: t("Create Monitor"),
+        description: t("Wizard for registering a new eval monitor."),
         path: "/eval/monitors/create",
       },
       viewMonitor: {
         component: ViewMonitorComponent,
         icon: MonitorCheck,
-        title: "View Monitor",
-        description: "Detail page for an eval monitor.",
+        title: t("View Monitor"),
+        description: t("Detail page for an eval monitor."),
         path: "/eval/monitors/view",
       },
       editMonitor: {
         component: EditMonitorComponent,
         icon: MonitorCheck,
-        title: "Edit Monitor",
-        description: "Wizard for editing an existing eval monitor.",
+        title: t("Edit Monitor"),
+        description: t("Wizard for editing an existing eval monitor."),
       },
       compareMonitor: {
         component: CompareMonitorComponent,
         icon: MonitorCheck,
-        title: "Compare Monitors",
-        description: "Side-by-side comparison of two eval monitors.",
+        title: t("Compare Monitors"),
+        description: t("Side-by-side comparison of two eval monitors."),
       },
     },
   },

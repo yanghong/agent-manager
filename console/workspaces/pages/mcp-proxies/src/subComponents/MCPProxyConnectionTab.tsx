@@ -16,9 +16,10 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type {
-  MCPEndpointConfig,
-  MCPProxy,
+import {
+  t,
+  type MCPEndpointConfig,
+  type MCPProxy,
 } from "@agent-management-platform/types";
 import {
   Accordion,
@@ -118,7 +119,7 @@ export function MCPProxyConnectionTab({
 
   const validateEndpoint = useCallback((value: string): string | null => {
     const err = validateEndpointUrl(value, {
-      requiredMessage: "MCP Server Endpoint URL is required",
+      requiredMessage: t("MCP Server Endpoint URL is required"),
     });
     setEndpointError(err);
     return err;
@@ -128,7 +129,7 @@ export function MCPProxyConnectionTab({
     const trimmed = value.trim();
     const err =
       trimmed && !DURATION_PATTERN.test(trimmed)
-        ? "Enter a duration like 5s, 500ms, or 1m"
+        ? t("Enter a duration like 5s, 500ms, or 1m")
         : null;
     setResilienceTimeoutError(err);
     return err;
@@ -138,7 +139,7 @@ export function MCPProxyConnectionTab({
     const trimmed = value.trim();
     const err =
       trimmed && !DURATION_PATTERN.test(trimmed)
-        ? "Enter a duration like 5s, 500ms, or 1m"
+        ? t("Enter a duration like 5s, 500ms, or 1m")
         : null;
     setResilienceIdleTimeoutError(err);
     return err;
@@ -232,7 +233,7 @@ export function MCPProxyConnectionTab({
             : undefined,
       });
       setStatus({
-        message: "Connection updated successfully.",
+        message: t("Connection updated successfully."),
         severity: "success",
       });
       if (credentialChanged) {
@@ -240,7 +241,7 @@ export function MCPProxyConnectionTab({
         setIsCredentialMasked(true);
       }
     } catch {
-      setStatus({ message: "Failed to update connection.", severity: "error" });
+      setStatus({ message: t("Failed to update connection."), severity: "error" });
     }
   }, [
     config,
@@ -278,7 +279,7 @@ export function MCPProxyConnectionTab({
       <Grid container spacing={3}>
         <Grid size={{ xs: 12 }}>
           <FormControl fullWidth>
-            <FormLabel required>MCP Server Endpoint URL</FormLabel>
+            <FormLabel required>{t("MCP Server Endpoint URL")}</FormLabel>
             <TextField
               size="small"
               value={endpoint}
@@ -289,7 +290,7 @@ export function MCPProxyConnectionTab({
               onBlur={() => validateEndpoint(endpoint)}
               error={!!endpointError}
               helperText={endpointError}
-              placeholder="Enter URL of your MCP Server"
+              placeholder={t("Enter URL of your MCP Server")}
               sx={{
                 "& .MuiInputBase-input": {
                   fontFamily: "monospace",
@@ -305,9 +306,9 @@ export function MCPProxyConnectionTab({
             <AccordionSummary expandIcon={<ChevronDown size={18} />}>
               <Stack direction="row" alignItems="center" spacing={1}>
                 <Typography variant="subtitle2" fontWeight={600}>
-                  Advanced Configurations
+                  {t("Advanced Configurations")}
                 </Typography>
-                <Tooltip title="Configure an optional authentication header sent to the MCP Server endpoint.">
+                <Tooltip title={t("Configure an optional authentication header sent to the MCP Server endpoint.")}>
                   <HelpCircle size={16} />
                 </Tooltip>
               </Stack>
@@ -330,7 +331,7 @@ export function MCPProxyConnectionTab({
                 onToggleShowValue={() => setShowCredential((p) => !p)}
                 caption={
                   hasStoredCredential
-                    ? "The stored value is hidden. Leave it unchanged to keep the current credential, or enter a new value to replace it."
+                    ? t("The stored value is hidden. Leave it unchanged to keep the current credential, or enter a new value to replace it.")
                     : null
                 }
                 monospaceValue
@@ -378,7 +379,7 @@ export function MCPProxyConnectionTab({
                 onClick={handleDiscard}
                 disabled={!isDirty || isUpdating}
               >
-                Discard
+                {t("Discard")}
               </Button>
               <Button
                 variant="contained"
@@ -391,7 +392,7 @@ export function MCPProxyConnectionTab({
                   !!resilienceIdleTimeoutError
                 }
               >
-                {isUpdating ? "Saving..." : "Save"}
+                {isUpdating ? t("Saving...") : t("Save")}
               </Button>
             </Stack>
           </Stack>

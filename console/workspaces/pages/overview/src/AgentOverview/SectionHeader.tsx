@@ -15,6 +15,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { Box, Button, IconButton, Tooltip, Typography, type SxProps, type Theme } from "@wso2/oxygen-ui";
 import { ChevronRight, Info } from "@wso2/oxygen-ui-icons-react";
 import { Link } from "react-router-dom";
@@ -57,7 +58,7 @@ interface SectionHeaderProps {
  * Recent Traces, System Metrics) that links out to its own full listing page.
  */
 export const SectionHeader: React.FC<SectionHeaderProps> = ({
-  title, titleInfo, viewAllHref, viewAllLabel = "View all", mb = 0.5, mt = 2,
+  title, titleInfo, viewAllHref, viewAllLabel = t("View all"), mb = 0.5, mt = 2,
 }) => (
   <Box display="flex" justifyContent={title ? "space-between" : "flex-end"} alignItems="center" mt={mt} mb={mb}>
     {title && (
@@ -67,7 +68,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
           <Tooltip title={titleInfo}>
             {/* A button, not a bare icon, so the tooltip is reachable by keyboard. */}
             <IconButton
-              aria-label={`More information about ${title}`}
+              aria-label={t("More information about {value1}", { value1: title })}
               size="small"
               sx={{ p: 0.25, opacity: 0.7 }}
             >

@@ -17,6 +17,7 @@
  */
 
 import {
+  t,
   Span,
   LLMData,
   AgentData,
@@ -120,7 +121,7 @@ export function BasicInfoSection({ span, evaluatorScores }: BasicInfoSectionProp
             title={
               statusMessage ||
               span.ampAttributes?.status?.errorType ||
-              "Failed to execute the span"
+              t("Failed to execute the span")
             }
           >
             <Chip
@@ -130,7 +131,7 @@ export function BasicInfoSection({ span, evaluatorScores }: BasicInfoSectionProp
               label={
                 actionReason ||
                 span.ampAttributes?.status?.errorType ||
-                "Failed"
+                t("Failed")
               }
               color="error"
               sx={{
@@ -149,12 +150,12 @@ export function BasicInfoSection({ span, evaluatorScores }: BasicInfoSectionProp
             icon={<Check size={16} />}
             size="small"
             variant="outlined"
-            label={"Success"}
+            label={t("Success")}
             color="success"
           />
         )}
         {span.durationInNanos != null && (
-          <Tooltip title={"Execution duration"}>
+          <Tooltip title={t("Execution duration")}>
             <Chip
               icon={<Clock size={16} />}
               size="small"
@@ -164,7 +165,7 @@ export function BasicInfoSection({ span, evaluatorScores }: BasicInfoSectionProp
           </Tooltip>
         )}
         {framework && (
-          <Tooltip title={"Framework"}>
+          <Tooltip title={t("Framework")}>
             <Chip
               icon={<Package size={16} />}
               size="small"
@@ -174,7 +175,7 @@ export function BasicInfoSection({ span, evaluatorScores }: BasicInfoSectionProp
           </Tooltip>
         )}
         {modelDisplay && (
-          <Tooltip title={"Model used"}>
+          <Tooltip title={t("Model used")}>
             <Chip
               icon={<Brain size={16} />}
               size="small"
@@ -184,7 +185,7 @@ export function BasicInfoSection({ span, evaluatorScores }: BasicInfoSectionProp
           </Tooltip>
         )}
         {vectorDB && (
-          <Tooltip title={"Vector database"}>
+          <Tooltip title={t("Vector database")}>
             <Chip
               icon={<Database size={16} />}
               size="small"
@@ -194,18 +195,18 @@ export function BasicInfoSection({ span, evaluatorScores }: BasicInfoSectionProp
           </Tooltip>
         )}
         {topK !== undefined && (
-          <Tooltip title={"Top K results"}>
+          <Tooltip title={t("Top K results")}>
             <Chip
               icon={<Filter size={16} />}
               size="small"
               variant="outlined"
-              label={`Top ${topK}`}
+              label={t("Top {value1}", { value1: topK })}
             />
           </Tooltip>
         )}
         {tokenUsage && (
           <Tooltip
-            title={`${tokenUsage.inputTokens} input tokens, ${tokenUsage.outputTokens} output tokens`}
+            title={t("{value1} input tokens, {value2} output tokens", { value1: tokenUsage.inputTokens, value2: tokenUsage.outputTokens })}
           >
             <Chip
               icon={<Coins size={16} />}
@@ -216,7 +217,7 @@ export function BasicInfoSection({ span, evaluatorScores }: BasicInfoSectionProp
           </Tooltip>
         )}
         {temperature !== undefined && (
-          <Tooltip title={"Temperature"}>
+          <Tooltip title={t("Temperature")}>
             <Chip
               icon={<Thermometer size={16} />}
               size="small"
@@ -232,7 +233,7 @@ export function BasicInfoSection({ span, evaluatorScores }: BasicInfoSectionProp
             if (ev.score != null) {
               const color = scoreColor(ev.score);
               return (
-                <Tooltip key={idx} title={ev.explanation || "No explanation"}>
+                <Tooltip key={idx} title={ev.explanation || t("No explanation")}>
                   <Chip
                     size="small"
                     variant="outlined"
@@ -246,11 +247,11 @@ export function BasicInfoSection({ span, evaluatorScores }: BasicInfoSectionProp
               );
             }
             return (
-              <Tooltip key={idx} title={ev.skipReason || "Skipped"}>
+              <Tooltip key={idx} title={ev.skipReason || t("Skipped")}>
                 <Chip
                   size="small"
                   variant="outlined"
-                  label={`${label}: Skipped`}
+                  label={t("{value1}: Skipped", { value1: label })}
                   sx={{ opacity: 0.6, fontStyle: "italic" }}
                 />
               </Tooltip>

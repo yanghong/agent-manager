@@ -33,6 +33,7 @@ import {
 } from "@wso2/oxygen-ui";
 import { AlertTriangle } from "@wso2/oxygen-ui-icons-react";
 import { formatDistanceToNow } from "date-fns";
+import { zhCN } from "date-fns/locale/zh-CN";
 import { generatePath, useParams } from "react-router-dom";
 import {
   useGetGateway,
@@ -41,6 +42,8 @@ import {
   useRotateGatewayToken,
 } from "@agent-management-platform/api-client";
 import {
+  t as translate,
+  getConsoleLocale,
   absoluteRouteMap,
   type GatewayTokenInfo,
 } from "@agent-management-platform/types";
@@ -80,7 +83,7 @@ export const ViewGateway: React.FC = () => {
   const { mutateAsync: revokeToken } = useRevokeGatewayToken();
 
   const handleCopy = useCallback((_text: string, label: string) => {
-    setCopySnackbarMessage(`${label} copied to clipboard`);
+    setCopySnackbarMessage(translate("{value1} copied to clipboard", { value1: label }));
     setCopySnackbarOpen(true);
   }, []);
 
@@ -110,12 +113,12 @@ export const ViewGateway: React.FC = () => {
   const handleRegenerateToken = useCallback(() => {
     if (isConfigured) {
       addConfirmation({
-        title: "Reconfigure gateway",
+        title: translate("Reconfigure gateway"),
         description:
-          "Regenerating the registration token will revoke the existing token for this gateway and disconnect the gateway from the control plane. Do you want to continue?",
+          translate("Regenerating the registration token will revoke the existing token for this gateway and disconnect the gateway from the control plane. Do you want to continue?"),
         onConfirm: handleConfirmRegenerateToken,
         confirmButtonColor: "error",
-        confirmButtonText: "Reconfigure",
+        confirmButtonText: translate("Reconfigure"),
       });
     } else {
       handleConfirmRegenerateToken();
@@ -135,12 +138,13 @@ export const ViewGateway: React.FC = () => {
           absoluteRouteMap.children.org.children.gateways.path,
           { orgId: orgId ?? "" },
         )}
-        backLabel="Back to Gateways"
+        backLabel={translate("Back to Gateways")}
         description={
           gateway?.createdAt
-            ? `Created ${formatDistanceToNow(new Date(gateway.createdAt), {
+            ? translate("Created {value1}", { value1: formatDistanceToNow(new Date(gateway.createdAt), {
                 addSuffix: true,
-              })}`
+                locale: getConsoleLocale() === "zh-CN" ? zhCN : undefined,
+              }) })
             : undefined
         }
         isLoading={isLoading}
@@ -154,14 +158,14 @@ export const ViewGateway: React.FC = () => {
               sx={{ ml: 1 }}
             >
               <Chip
-                label={isActive ? "Active" : "Inactive"}
+                label={isActive ? translate("Active") : translate("Inactive")}
                 size="small"
                 variant="outlined"
                 color={isActive ? "success" : "default"}
               />
               {gateway?.isCritical && (
                 <Chip
-                  label="Critical"
+                  label={translate("Critical")}
                   size="small"
                   variant="outlined"
                   color="error"
@@ -222,7 +226,7 @@ export const ViewGateway: React.FC = () => {
             icon={<AlertTriangle size={18} />}
             sx={{ mb: 2 }}
           >
-            Failed to load gateway. {getErrorMessage(error) || "Please try again."}
+            {translate("Failed to load gateway.")} {getErrorMessage(error) || translate("Please try again.")}
           </Alert>
         ) : null}
 
@@ -248,7 +252,7 @@ export const ViewGateway: React.FC = () => {
                       color="text.secondary"
                       sx={{ fontWeight: 500 }}
                     >
-                      Virtual Host
+                      {translate("Virtual Host")}
                     </Typography>
                     <Typography
                       variant="body2"
@@ -267,7 +271,7 @@ export const ViewGateway: React.FC = () => {
                       color="text.secondary"
                       sx={{ fontWeight: 500 }}
                     >
-                      Environments
+                      {translate("Environments")}
                     </Typography>
                     {gateway.environments && gateway.environments.length > 0 ? (
                       <Stack

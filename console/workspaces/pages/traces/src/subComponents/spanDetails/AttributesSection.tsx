@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { NoDataFound, TextInput } from "@agent-management-platform/views";
 import Editor, { type Monaco } from "@monaco-editor/react";
 import {
@@ -279,9 +280,9 @@ export function AttributesSection({ attributes }: AttributesSectionProps) {
   if (!attributes || Object.keys(attributes).length === 0) {
     return (
       <NoDataFound
-        message="No attributes found"
+        message={t("No attributes found")}
         iconElement={ChartArea}
-        subtitle="Try selecting a different span to view attributes"
+        subtitle={t("Try selecting a different span to view attributes")}
         disableBackground
       />
     );
@@ -297,12 +298,12 @@ export function AttributesSection({ attributes }: AttributesSectionProps) {
         alignItems="center"
       >
         <TextInput
-          placeholder="Search..."
+          placeholder={t("Search...")}
           value={searchText}
           onChange={(e) => handleSearchChange(e.target.value)}
           size="small"
           fullWidth
-          aria-label="Search attributes"
+          aria-label={t("Search attributes")}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               handleNext();
@@ -329,16 +330,16 @@ export function AttributesSection({ attributes }: AttributesSectionProps) {
             <IconButton
               size="small"
               onClick={handlePrevious}
-              aria-label="Previous match"
-              title="Previous match"
+              aria-label={t("Previous match")}
+              title={t("Previous match")}
             >
               <ChevronUp size={16} aria-hidden="true" />
             </IconButton>
             <IconButton
               size="small"
               onClick={handleNext}
-              aria-label="Next match"
-              title="Next match"
+              aria-label={t("Next match")}
+              title={t("Next match")}
             >
               <ChevronDown size={16} aria-hidden="true" />
             </IconButton>

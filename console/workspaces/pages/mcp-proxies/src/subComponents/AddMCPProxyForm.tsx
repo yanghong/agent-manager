@@ -22,6 +22,7 @@ import {
   useListEnvironments,
 } from "@agent-management-platform/api-client";
 import {
+  t,
   absoluteRouteMap,
   type MCPProxy,
 } from "@agent-management-platform/types";
@@ -57,8 +58,8 @@ const addMCPProxySchema = z.object({
   version: z
     .string()
     .trim()
-    .min(1, "Version is required")
-    .regex(SEMVER_PATTERN, "Use a semantic version, e.g. 0.0.1"),
+    .min(1, t("Version is required"))
+    .regex(SEMVER_PATTERN, t("Use a semantic version, e.g. 0.0.1")),
 });
 
 interface AddMCPProxyFormProps {
@@ -91,7 +92,7 @@ export function AddMCPProxyForm({ onCancel }: AddMCPProxyFormProps) {
   const effectiveHandle = toHandle(handle || proxyName);
   const handleLengthError =
     effectiveHandle.length > MAX_HANDLE_LENGTH
-      ? `Handle must be at most ${MAX_HANDLE_LENGTH} characters (currently ${effectiveHandle.length}).`
+      ? t("Handle must be at most {value1} characters (currently {value2}).", { value1: MAX_HANDLE_LENGTH, value2: effectiveHandle.length })
       : undefined;
 
   const isCreating = createMCPProxy.isPending;
@@ -205,7 +206,7 @@ export function AddMCPProxyForm({ onCancel }: AddMCPProxyFormProps) {
             useFlexGap
           >
             <FormControl sx={{ flex: 1 }}>
-              <FormLabel required>Name</FormLabel>
+              <FormLabel required>{t("Name")}</FormLabel>
               <TextField
                 fullWidth
                 value={proxyName}
@@ -216,7 +217,7 @@ export function AddMCPProxyForm({ onCancel }: AddMCPProxyFormProps) {
               sx={{ width: { xs: "100%", md: 300 } }}
               error={Boolean(errors.version)}
             >
-              <FormLabel required>Version</FormLabel>
+              <FormLabel required>{t("Version")}</FormLabel>
               <TextField
                 fullWidth
                 value={proxyVersion}
@@ -228,7 +229,7 @@ export function AddMCPProxyForm({ onCancel }: AddMCPProxyFormProps) {
           </Form.Stack>
 
           <FormControl fullWidth error={Boolean(handleLengthError)}>
-            <FormLabel required>Handle</FormLabel>
+            <FormLabel required>{t("Handle")}</FormLabel>
             <TextField
               fullWidth
               value={handle}
@@ -240,24 +241,24 @@ export function AddMCPProxyForm({ onCancel }: AddMCPProxyFormProps) {
               color={handleLengthError ? "error" : "text.secondary"}
             >
               {handleLengthError ??
-                "Unique, immutable identifier for the MCP Server."}
+                t("Unique, immutable identifier for the MCP Server.")}
             </Typography>
           </FormControl>
 
           <FormControl fullWidth>
-            <FormLabel>Description</FormLabel>
+            <FormLabel>{t("Description")}</FormLabel>
             <TextField
               fullWidth
               multiline
               minRows={3}
               value={proxyDescription}
               onChange={(event) => setProxyDescription(event.target.value)}
-              placeholder="Primary MCP Server"
+              placeholder={t("Primary MCP Server")}
             />
           </FormControl>
 
           <FormControl fullWidth>
-            <FormLabel>Context</FormLabel>
+            <FormLabel>{t("Context")}</FormLabel>
             <TextField
               fullWidth
               value={proxyContext}
@@ -268,12 +269,12 @@ export function AddMCPProxyForm({ onCancel }: AddMCPProxyFormProps) {
       </Form.Section>
 
       <Form.Section>
-        <Form.Header>Endpoints</Form.Header>
+        <Form.Header>{t("Endpoints")}</Form.Header>
         <Form.Stack spacing={2}>
           <Typography variant="body2" color="text.secondary">
             {environments.length > 1
-              ? "Add a backend endpoint and assign it to one or more environments. Environments without an endpoint are simply left unconfigured."
-              : "Add a backend endpoint for this MCP Server."}
+              ? t("Add a backend endpoint and assign it to one or more environments. Environments without an endpoint are simply left unconfigured.")
+              : t("Add a backend endpoint for this MCP Server.")}
           </Typography>
 
           <EndpointsEditorSection
@@ -285,7 +286,7 @@ export function AddMCPProxyForm({ onCancel }: AddMCPProxyFormProps) {
             onAddOpenChange={setAddOpen}
             editingId={editingId}
             onEditingIdChange={setEditingId}
-            emptyStateText="No endpoints added yet."
+            emptyStateText={t("No endpoints added yet.")}
             onEndpointAdded={handleEndpointAdded}
           />
         </Form.Stack>
@@ -294,7 +295,7 @@ export function AddMCPProxyForm({ onCancel }: AddMCPProxyFormProps) {
       {addOpen || editingId !== null ? null : (
         <Stack direction="row" spacing={1}>
           <Button variant="outlined" onClick={onCancel}>
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button
             variant="contained"
@@ -306,7 +307,7 @@ export function AddMCPProxyForm({ onCancel }: AddMCPProxyFormProps) {
               ) : undefined
             }
           >
-            {isCreating ? "Creating" : "Create"}
+            {isCreating ? t("Creating") : t("Create")}
           </Button>
         </Stack>
       )}

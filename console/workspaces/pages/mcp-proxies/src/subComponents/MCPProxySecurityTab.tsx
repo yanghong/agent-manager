@@ -21,13 +21,19 @@ import {
   useListMCPProxyScopes,
   useUpdateMCPProxyScope,
 } from "@agent-management-platform/api-client";
-import { useConfirmationDialog } from "@agent-management-platform/shared-component";
-import type {
-  APIKeyLocation,
-  Environment,
-  MCPEndpointConfig,
-  MCPProxy,
-  MCPProxyScopeResponse,
+import {
+  type AuthenticationType,
+  getAuthenticationTypeLabel,
+  resolveAuthenticationType,
+  useConfirmationDialog,
+} from "@agent-management-platform/shared-component";
+import {
+  t,
+  type APIKeyLocation,
+  type Environment,
+  type MCPEndpointConfig,
+  type MCPProxy,
+  type MCPProxyScopeResponse,
 } from "@agent-management-platform/types";
 import {
   Alert,
@@ -51,13 +57,7 @@ import {
   Typography,
 } from "@wso2/oxygen-ui";
 import { Plus, ShieldX, Trash } from "@wso2/oxygen-ui-icons-react";
-import {
-  type AuthenticationType,
-  getAuthenticationTypeLabel,
-  getCapabilityId,
-  isToolBlockedByAcl,
-  resolveAuthenticationType,
-} from "./mcpEndpoints";
+import { getCapabilityId, isToolBlockedByAcl } from "./mcpEndpoints";
 import { CreateScopeDrawer } from "./CreateScopeDrawer";
 
 const KEY_LOCATION_OPTIONS: { value: APIKeyLocation; label: string }[] = [
@@ -340,9 +340,9 @@ export function MCPProxySecurityTab({
       const savedType = resolveAuthenticationType(config);
       if (savedType && nextType !== savedType) {
         addConfirmation({
-          title: "Switch authentication method?",
-          description: `This proxy is currently secured with ${getAuthenticationTypeLabel(savedType)}. Switching to ${getAuthenticationTypeLabel(nextType)} will break any agent already configured to use it, until their tool configuration is updated to match.`,
-          confirmButtonText: "Switch Method",
+          title: t("Switch authentication method?"),
+          description: t("This proxy is currently secured with {value1}. Switching to {value2} will break any agent already configured to use it, until their tool configuration is updated to match.", { value1: t(getAuthenticationTypeLabel(savedType)), value2: t(getAuthenticationTypeLabel(nextType)) }),
+          confirmButtonText: t("Switch Method"),
           confirmButtonColor: "error",
           onConfirm: () => setAuthenticationType(nextType),
         });
@@ -377,7 +377,7 @@ export function MCPProxySecurityTab({
     if (!config) return;
 
     if (authenticationType === "apiKey" && keyValue.trim().length === 0) {
-      const message = "API Key is required when using API Key authentication";
+      const message = t("API Key is required when using API Key authentication");
       setFieldErrors({ keyValue: message });
       setStatus({ message, severity: "error" });
       return;
@@ -440,12 +440,12 @@ export function MCPProxySecurityTab({
       }
 
       setStatus({
-        message: "Updated security settings.",
+        message: t("Updated security settings."),
         severity: "success",
       });
     } catch {
       setStatus({
-        message: "Failed to update security.",
+        message: t("Failed to update security."),
         severity: "error",
       });
     } finally {
@@ -470,9 +470,9 @@ export function MCPProxySecurityTab({
     (scope: MCPProxyScopeResponse) => {
       if (!orgName || !proxyId) return;
       addConfirmation({
-        title: "Delete Scope",
-        description: `Are you sure you want to delete "${scope.action}"? Any tool it's currently assigned to will lose that requirement, and any role granted it will lose access through it. This action cannot be undone.`,
-        confirmButtonText: "Delete",
+        title: t("Delete Scope"),
+        description: t("Are you sure you want to delete \"{value1}\"? Any tool it's currently assigned to will lose that requirement, and any role granted it will lose access through it. This action cannot be undone.", { value1: scope.action }),
+        confirmButtonText: t("Delete"),
         confirmButtonColor: "error",
         onConfirm: async () => {
           await deleteMCPProxyScope.mutateAsync({
@@ -504,7 +504,7 @@ export function MCPProxySecurityTab({
   if (isLoading) {
     return (
       <Stack spacing={2}>
-        <Typography variant="h6">Authentication</Typography>
+        <Typography variant="h6">{t("Authentication")}</Typography>
         <Stack spacing={2}>
           {[1, 2, 3].map((i) => (
             <Stack key={i} spacing={0.5}>
@@ -523,12 +523,12 @@ export function MCPProxySecurityTab({
 
   return (
     <Stack spacing={2}>
-      <Typography variant="h6">Authentication</Typography>
+      <Typography variant="h6">{t("Authentication")}</Typography>
 
       <Grid container spacing={3}>
         <Grid size={{ xs: 12, md: 5 }}>
           <FormControl fullWidth disabled={isDisabled}>
-            <FormLabel>Method</FormLabel>
+            <FormLabel>{t("Method")}</FormLabel>
             <Select
               size="small"
               displayEmpty
@@ -539,7 +539,7 @@ export function MCPProxySecurityTab({
             >
               {AUTHENTICATION_TYPE_OPTIONS.map((type) => (
                 <MenuItem key={type || "none"} value={type}>
-                  {getAuthenticationTypeLabel(type)}
+                  {t(getAuthenticationTypeLabel(type))}
                 </MenuItem>
               ))}
             </Select>
@@ -550,11 +550,9 @@ export function MCPProxySecurityTab({
       {authenticationType === "identity" && (
         <Stack spacing={2}>
           <Stack spacing={0.5}>
-            <Typography variant="h6">Authorization</Typography>
+            <Typography variant="h6">{t("Authorization")}</Typography>
             <Typography variant="body2" color="text.secondary">
-              Restrict access to individual tools by assigning catalog
-              scopes. Callers need a token that includes every scope
-              required by a tool to invoke it.
+              {t("Restrict access to individual tools by assigning catalog scopes. Callers need a token that includes every scope required by a tool to invoke it.")}
             </Typography>
           </Stack>
 
@@ -565,7 +563,7 @@ export function MCPProxySecurityTab({
               startIcon={<Plus size={16} />}
               onClick={() => setCreateScopeDrawerOpen(true)}
             >
-              Create Scope
+              {t("Create Scope")}
             </Button>
           </Stack>
 
@@ -574,8 +572,8 @@ export function MCPProxySecurityTab({
             onChange={(_e, value) => setAuthorizationTab(value)}
             sx={{ borderBottom: 1, borderColor: "divider" }}
           >
-            <Tab label="Tools" value="tools" />
-            <Tab label="Scopes" value="scopes" />
+            <Tab label={t("Tools")} value="tools" />
+            <Tab label={t("Scopes")} value="scopes" />
           </Tabs>
 
           {authorizationTab === "tools" &&
@@ -583,8 +581,8 @@ export function MCPProxySecurityTab({
               <ListingTable.Container>
                 <ListingTable.EmptyState
                   illustration={<ShieldX size={64} />}
-                  title="No Tools Available"
-                  description="This MCP Server has no tools to bind scopes to. Scopes can still be created and granted to roles."
+                  title={t("No Tools Available")}
+                  description={t("This MCP Server has no tools to bind scopes to. Scopes can still be created and granted to roles.")}
                 />
               </ListingTable.Container>
             ) : (
@@ -592,8 +590,8 @@ export function MCPProxySecurityTab({
                 <ListingTable density="compact">
                   <ListingTable.Head>
                     <ListingTable.Row>
-                      <ListingTable.Cell width="30%">Tool</ListingTable.Cell>
-                      <ListingTable.Cell>Scopes</ListingTable.Cell>
+                      <ListingTable.Cell width="30%">{t("Tool")}</ListingTable.Cell>
+                      <ListingTable.Cell>{t("Scopes")}</ListingTable.Cell>
                     </ListingTable.Row>
                   </ListingTable.Head>
                   <ListingTable.Body>
@@ -610,7 +608,7 @@ export function MCPProxySecurityTab({
                               {row.tool}
                             </Typography>
                             {blockedToolIds.has(row.tool) && (
-                              <Tooltip title="Blocked by Manage Tools">
+                              <Tooltip title={t("Blocked by Manage Tools")}>
                                 <Stack color="warning.main" direction="row" alignItems="center">
                                   <ShieldX size={14} />
                                 </Stack>
@@ -642,9 +640,9 @@ export function MCPProxySecurityTab({
                               ))
                             }
                             renderInput={(params) => (
-                              <TextField {...params} placeholder="Assign scopes..." />
+                              <TextField {...params} placeholder={t("Assign scopes...")} />
                             )}
-                            noOptionsText="No scopes in the catalog"
+                            noOptionsText={t("No scopes in the catalog")}
                             sx={{ minWidth: 280 }}
                           />
                         </ListingTable.Cell>
@@ -660,8 +658,8 @@ export function MCPProxySecurityTab({
               <ListingTable.Container>
                 <ListingTable.EmptyState
                   illustration={<ShieldX size={64} />}
-                  title="No scopes yet"
-                  description='Click "Create Scope" to add one.'
+                  title={t("No scopes yet")}
+                  description={t("Click \"Create Scope\" to add one.")}
                 />
               </ListingTable.Container>
             ) : (
@@ -669,8 +667,8 @@ export function MCPProxySecurityTab({
                 <ListingTable density="compact">
                   <ListingTable.Head>
                     <ListingTable.Row>
-                      <ListingTable.Cell width="30%">Name</ListingTable.Cell>
-                      <ListingTable.Cell>Description</ListingTable.Cell>
+                      <ListingTable.Cell width="30%">{t("Name")}</ListingTable.Cell>
+                      <ListingTable.Cell>{t("Description")}</ListingTable.Cell>
                       <ListingTable.Cell align="center" width="60px" />
                     </ListingTable.Row>
                   </ListingTable.Head>
@@ -684,7 +682,7 @@ export function MCPProxySecurityTab({
                         </ListingTable.Cell>
                         <ListingTable.Cell>{scope.description || "-"}</ListingTable.Cell>
                         <ListingTable.Cell align="center">
-                          <Tooltip title="Delete scope">
+                          <Tooltip title={t("Delete scope")}>
                             <IconButton
                               size="small"
                               color="error"
@@ -707,7 +705,7 @@ export function MCPProxySecurityTab({
         <Grid container spacing={3}>
           <Grid size={{ xs: 12, md: 5 }}>
             <FormControl fullWidth disabled={isDisabled}>
-              <FormLabel>Key Location</FormLabel>
+              <FormLabel>{t("Key Location")}</FormLabel>
               <Select
                 size="small"
                 value={keyIn}
@@ -728,7 +726,7 @@ export function MCPProxySecurityTab({
               error={!!fieldErrors.keyValue}
             >
               <FormLabel>
-                {keyIn === "query" ? "Query Param Key" : "Header Key"}
+                {keyIn === "query" ? t("Query Param Key") : t("Header Key")}
               </FormLabel>
               <TextField
                 size="small"
@@ -771,14 +769,14 @@ export function MCPProxySecurityTab({
             onClick={handleDiscard}
             disabled={!isDirty || saveInProgress}
           >
-            Discard
+            {t("Discard")}
           </Button>
           <Button
             variant="contained"
             onClick={() => void handleSave()}
             disabled={saveInProgress || !isDirty}
           >
-            {saveInProgress ? "Saving..." : "Save"}
+            {saveInProgress ? t("Saving...") : t("Save")}
           </Button>
         </Stack>
       </Stack>

@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import {
@@ -79,7 +80,7 @@ export const GitSecretSelector = ({
 
   return (
     <>
-      <Form.ElementWrapper label="Git Secret (Optional)" name="gitSecretRef">
+      <Form.ElementWrapper label={t("Git Secret (Optional)")} name="gitSecretRef">
         <FormControl fullWidth error={!!errors.gitSecretRef}>
           <Select
             id="gitSecretRef"
@@ -94,7 +95,7 @@ export const GitSecretSelector = ({
             }
           >
             <MenuItem value="">
-              <em>Public Repo (None)</em>
+              <em>{t("Public Repo (None)")}</em>
             </MenuItem>
             {secrets.map((secret) => (
               <MenuItem key={secret.name} value={secret.name}>
@@ -109,7 +110,7 @@ export const GitSecretSelector = ({
                   startIcon={<Add size={16} />}
                   sx={{ textTransform: 'none', p: 0 }}
                 >
-                  Create new git secret
+                  {t("Create new git secret")}
                 </Button>
               </Stack>
             </MenuItem>
@@ -118,7 +119,7 @@ export const GitSecretSelector = ({
             <FormHelperText error>{errors.gitSecretRef}</FormHelperText>
           ) : (
             <FormHelperText>
-              Select a git secret for private repository authentication
+              {t("Select a git secret for private repository authentication")}
             </FormHelperText>
           )}
         </FormControl>

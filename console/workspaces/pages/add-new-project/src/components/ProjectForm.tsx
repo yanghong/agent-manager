@@ -31,7 +31,7 @@ import { debounce } from "lodash";
 import { useGenerateResourceName, useListDeploymentPipelines, useListEnvironments } from "@agent-management-platform/api-client";
 import { MarkdownEditor } from "@agent-management-platform/shared-component";
 import { AddProjectFormValues } from "../form/schema";
-import type { DeploymentPipelineResponse } from "@agent-management-platform/types";
+import { t, type DeploymentPipelineResponse } from "@agent-management-platform/types";
 
 function pipelineChainLabel(
   pipeline: DeploymentPipelineResponse,
@@ -197,20 +197,20 @@ export const ProjectForm = ({
   return (
     <Form.Stack spacing={3}>
       <Form.Section>
-        <Form.Subheader>Project Details</Form.Subheader>
+        <Form.Subheader>{t("Project Details")}</Form.Subheader>
         <Form.Stack spacing={2}>
-          <Form.ElementWrapper label="Name" name="displayName">
+          <Form.ElementWrapper label={t("Name")} name="displayName">
             <TextField
               id="displayName"
               value={formData.displayName}
               onChange={(e) => handleFieldChange("displayName", e.target.value)}
-              placeholder="e.g., Customer Support Platform"
+              placeholder={t("e.g., Customer Support Platform")}
               error={!!errors.displayName}
               helperText={
                 isGeneratingName ? (
                   <Stack direction="row" alignItems="center" gap={1}>
                     <CircularProgress size={12} />
-                    <Typography variant="caption">Validating name...</Typography>
+                    <Typography variant="caption">{t("Validating name...")}</Typography>
                   </Stack>
                 ) : (
                   errors.displayName
@@ -221,21 +221,21 @@ export const ProjectForm = ({
           </Form.ElementWrapper>
 
           <Form.ElementWrapper
-            label="Description (optional)"
+            label={t("Description (optional)")}
             name="description"
           >
             <MarkdownEditor
               id="description"
               value={formData.description || ""}
               onChange={(value) => handleFieldChange("description", value)}
-              placeholder="Short description of this project. Markdown is supported."
+              placeholder={t("Short description of this project. Markdown is supported.")}
               error={!!errors.description}
               helperText={errors.description}
             />
           </Form.ElementWrapper>
 
           <Form.ElementWrapper
-            label="Deployment Pipeline"
+            label={t("Deployment Pipeline")}
             name="deploymentPipeline"
           >
             <Select
@@ -263,13 +263,13 @@ export const ProjectForm = ({
                 <MenuItem value="" disabled>
                   <Stack direction="row" alignItems="center" gap={1}>
                     <CircularProgress size={12} />
-                    <Typography variant="caption">Loading pipelines...</Typography>
+                    <Typography variant="caption">{t("Loading pipelines...")}</Typography>
                   </Stack>
                 </MenuItem>
               )}
               {!isPipelinesLoading && pipelines.length === 0 && (
                 <MenuItem value="" disabled>
-                  No deployment pipelines available
+                  {t("No deployment pipelines available")}
                 </MenuItem>
               )}
               {pipelines.map((p) => (

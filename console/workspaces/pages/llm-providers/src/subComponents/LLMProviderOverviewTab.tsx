@@ -57,9 +57,10 @@ import {
   Download,
   Save,
 } from "@wso2/oxygen-ui-icons-react";
-import type {
-  LLMProviderResponse,
-  UpdateLLMProviderRequest,
+import {
+  t,
+  type LLMProviderResponse,
+  type UpdateLLMProviderRequest,
 } from "@agent-management-platform/types";
 import { parseOpenApiSpec } from "../utils/openapiResources";
 
@@ -124,7 +125,7 @@ export function LLMProviderOverviewTab({
       await onUpdate({ openapi: openapiValue.trim() || undefined });
     } catch (err) {
       setSaveError(
-        err instanceof Error ? err.message : "Failed to save OpenAPI spec",
+        err instanceof Error ? err.message : t("Failed to save OpenAPI spec"),
       );
     }
   }, [openapiValue, onUpdate]);
@@ -258,14 +259,14 @@ export function LLMProviderOverviewTab({
           setApiKeyError(
             rotateErr instanceof Error
               ? rotateErr.message
-              : "Failed to rotate API key",
+              : t("Failed to rotate API key"),
           );
         }
       } else {
         setApiKeyError(
           createErr instanceof Error
             ? createErr.message
-            : "Failed to generate API key",
+            : t("Failed to generate API key"),
         );
       }
     }
@@ -289,7 +290,10 @@ export function LLMProviderOverviewTab({
       const res = await fetch(urlToFetch);
       if (!res.ok) {
         throw new Error(
-          `Failed to download spec: ${res.status} ${res.statusText}`,
+          t("Failed to download spec: {status} {message}", {
+            status: res.status,
+            message: res.statusText,
+          }),
         );
       }
       const text = await res.text();
@@ -305,7 +309,7 @@ export function LLMProviderOverviewTab({
       URL.revokeObjectURL(url);
     } catch (err) {
       setDownloadError(
-        err instanceof Error ? err.message : "Failed to download spec.",
+        err instanceof Error ? err.message : t("Failed to download spec."),
       );
     } finally {
       setIsDownloading(false);
@@ -349,7 +353,7 @@ export function LLMProviderOverviewTab({
       <Alert severity="error" sx={{ width: "100%" }}>
         {providerError instanceof Error
           ? providerError.message
-          : "Failed to load provider."}
+          : t("Failed to load provider.")}
       </Alert>
     );
   }
@@ -370,7 +374,7 @@ export function LLMProviderOverviewTab({
                   color="text.secondary"
                   sx={{ fontWeight: 500 }}
                 >
-                  Context
+                  {t("Context")}
                 </Typography>
                 <Typography
                   variant="body2"
@@ -395,7 +399,7 @@ export function LLMProviderOverviewTab({
                   color="text.secondary"
                   sx={{ fontWeight: 500 }}
                 >
-                  Upstream URL
+                  {t("Upstream URL")}
                 </Typography>
                 <Typography
                   variant="body2"
@@ -421,7 +425,7 @@ export function LLMProviderOverviewTab({
                   color="text.secondary"
                   sx={{ fontWeight: 500 }}
                 >
-                  Auth Type
+                  {t("Auth Type")}
                 </Typography>
                 <Typography variant="body2">
                   {providerData.upstream.main.auth.type}
@@ -439,7 +443,7 @@ export function LLMProviderOverviewTab({
                   color="text.secondary"
                   sx={{ fontWeight: 500 }}
                 >
-                  Access Control
+                  {t("Access Control")}
                 </Typography>
                 <Chip
                   label={providerData.accessControl.mode}
@@ -462,10 +466,10 @@ export function LLMProviderOverviewTab({
                 color="text.secondary"
                 sx={{ fontWeight: 500 }}
               >
-                In Catalog
+                {t("In Catalog")}
               </Typography>
               <Chip
-                label={providerData.inCatalog ? "Yes" : "No"}
+                label={providerData.inCatalog ? t("Yes") : t("No")}
                 size="small"
                 color={providerData.inCatalog ? "success" : "default"}
                 variant="outlined"
@@ -482,7 +486,7 @@ export function LLMProviderOverviewTab({
                 color="text.secondary"
                 sx={{ fontWeight: 500 }}
               >
-                Deployment
+                {t("Deployment")}
               </Typography>
               {/* Until the gateway list arrives, every deployed UUID would
                   wrongly render as "Unmapped". */}
@@ -503,7 +507,7 @@ export function LLMProviderOverviewTab({
                   {deployedPlacement.unmappedGatewayUuids.map((uuid) => (
                     <Chip
                       key={uuid}
-                      label="Unmapped"
+                      label={t("Unmapped")}
                       size="small"
                       variant="outlined"
                     />
@@ -513,7 +517,7 @@ export function LLMProviderOverviewTab({
               {(providerData.gateways ?? []).length === 0 && (
                 <>
                   <Typography variant="body2" color="text.secondary">
-                    Not deployed
+                    {t("Not deployed")}
                   </Typography>
                   {onGoToDeploymentTab && (
                     <Link
@@ -522,7 +526,7 @@ export function LLMProviderOverviewTab({
                       onClick={onGoToDeploymentTab}
                       sx={{ width: "fit-content" }}
                     >
-                      Deploy to a gateway
+                      {t("Deploy to a gateway")}
                     </Link>
                   )}
                 </>
@@ -540,7 +544,7 @@ export function LLMProviderOverviewTab({
           apiKeyError={apiKeyError}
           generatedApiKey={generatedApiKey}
           onClearApiKeyError={() => setApiKeyError(null)}
-          emptyMessage="No invoke URLs available. Deploy this provider to an AI gateway to see invoke URLs and generate API keys."
+          emptyMessage={t("No invoke URLs available. Deploy this provider to an AI gateway to see invoke URLs and generate API keys.")}
         />
       )}
       <Divider />
@@ -551,11 +555,10 @@ export function LLMProviderOverviewTab({
           color="text.secondary"
           sx={{ fontWeight: 600 }}
         >
-          OpenAPI Resources
+          {t("OpenAPI Resources")}
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          Enter a URL and Click Save to
-          persist changes to the provider.
+          {t("Enter a URL and Click Save to persist changes to the provider.")}
         </Typography>
         <Stack direction="row" spacing={1} alignItems="flex-start">
           <TextField
@@ -589,7 +592,7 @@ export function LLMProviderOverviewTab({
                 !providerId
               }
             >
-              {isUpdating ? "Saving..." : "Save"}
+              {isUpdating ? t("Saving...") : t("Save")}
             </Button>
             <Button
               variant="outlined"
@@ -600,7 +603,7 @@ export function LLMProviderOverviewTab({
                 isDownloading || !openapiValue.trim().startsWith("http")
               }
             >
-              {isDownloading ? "Downloading..." : "Download"}
+              {isDownloading ? t("Downloading...") : t("Download")}
             </Button>
           </Stack>
         </Stack>
@@ -619,7 +622,7 @@ export function LLMProviderOverviewTab({
             <Accordion disableGutters>
               <AccordionSummary expandIcon={<ChevronDown size={18} />}>
                 <Typography variant="subtitle2" color="text.secondary">
-                  API Preview
+                  {t("API Preview")}
                 </Typography>
               </AccordionSummary>
               <AccordionDetails>
@@ -648,7 +651,7 @@ export function LLMProviderOverviewTab({
           </Stack>
         ) : (
           <Alert severity="info">
-            Enter a URL or paste an OpenAPI spec above to preview it here.
+            {t("Enter a URL or paste an OpenAPI spec above to preview it here.")}
           </Alert>
         )}
       </Stack>

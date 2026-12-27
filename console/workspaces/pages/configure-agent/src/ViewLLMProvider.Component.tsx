@@ -52,7 +52,7 @@ import {
 } from "@wso2/oxygen-ui";
 import { AlertTriangle, BookOpen, Edit, Plus } from "@wso2/oxygen-ui-icons-react";
 import { generatePath, useLocation, useNavigate, useParams } from "react-router-dom";
-import { absoluteRouteMap, type CatalogLLMProviderEntry } from "@agent-management-platform/types";
+import { t, absoluteRouteMap, type CatalogLLMProviderEntry } from "@agent-management-platform/types";
 import {
   useGetAgent,
   useGetAgentModelConfig,
@@ -72,15 +72,15 @@ const DURATION_PATTERN = /^\d+(ms|s|m|h)$/;
 
 function validateResilienceDuration(value: string): string | null {
   if (value.trim() === "" || DURATION_PATTERN.test(value.trim())) return null;
-  return "Enter a duration like 5s, 500ms, or 1m";
+  return t("Enter a duration like 5s, 500ms, or 1m");
 }
 
 function generateDisplayName(key: string): string {
   switch (key) {
     case "apikey":
-      return "API Key for authenticating with the LLM provider";
+      return t("API Key for authenticating with the LLM provider");
     case "url":
-      return "Base URL of the LLM provider";
+      return t("Base URL of the LLM provider");
     default:
       return key.replace(/([A-Z])/g, " $1").replace(/^./, (str) => str.toUpperCase()); // Add space before capital letters and capitalize the first letter
 
@@ -297,9 +297,9 @@ export const ViewLLMProviderComponent: React.FC = () => {
 
   const templateMap = useMemo(() => {
     const map = new Map<string, { displayName: string; logoUrl?: string }>();
-    for (const t of templatesData?.templates ?? []) {
-      map.set(t.name, { displayName: t.name, logoUrl: t.metadata?.logoUrl });
-      map.set(t.id, { displayName: t.name, logoUrl: t.metadata?.logoUrl });
+    for (const template of templatesData?.templates ?? []) {
+      map.set(template.name, { displayName: template.name, logoUrl: template.metadata?.logoUrl });
+      map.set(template.id, { displayName: template.name, logoUrl: template.metadata?.logoUrl });
     }
     return map;
   }, [templatesData]);
@@ -395,7 +395,7 @@ export const ViewLLMProviderComponent: React.FC = () => {
     if (!catalogProvider?.template || !templatesData?.templates)
       return undefined;
     const tpl = templatesData.templates.find(
-      (t) => t.id === catalogProvider.template,
+      (template) => template.id === catalogProvider.template,
     );
     return tpl?.metadata?.logoUrl;
   }, [catalogProvider, templatesData]);
@@ -404,7 +404,7 @@ export const ViewLLMProviderComponent: React.FC = () => {
     if (!catalogProvider?.template || !templatesData?.templates)
       return undefined;
     const tpl = templatesData.templates.find(
-      (t) => t.id === catalogProvider.template,
+      (template) => template.id === catalogProvider.template,
     );
     return tpl?.name;
   }, [catalogProvider, templatesData]);
@@ -708,10 +708,10 @@ export const ViewLLMProviderComponent: React.FC = () => {
   if (isLoading) {
     return (
       <PageLayout
-        title="LLM Configuration"
+        title={t("LLM Configuration")}
         backHref={backHref}
         disableIcon
-        backLabel="Back to Configure"
+        backLabel={t("Back to Configure")}
       >
         <Stack spacing={2}>
           <Skeleton variant="rounded" height={56} />
@@ -725,13 +725,13 @@ export const ViewLLMProviderComponent: React.FC = () => {
   if (isEnvironmentsError) {
     return (
       <PageLayout
-        title="LLM Configuration"
+        title={t("LLM Configuration")}
         backHref={backHref}
         disableIcon
-        backLabel="Back to Configure"
+        backLabel={t("Back to Configure")}
       >
         <Alert severity="error" icon={<AlertTriangle size={18} />}>
-          Failed to load the project&apos;s deployment pipeline environments. Please try again.
+          {t("Failed to load the project's deployment pipeline environments. Please try again.")}
         </Alert>
       </PageLayout>
     );
@@ -740,13 +740,13 @@ export const ViewLLMProviderComponent: React.FC = () => {
   if (isConfigError || !config) {
     return (
       <PageLayout
-        title="LLM Configuration"
+        title={t("LLM Configuration")}
         backHref={backHref}
         disableIcon
-        backLabel="Back to Configure"
+        backLabel={t("Back to Configure")}
       >
         <Alert severity="error" icon={<AlertTriangle size={18} />}>
-          Configuration not found or failed to load.
+          {t("Configuration not found or failed to load.")}
         </Alert>
       </PageLayout>
     );
@@ -775,10 +775,9 @@ export const ViewLLMProviderComponent: React.FC = () => {
       <Divider sx={{ my: 2 }} />
       <Stack spacing={2}>
         <Stack spacing={0.5}>
-          <Typography variant="subtitle1" fontWeight={600}>Integration Guide</Typography>
+          <Typography variant="subtitle1" fontWeight={600}>{t("Integration Guide")}</Typography>
           <Typography variant="body2" color="text.secondary">
-            Copy the snippet below into your agent code. The environment variables will be
-            injected automatically at runtime — do not hardcode their values.
+            {t("Copy the snippet below into your agent code. The environment variables will be injected automatically at runtime — do not hardcode their values.")}
           </Typography>
         </Stack>
         <ToggleButtonGroup
@@ -789,7 +788,7 @@ export const ViewLLMProviderComponent: React.FC = () => {
           onChange={(_, v: number | null) => { if (v !== null) setSnippetTab(v); }}
         >
           <ToggleButton value={0} sx={{ textTransform: "none" }}>Python</ToggleButton>
-          <ToggleButton value={1} sx={{ textTransform: "none" }}>Copilot Prompt</ToggleButton>
+          <ToggleButton value={1} sx={{ textTransform: "none" }}>{t("Copilot Prompt")}</ToggleButton>
         </ToggleButtonGroup>
 
         {snippetTab === 0 && (
@@ -856,7 +855,7 @@ export const ViewLLMProviderComponent: React.FC = () => {
       >
         <DrawerHeader
           icon={<BookOpen size={24} />}
-          title="Connect to LLM Provider"
+          title={t("Connect to LLM Provider")}
           onClose={() => setPanelOpen(false)}
         />
         <DrawerContent>
@@ -875,12 +874,10 @@ export const ViewLLMProviderComponent: React.FC = () => {
                 {!authEntry && (
                   <Alert severity="info">
                     <Typography variant="body2">
-                      The credentials for this provider were issued during initial setup. To route
-                      your agent&apos;s traffic through the governance layer, configure your client
-                      with the provided endpoint and API key.
+                      {t("The credentials for this provider were issued during initial setup. To route your agent's traffic through the governance layer, configure your client with the provided endpoint and API key.")}
                     </Typography>
                     <Typography variant="body2" sx={{ mt: 1, fontWeight: 600 }}>
-                      Security Reminder: Credentials are only displayed once at creation time.
+                      {t("Security Reminder: Credentials are only displayed once at creation time.")}
                     </Typography>
                   </Alert>
                 )}
@@ -888,61 +885,60 @@ export const ViewLLMProviderComponent: React.FC = () => {
                   <>
                     <Alert severity="info">
                       <Typography variant="body2">
-                        To route your agent&apos;s LLM traffic through the governance layer,
-                        configure your client with the credentials below.
+                        {t("To route your agent's LLM traffic through the governance layer, configure your client with the credentials below.")}
                       </Typography>
                     </Alert>
                     <Alert severity="warning">
                       <Typography variant="body2" fontWeight={600}>
-                        Make sure to copy your API key now — you will not be able to see it again.
+                        {t("Make sure to copy your API key now — you will not be able to see it again.")}
                       </Typography>
                     </Alert>
                   </>
                 )}
                 {Boolean(providerConfig.url) && (
                   <TextInput
-                    label="Endpoint URL"
+                    label={t("Endpoint URL")}
                     value={providerConfig.url ?? ""}
                     copyable
-                    copyTooltipText="Copy Endpoint URL"
+                    copyTooltipText={t("Copy Endpoint URL")}
                     slotProps={{ input: { readOnly: true } }}
                     size="small"
                   />
                 )}
                 {authEntry && (
                   <TextInput
-                    label="Header Name"
+                    label={t("Header Name")}
                     value={authEntry.name}
                     copyable
-                    copyTooltipText="Copy Header Name"
+                    copyTooltipText={t("Copy Header Name")}
                     slotProps={{ input: { readOnly: true } }}
                     size="small"
                   />
                 )}
                 {authEntry?.value && (
                   <TextInput
-                    label="API Key"
+                    label={t("API Key")}
                     type="password"
                     value={authEntry.value}
                     copyable
-                    copyTooltipText="Copy API Key"
+                    copyTooltipText={t("Copy API Key")}
                     slotProps={{ input: { readOnly: true } }}
                     size="small"
                   />
                 )}
                 {apiKeyValue && (
                   <TextInput
-                    label="API Key"
+                    label={t("API Key")}
                     type="password"
                     value={apiKeyValue}
                     copyable
-                    copyTooltipText="Copy API Key"
+                    copyTooltipText={t("Copy API Key")}
                     slotProps={{ input: { readOnly: true } }}
                     size="small"
                   />
                 )}
                 <Box>
-                  <FormLabel sx={{ display: "block", mb: 0.5 }}>Example cURL</FormLabel>
+                  <FormLabel sx={{ display: "block", mb: 0.5 }}>{t("Example cURL")}</FormLabel>
                   <CodeBlock code={curlCode} language="bash" fieldId="curl" />
                 </Box>
               </Stack>
@@ -961,7 +957,7 @@ export const ViewLLMProviderComponent: React.FC = () => {
         hasInvalidNames={hasEmptyEnvVarName}
         error={updateConfig.isError ? updateConfig.error : undefined}
         description={
-          "These variable names are injected into the agent at runtime with environment-specific values. Rename them here if your code already uses different names, then save."
+          t("These variable names are injected into the agent at runtime with environment-specific values. Rename them here if your code already uses different names, then save.")
         }
         rows={envVarReferenceRows}
         onNameChange={(key, value) =>
@@ -981,7 +977,7 @@ export const ViewLLMProviderComponent: React.FC = () => {
       title={pageTitle}
       backHref={backHref}
       disableIcon
-      backLabel="Back to Configure"
+      backLabel={t("Back to Configure")}
       actions={
         showPanel ? (
           <Button
@@ -990,7 +986,7 @@ export const ViewLLMProviderComponent: React.FC = () => {
             startIcon={<BookOpen size={16} />}
             onClick={() => setPanelOpen(true)}
           >
-            {isExternal ? "Connect to LLM Provider" : "Environment Variables & Integration Guide"}
+            {isExternal ? t("Connect to LLM Provider") : t("Environment Variables & Integration Guide")}
           </Button>
         ) : undefined
       }
@@ -1004,20 +1000,18 @@ export const ViewLLMProviderComponent: React.FC = () => {
           >
             {updateConfig.error instanceof Error
               ? updateConfig.error.message
-              : "Failed to update configuration. Please try again."}
+              : t("Failed to update configuration. Please try again.")}
           </Alert>
         )}
 
         <Form.Section>
-          <Form.Subheader>Service Provider</Form.Subheader>
+          <Form.Subheader>{t("Service Provider")}</Form.Subheader>
           <Stack spacing={3}>
 
             {environments.length > 1 && (
               <>
                 <Typography variant="body2" color="text.secondary">
-                  Each environment uses a separate catalog provider. 
-                  The same variable names are injected in all environments with 
-                  environment-specific values.
+                  {t("Each environment uses a separate catalog provider. The same variable names are injected in all environments with environment-specific values.")}
                 </Typography>
                 <Tabs
                   value={selectedEnvIndex}
@@ -1047,7 +1041,7 @@ export const ViewLLMProviderComponent: React.FC = () => {
                   (e) => e.handle === providerConfig?.providerName,
                 )?.uuid : undefined)
               }
-              subtitle="Choose the catalog provider for this agent."
+              subtitle={t("Choose the catalog provider for this agent.")}
               onSelect={(uuid) => {
                 if (!selectedEnvName) return;
                 setPendingProviderByEnv((prev) => ({
@@ -1072,8 +1066,8 @@ export const ViewLLMProviderComponent: React.FC = () => {
               if (!providerConfig && !pendingUuid) {
                 return (
                   <EmptyConfigCard
-                    message="No provider is configured for this environment yet."
-                    actionLabel="Select Provider"
+                    message={t("No provider is configured for this environment yet.")}
+                    actionLabel={t("Select Provider")}
                     actionIcon={<Plus size={16} />}
                     onAction={() => setProviderDrawerOpen(true)}
                   />
@@ -1098,13 +1092,13 @@ export const ViewLLMProviderComponent: React.FC = () => {
               return (
                 <Card variant="outlined">
                   <CardContent sx={{ position: "relative" }}>
-                    <Tooltip title="Change provider" placement="top" arrow>
+                    <Tooltip title={t("Change provider")} placement="top" arrow>
                       <IconButton
                         size="small"
                         color="primary"
                         sx={{ position: "absolute", top: 8, right: 8 }}
                         onClick={() => setProviderDrawerOpen(true)}
-                        aria-label="Change provider"
+                        aria-label={t("Change provider")}
                       >
                         <Edit size={16} />
                       </IconButton>
@@ -1136,20 +1130,20 @@ export const ViewLLMProviderComponent: React.FC = () => {
 
             <PolicyListSection
               providerId={selectedProviderUuid}
-              title="Guardrails"
-              description="Add safety policies to enforce consistent protections."
-              addButtonLabel="Add Guardrail"
-              drawerAddTitle="Add Guardrail"
-              drawerEditTitle="Edit Guardrail"
-              drawerAddSubtitle="Choose a guardrail to configure advanced options."
-              drawerEditSubtitle="Update the guardrail configuration."
+              title={t("Guardrails")}
+              description={t("Add safety policies to enforce consistent protections.")}
+              addButtonLabel={t("Add Guardrail")}
+              drawerAddTitle={t("Add Guardrail")}
+              drawerEditTitle={t("Edit Guardrail")}
+              drawerAddSubtitle={t("Choose a guardrail to configure advanced options.")}
+              drawerEditSubtitle={t("Update the guardrail configuration.")}
               policyNoun="guardrail"
-              loadingLabel="Loading guardrails..."
-              searchPlaceholder="Search guardrails..."
-              catalogErrorLabel="Failed to load guardrails."
-              emptySearchTitle="No guardrails match your search"
-              emptyCatalogTitle="No guardrails available"
-              emptyCatalogDescription="No guardrail policies are available in the catalog."
+              loadingLabel={t("Loading guardrails...")}
+              searchPlaceholder={t("Search guardrails...")}
+              catalogErrorLabel={t("Failed to load guardrails.")}
+              emptySearchTitle={t("No guardrails match your search")}
+              emptyCatalogTitle={t("No guardrails available")}
+              emptyCatalogDescription={t("No guardrail policies are available in the catalog.")}
               policies={guardrails}
               onAdd={handleAddGuardrail}
               onEdit={handleEditGuardrail}
@@ -1158,10 +1152,10 @@ export const ViewLLMProviderComponent: React.FC = () => {
 
             <Box>
               <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
-                Provider Guardrails
+                {t("Provider Guardrails")}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-                Configured on the LLM provider itself, applied in addition to the guardrails above.
+                {t("Configured on the LLM provider itself, applied in addition to the guardrails above.")}
               </Typography>
               {orgGuardrails.length > 0 ? (
                 <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
@@ -1171,7 +1165,7 @@ export const ViewLLMProviderComponent: React.FC = () => {
                 </Stack>
               ) : (
                 <Typography variant="body2" color="text.secondary">
-                  No org-level guardrails configured.
+                  {t("No org-level guardrails configured.")}
                 </Typography>
               )}
             </Box>
@@ -1199,7 +1193,7 @@ export const ViewLLMProviderComponent: React.FC = () => {
                     navigate(backHref);
                   }}
                 >
-                  Cancel
+                  {t("Cancel")}
                 </Button>
                 <Button
                   variant="contained"
@@ -1207,7 +1201,7 @@ export const ViewLLMProviderComponent: React.FC = () => {
                   onClick={handleSave}
                   disabled={updateConfig.isPending || hasEmptyEnvVarName}
                 >
-                  {updateConfig.isPending ? "Saving…" : "Save"}
+                  {updateConfig.isPending ? t("Saving…") : t("Save")}
                 </Button>
               </Stack>
             )}

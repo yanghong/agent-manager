@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { Box, Button, Stack, Typography } from '@wso2/oxygen-ui';
 import { RefreshCcw } from '@wso2/oxygen-ui-icons-react';
 import { Component, type ErrorInfo, type ReactNode } from 'react';
@@ -68,16 +69,16 @@ export class PageErrorBoundary extends Component<
         >
           <Stack spacing={2} alignItems="center" sx={{ maxWidth: 480, textAlign: 'center' }}>
             <Typography variant="h1" color="text.secondary" sx={{ fontWeight: 700, fontSize: '6rem' }}>
-              Oops!
+              {t("Oops!")}
             </Typography>
             <Typography variant="h5">
-              Something went wrong.
+              {t("Something went wrong.")}
             </Typography>
             <Typography variant="body1" color="text.secondary">
-              An unexpected error has occurred. Please try again later.
+              {t("An unexpected error has occurred. Please try again later.")}
             </Typography>
             <Button startIcon={<RefreshCcw size={16} />} variant="contained" color="primary" onClick={this.handleRetry}>
-              Retry
+              {t("Retry")}
             </Button>
           </Stack>
         </Box>

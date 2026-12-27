@@ -18,6 +18,7 @@
 
 import { Chip, Stack, Tab, Tabs, Typography } from "@wso2/oxygen-ui";
 import {
+  t,
   Span,
   LLMData,
   AgentData,
@@ -167,11 +168,11 @@ export function SpanDetailsPanel({ span, evaluatorScores }: SpanDetailsPanelProp
           value={selectedTab}
           onChange={(_event, newValue) => setSelectedTab(newValue)}
         >
-          <Tab label="Overview" value="overview" disabled={!hasOverview} />
-          {hasTools && <Tab label="Tools" value="tools" />}
-          {span?.attributes && <Tab label="Attributes" value="attributes" />}
-          {hasStatus && <Tab label="Status" value="status" />}
-          {hasScores && <Tab label="Scores" value="scores" />}
+          <Tab label={t("Overview")} value="overview" disabled={!hasOverview} />
+          {hasTools && <Tab label={t("Tools")} value="tools" />}
+          {span?.attributes && <Tab label={t("Attributes")} value="attributes" />}
+          {hasStatus && <Tab label={t("Status")} value="status" />}
+          {hasScores && <Tab label={t("Scores")} value="scores" />}
         </Tabs>
       </Stack>
       <Stack

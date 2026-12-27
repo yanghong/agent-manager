@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import React, { useState, useCallback, useEffect, useMemo } from "react";
 import { Box, Button, Stack, Typography } from "@wso2/oxygen-ui";
 import {
@@ -60,7 +61,7 @@ const TruncatedDescription: React.FC<{ text: string }> = ({ text }) => {
           sx={{ alignSelf: "flex-start", px: 0, minWidth: 0 }}
           onClick={() => setExpanded((v) => !v)}
         >
-          {expanded ? "Show less" : "Show more"}
+          {expanded ? t("Show less") : t("Show more")}
         </Button>
       )}
     </>
@@ -349,7 +350,7 @@ const PolicyParameterEditor: React.FC<PolicyParameterEditorProps> = ({
 
       <Stack direction="row" justifyContent="flex-end" spacing={1}>
         <Button variant="outlined" onClick={onCancel} disabled={disabled}>
-          Cancel
+          {t("Cancel")}
         </Button>
         <Button
           variant="contained"
@@ -358,7 +359,7 @@ const PolicyParameterEditor: React.FC<PolicyParameterEditorProps> = ({
           disabled={disabled || !levelOneValid}
           startIcon={isEditMode ? undefined : <Plus size={16} />}
         >
-          {isEditMode ? "Save" : "Add"}
+          {isEditMode ? t("Save") : t("Add")}
         </Button>
       </Stack>
     </Stack>

@@ -15,6 +15,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { type ChangeEvent, type ReactNode } from "react";
 import { Alert, Box, ListingTable, Stack, Typography } from "@wso2/oxygen-ui";
 import { TextInput } from "@agent-management-platform/views";
@@ -70,14 +71,14 @@ export function EnvironmentVariablesReference({
             <ListingTable.Head>
               <ListingTable.Row>
                 <ListingTable.Cell>
-                  Variable Name{" "}
+                  {t("Variable Name")}{" "}
                   {editable && (
                     <Typography component="span" variant="caption" color="text.secondary">
-                      (editable)
+                      {t("(editable)")}
                     </Typography>
                   )}
                 </ListingTable.Cell>
-                <ListingTable.Cell>Description</ListingTable.Cell>
+                <ListingTable.Cell>{t("Description")}</ListingTable.Cell>
               </ListingTable.Row>
             </ListingTable.Head>
             <ListingTable.Body>

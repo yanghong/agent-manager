@@ -15,6 +15,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { z } from "zod";
 
 // Zod schema for the agent-identity group/role creation flows. Mirrors
@@ -32,8 +33,8 @@ export const nameDescriptionSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(1, "Name is required")
-    .max(50, "Name must be at most 50 characters"),
+    .min(1, t('Name is required'))
+    .max(50, t('Name must be at most 50 characters')),
   description: z.string().trim().optional(),
 });
 

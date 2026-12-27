@@ -48,6 +48,7 @@ import {
   useRemoveAgentIdentityRoleAssignees,
 } from "@agent-management-platform/api-client";
 import {
+  t,
   absoluteRouteMap,
   type ThunderGroup,
   type ThunderRole,
@@ -110,9 +111,7 @@ function AssignmentTab<T extends AssignableItem>({
       </Typography>
       {catalogTotal > CATALOG_PAGE_SIZE && (
         <Alert severity="warning" sx={{ mt: 1 }}>
-          Showing the first {CATALOG_PAGE_SIZE} of {catalogTotal} in this
-          environment. The add picker below only excludes items already
-          listed here.
+          {t('Showing the first {count} of {total} in this environment. The add picker below only excludes items already listed here.', { count: CATALOG_PAGE_SIZE, total: catalogTotal })}
         </Alert>
       )}
 
@@ -121,7 +120,7 @@ function AssignmentTab<T extends AssignableItem>({
           {isLoadingCatalog ? (
             <CircularProgress size={20} />
           ) : (
-            <Form.ElementWrapper label={addLabel} name={addLabel}>
+            <Form.ElementWrapper label={t(addLabel)} name={addLabel}>
               <Autocomplete
                 options={availableItems}
                 getOptionLabel={(option) => option.name}
@@ -146,8 +145,8 @@ function AssignmentTab<T extends AssignableItem>({
           <ListingTable>
             <ListingTable.Head>
               <ListingTable.Row>
-                <ListingTable.Cell>Name</ListingTable.Cell>
-                <ListingTable.Cell>Description</ListingTable.Cell>
+                <ListingTable.Cell>{t('Name')}</ListingTable.Cell>
+                <ListingTable.Cell>{t('Description')}</ListingTable.Cell>
                 {canEdit && <ListingTable.Cell />}
               </ListingTable.Row>
             </ListingTable.Head>
@@ -324,7 +323,7 @@ export const AgentDetailPage: React.FC = () => {
       roleDelta.reset();
       groupDelta.reset();
     } catch {
-      setSaveError("Failed to update this agent's roles/groups. Please try again.");
+      setSaveError(t('Failed to update this agent\'s roles/groups. Please try again.'));
     } finally {
       setIsSaving(false);
     }
@@ -340,11 +339,11 @@ export const AgentDetailPage: React.FC = () => {
     isLoadingProject ||
     isLoadingIdentityAgents;
 
-  const title = agentData?.displayName || agentName || "Agent";
+  const title = agentData?.displayName || agentName || t('Agent');
 
   if (isLoading) {
     return (
-      <PageLayout title={title} backHref={agentsPath} backLabel="Back to Agents" disableIcon>
+      <PageLayout title={title} backHref={agentsPath} backLabel={t('Back to Agents')} disableIcon>
         <EditFormSkeleton tabs={2} />
       </PageLayout>
     );
@@ -357,24 +356,23 @@ export const AgentDetailPage: React.FC = () => {
     <PageLayout
       title={title}
       backHref={agentsPath}
-      backLabel="Back to Agents"
+      backLabel={t('Back to Agents')}
       description={projectData?.displayName || projectName}
       disableIcon
     >
       <Stack spacing={3}>
         {(rolesError != null || groupsError != null) && (
           <Alert severity="error">
-            Failed to load this agent&apos;s roles/groups. Please try again.
+            {t('Failed to load this agent\'s roles/groups. Please try again.')}
           </Alert>
         )}
         {!canEdit && (
           <Alert severity="info">
-            This agent has no active identity binding in {envName}, so roles
-            and groups can&apos;t be assigned yet.
+            {t('This agent has no active identity binding in {environment}, so roles and groups can\'t be assigned yet.', { environment: envName })}
           </Alert>
         )}
         {saveError != null && <Alert severity="error">{saveError}</Alert>}
-        {saveSuccess && <Alert severity="success">Agent updated successfully.</Alert>}
+        {saveSuccess && <Alert severity="success">{t('Agent updated successfully.')}</Alert>}
 
         <Form.Section>
           <Tabs
@@ -382,21 +380,21 @@ export const AgentDetailPage: React.FC = () => {
             onChange={(_e, newValue) => setActiveTab(newValue as TabId)}
             sx={{ borderBottom: 1, borderColor: "divider" }}
           >
-            <Tab label="Roles" value="roles" />
-            <Tab label="Groups" value="groups" />
+            <Tab label={t('Roles')} value="roles" />
+            <Tab label={t('Groups')} value="groups" />
           </Tabs>
 
           {activeTab === "roles" && (
             <AssignmentTab
-              header="Assigned Roles"
+              header={t('Assigned Roles')}
               description={
-                <>Roles assigned to this agent&apos;s identity in {envName}.</>
+                t('Roles assigned to this agent\'s identity in {environment}.', { environment: envName })
               }
               addLabel="Add Role"
-              addPlaceholder="Search roles..."
-              noOptionsText="No roles available"
-              removeTooltip="Remove role"
-              emptyText="No roles assigned to this agent."
+              addPlaceholder={t('Search roles...')}
+              noOptionsText={t('No roles available')}
+              removeTooltip={t('Remove role')}
+              emptyText={t('No roles assigned to this agent.')}
               emptyIcon={<Shield size={64} />}
               canEdit={canEdit}
               isLoadingCatalog={isLoadingAllRoles}
@@ -410,15 +408,15 @@ export const AgentDetailPage: React.FC = () => {
 
           {activeTab === "groups" && (
             <AssignmentTab
-              header="Group Memberships"
+              header={t('Group Memberships')}
               description={
-                <>Groups this agent&apos;s identity belongs to in {envName}.</>
+                t('Groups this agent\'s identity belongs to in {environment}.', { environment: envName })
               }
               addLabel="Add Group"
-              addPlaceholder="Search groups..."
-              noOptionsText="No groups available"
-              removeTooltip="Remove from group"
-              emptyText="This agent is not a member of any groups."
+              addPlaceholder={t('Search groups...')}
+              noOptionsText={t('No groups available')}
+              removeTooltip={t('Remove from group')}
+              emptyText={t('This agent is not a member of any groups.')}
               emptyIcon={<Users size={64} />}
               canEdit={canEdit}
               isLoadingCatalog={isLoadingAllGroups}
@@ -438,10 +436,10 @@ export const AgentDetailPage: React.FC = () => {
               onClick={() => navigate(agentsPath)}
               disabled={isSaving}
             >
-              Cancel
+              {t('Cancel')}
             </Button>
             <Button variant="contained" onClick={handleSave} disabled={isSaving}>
-              {isSaving ? "Saving..." : "Save Changes"}
+              {isSaving ? t('Saving...') : t('Save Changes')}
             </Button>
           </Stack>
         )}

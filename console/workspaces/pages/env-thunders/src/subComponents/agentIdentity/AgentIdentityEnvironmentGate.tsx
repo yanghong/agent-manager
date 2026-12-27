@@ -15,6 +15,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import type { ReactNode } from "react";
 import { Button, ListingTable } from "@wso2/oxygen-ui";
 import { AlertTriangle, KeyRound } from "@wso2/oxygen-ui-icons-react";
@@ -47,11 +48,11 @@ export function AgentIdentityEnvironmentGate({
         <ListingTable.Container>
           <ListingTable.EmptyState
             illustration={<AlertTriangle size={64} />}
-            title="Failed to load environments"
-            description="Something went wrong while loading environments for this organization."
+            title={t('Failed to load environments')}
+            description={t('Something went wrong while loading environments for this organization.')}
             action={
               <Button variant="contained" color="primary" onClick={() => refetchEnvironments()}>
-                Retry
+                {t('Retry')}
               </Button>
             }
           />
@@ -66,8 +67,8 @@ export function AgentIdentityEnvironmentGate({
         <ListingTable.Container>
           <ListingTable.EmptyState
             illustration={<KeyRound size={64} />}
-            title="No environments yet"
-            description="Add an environment first to manage agent identity."
+            title={t('No environments yet')}
+            description={t('Add an environment first to manage agent identity.')}
           />
         </ListingTable.Container>
       </PageLayout>

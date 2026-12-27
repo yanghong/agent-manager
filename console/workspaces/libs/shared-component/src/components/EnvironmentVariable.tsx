@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { useState } from "react";
 import {
   Alert,
@@ -169,12 +170,12 @@ export const EnvironmentVariable = ({
                 <Box display="flex" flexDirection="column" gap={2}>
                   <Box display="flex" alignItems="center" gap={1}>
                     <Typography variant="body2" fontWeight={500}>
-                      Name:
+                      {t("Name:")}
                     </Typography>
                     <Typography variant="body2">{envVar.key}</Typography>
                     {isSecret && (
                       <Chip
-                        label="Secret"
+                        label={t("Secret")}
                         size="small"
                         color="warning"
                         variant="outlined"
@@ -182,13 +183,13 @@ export const EnvironmentVariable = ({
                     )}
                   </Box>
                   <TextInput
-                    label="New Value"
+                    label={t("New Value")}
                     type={isSecret && !showEditPassword ? "password" : "text"}
                     fullWidth
                     size="small"
                     value={editValue}
                     onChange={(e) => setEditValue(e.target.value)}
-                    placeholder="Enter new value"
+                    placeholder={t("Enter new value")}
                     slotProps={
                       isSecret
                         ? {
@@ -217,8 +218,7 @@ export const EnvironmentVariable = ({
                   />
                   {isSecret && (
                     <Alert severity="warning" sx={{ py: 0.5 }}>
-                      Updating a Secret value removes the previous value
-                      permanently and cannot be restored.
+                      {t("Updating a Secret value removes the previous value permanently and cannot be restored.")}
                     </Alert>
                   )}
                   <Box display="flex" justifyContent="flex-end" gap={1}>
@@ -227,7 +227,7 @@ export const EnvironmentVariable = ({
                       size="small"
                       onClick={handleCancelEdit}
                     >
-                      Cancel
+                      {t("Cancel")}
                     </Button>
                     <Button
                       variant="contained"
@@ -235,7 +235,7 @@ export const EnvironmentVariable = ({
                       onClick={() => handleSaveEdit(index)}
                       disabled={!editValue}
                     >
-                      Update
+                      {t("Update")}
                     </Button>
                   </Box>
                 </Box>
@@ -250,12 +250,12 @@ export const EnvironmentVariable = ({
                   <Box sx={{ minWidth: 0, flex: 1 }}>
                     <Box display="flex" alignItems="center" gap={1} mb={0.5}>
                       <Typography variant="body2" fontWeight={500}>
-                        Name:
+                        {t("Name:")}
                       </Typography>
                       <Typography variant="body2">{envVar.key}</Typography>
                       {isSecret && (
                         <Chip
-                          label="Secret"
+                          label={t("Secret")}
                           size="small"
                           color="warning"
                           variant="outlined"
@@ -263,7 +263,7 @@ export const EnvironmentVariable = ({
                       )}
                       {isLocked && (
                         <Chip
-                          label="Required"
+                          label={t("Required")}
                           size="small"
                           color="info"
                           variant="outlined"
@@ -281,7 +281,7 @@ export const EnvironmentVariable = ({
                         fontWeight={500}
                         sx={{ flexShrink: 0 }}
                       >
-                        Value:
+                        {t("Value:")}
                       </Typography>
                       <Typography
                         variant="body2"
@@ -308,7 +308,7 @@ export const EnvironmentVariable = ({
                         size="small"
                         color="primary"
                         onClick={() => handleStartEdit(index)}
-                        title="Edit value"
+                        title={t("Edit value")}
                       >
                         <Edit size={18} />
                       </IconButton>
@@ -318,7 +318,7 @@ export const EnvironmentVariable = ({
                         size="small"
                         color="error"
                         onClick={() => handleRemove(index)}
-                        title="Delete"
+                        title={t("Delete")}
                       >
                         <DeleteIcon size={18} />
                       </IconButton>
@@ -339,7 +339,7 @@ export const EnvironmentVariable = ({
         >
           <Box display="flex" flexDirection="column" gap={2}>
             <TextInput
-              label="Name"
+              label={t("Name")}
               fullWidth
               size="small"
               value={newEnvVar.key}
@@ -349,10 +349,10 @@ export const EnvironmentVariable = ({
                   key: e.target.value.replace(/\s/g, "_"),
                 }))
               }
-              placeholder="Enter a new key"
+              placeholder={t("Enter a new key")}
             />
             <TextInput
-              label="Value"
+              label={t("Value")}
               type={
                 newEnvVar.isSensitive && !showNewPassword ? "password" : "text"
               }
@@ -362,7 +362,7 @@ export const EnvironmentVariable = ({
               onChange={(e) =>
                 setNewEnvVar((prev) => ({ ...prev, value: e.target.value }))
               }
-              placeholder="Enter a value"
+              placeholder={t("Enter a value")}
               slotProps={
                 newEnvVar.isSensitive
                   ? {
@@ -401,18 +401,18 @@ export const EnvironmentVariable = ({
                   }
                 />
               }
-              label="Mark as a Secret"
+              label={t("Mark as a Secret")}
             />
             <Box display="flex" justifyContent="flex-end" gap={1}>
               <Button variant="outlined" onClick={handleCancelAdd}>
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button
                 variant="contained"
                 onClick={handleAdd}
                 disabled={isAddDisabled}
               >
-                Add
+                {t("Add")}
               </Button>
             </Box>
           </Box>
@@ -428,7 +428,7 @@ export const EnvironmentVariable = ({
             color="primary"
             onClick={handleOpenAddForm}
           >
-            Add
+            {t("Add")}
           </Button>
         </Box>
       )}

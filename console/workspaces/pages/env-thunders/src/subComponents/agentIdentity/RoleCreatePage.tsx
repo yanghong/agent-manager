@@ -33,7 +33,7 @@ import {
   useListAgentIdentityScopes,
 } from "@agent-management-platform/api-client";
 import { useFormValidation, useDirtyState } from "@agent-management-platform/views";
-import { absoluteRouteMap } from "@agent-management-platform/types";
+import { t, absoluteRouteMap } from "@agent-management-platform/types";
 import { withSearchParams } from "../../utils/withSearchParams";
 import {
   createAgentIdentityRoleSchema,
@@ -137,15 +137,15 @@ export const RoleCreatePage: React.FC = () => {
       <Box display="flex" flexDirection="column" gap={2}>
         {createError != null && (
           <Alert severity="error">
-            {(createError as Error)?.message ?? "Failed to create role"}
+            {(createError as Error)?.message ?? t('Failed to create role')}
           </Alert>
         )}
 
         <Form.Stack spacing={3}>
           <Form.Section>
-            <Form.Subheader>Role Details</Form.Subheader>
+            <Form.Subheader>{t('Role Details')}</Form.Subheader>
             <Form.Stack spacing={2}>
-              <Form.ElementWrapper label="Name" name="name">
+              <Form.ElementWrapper label={t('Name')} name="name">
                 <TextField
                   id="name"
                   value={formData.name}
@@ -159,7 +159,7 @@ export const RoleCreatePage: React.FC = () => {
               </Form.ElementWrapper>
 
               <Form.ElementWrapper
-                label="Description (optional)"
+                label={t('Description (optional)')}
                 name="description"
               >
                 <TextField
@@ -168,7 +168,7 @@ export const RoleCreatePage: React.FC = () => {
                   onChange={(e) =>
                     handleFieldChange("description", e.target.value)
                   }
-                  placeholder="Describe the role's purpose and permissions"
+                  placeholder={t('Describe the role\'s purpose and permissions')}
                   multiline
                   minRows={2}
                   maxRows={6}
@@ -178,7 +178,7 @@ export const RoleCreatePage: React.FC = () => {
                 />
               </Form.ElementWrapper>
 
-              <Form.ElementWrapper label="Scopes (optional)" name="scopes">
+              <Form.ElementWrapper label={t('Scopes (optional)')} name="scopes">
                 <Autocomplete
                   id="scopes"
                   multiple
@@ -201,9 +201,9 @@ export const RoleCreatePage: React.FC = () => {
                     ))
                   }
                   renderInput={(params) => (
-                    <TextField {...params} placeholder="Search scopes..." />
+                    <TextField {...params} placeholder={t('Search scopes...')} />
                   )}
-                  noOptionsText="No scopes in the catalog"
+                  noOptionsText={t('No scopes in the catalog')}
                 />
               </Form.ElementWrapper>
             </Form.Stack>
@@ -224,7 +224,7 @@ export const RoleCreatePage: React.FC = () => {
               color="primary"
               onClick={() => navigate(rolesPath)}
             >
-              Cancel
+              {t('Cancel')}
             </Button>
             <Button
               variant="contained"
@@ -233,7 +233,7 @@ export const RoleCreatePage: React.FC = () => {
               onClick={handleSubmit}
               disabled={isCreating || !formData.name.trim()}
             >
-              Create Role
+              {t('Create Role')}
             </Button>
           </Box>
         </Box>

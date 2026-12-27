@@ -44,6 +44,8 @@ import {
   useRerunMonitor,
 } from "@agent-management-platform/api-client";
 import {
+  getConsoleLocale,
+  t,
   type EvaluatorScoreSummary,
   type MonitorRunResponse,
 } from "@agent-management-platform/types";
@@ -69,7 +71,7 @@ const getScoreTooltip = (scores?: EvaluatorScoreSummary[]) => {
       const mean = e.aggregations?.["mean"] as number | null;
       return mean != null
         ? `${e.evaluatorName}: ${(mean * 100).toFixed(1)}%`
-        : `${e.evaluatorName}: N/A`;
+        : t("{value1}: N/A", { value1: e.evaluatorName });
     })
     .join("\n");
 };
@@ -152,7 +154,7 @@ export default function MonitorRunList() {
 
   const dateFormatter = useMemo(
     () =>
-      new Intl.DateTimeFormat(undefined, {
+      new Intl.DateTimeFormat(getConsoleLocale(), {
         dateStyle: "medium",
         timeStyle: "short",
       }),
@@ -221,7 +223,7 @@ export default function MonitorRunList() {
       actions={
         <IconButton
           color="primary"
-          aria-label="Refresh monitor runs"
+          aria-label={t("Refresh monitor runs")}
           onClick={() => {
             if (!isRefetching) {
               refetch();
@@ -261,7 +263,7 @@ export default function MonitorRunList() {
         >
           {error instanceof Error
             ? error.message
-            : "Failed to load monitor runs. Please try again."}
+            : t("Failed to load monitor runs. Please try again.")}
         </Alert>
       </ListingTable.Container>
     );
@@ -287,8 +289,8 @@ export default function MonitorRunList() {
         {toolbar}
         <ListingTable.EmptyState
           illustration={<Activity size={64} />}
-          title="No runs yet"
-          description="Run this monitor to see evaluation history."
+          title={t("No runs yet")}
+          description={t("Run this monitor to see evaluation history.")}
         />
       </ListingTable.Container>
     );
@@ -301,13 +303,13 @@ export default function MonitorRunList() {
         <ListingTable>
           <ListingTable.Head>
             <ListingTable.Row>
-              <ListingTable.Cell align="center">Status</ListingTable.Cell>
-              <ListingTable.Cell>Trace Window</ListingTable.Cell>
-              <ListingTable.Cell>Evaluators</ListingTable.Cell>
-              <ListingTable.Cell align="center">Score</ListingTable.Cell>
-              <ListingTable.Cell>Started</ListingTable.Cell>
-              <ListingTable.Cell align="right">Duration</ListingTable.Cell>
-              <ListingTable.Cell align="center">Actions</ListingTable.Cell>
+              <ListingTable.Cell align="center">{t("Status")}</ListingTable.Cell>
+              <ListingTable.Cell>{t("Trace Window")}</ListingTable.Cell>
+              <ListingTable.Cell>{t("Evaluators")}</ListingTable.Cell>
+              <ListingTable.Cell align="center">{t("Score")}</ListingTable.Cell>
+              <ListingTable.Cell>{t("Started")}</ListingTable.Cell>
+              <ListingTable.Cell align="right">{t("Duration")}</ListingTable.Cell>
+              <ListingTable.Cell align="center">{t("Actions")}</ListingTable.Cell>
             </ListingTable.Row>
           </ListingTable.Head>
           <ListingTable.Body>
@@ -339,7 +341,7 @@ export default function MonitorRunList() {
                         const label =
                           evaluator.displayName ??
                           evaluator.identifier ??
-                          `Evaluator ${index + 1}`;
+                          t("Evaluator {value1}", { value1: index + 1 });
                         return (
                           <Chip
                             key={`${run.id}-${label}-${index}`}
@@ -351,7 +353,7 @@ export default function MonitorRunList() {
                       {extraLabels.length > 0 && (
                         <Tooltip title={extraLabels.join(", ")}>
                           <Typography variant="caption" color="text.secondary">
-                            {`+${extraLabels.length} more`}
+                            {t("+{value1} more", { value1: extraLabels.length })}
                           </Typography>
                         </Tooltip>
                       )}
@@ -380,7 +382,7 @@ export default function MonitorRunList() {
                           </Tooltip>
                         ) : (
                           <Typography variant="caption" color="text.secondary">
-                            N/A
+                            {t("N/A")}
                           </Typography>
                         );
                       })()
@@ -396,11 +398,11 @@ export default function MonitorRunList() {
                     align="center"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <Tooltip title="Re-run">
+                    <Tooltip title={t("Re-run")}>
                       <span>
                         <IconButton
                           size="small"
-                          aria-label="Re-run this evaluation"
+                          aria-label={t("Re-run this evaluation")}
                           disabled={
                             isRerunning ||
                             run.status === "running" ||

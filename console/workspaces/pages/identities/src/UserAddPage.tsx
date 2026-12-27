@@ -25,7 +25,7 @@ import {
 } from "@agent-management-platform/views";
 import { useNavigate, useParams, generatePath } from "react-router-dom";
 import { useCreateUser } from "@agent-management-platform/api-client";
-import { absoluteRouteMap } from "@agent-management-platform/types";
+import { t, absoluteRouteMap } from "@agent-management-platform/types";
 import { addUserSchema, type AddUserFormValues } from "./forms/schemas";
 
 export const UserAddPage: React.FC = () => {
@@ -125,15 +125,15 @@ export const UserAddPage: React.FC = () => {
       <Box display="flex" flexDirection="column" gap={2}>
         {createError != null && (
           <Alert severity="error">
-            {(createError as Error)?.message ?? "Failed to create user"}
+            {(createError as Error)?.message ?? t('Failed to create user')}
           </Alert>
         )}
 
         <Form.Stack spacing={3}>
           <Form.Section>
-            <Form.Subheader>User Details</Form.Subheader>
+            <Form.Subheader>{t('User Details')}</Form.Subheader>
             <Form.Stack spacing={2}>
-              <Form.ElementWrapper label="Username" name="username">
+              <Form.ElementWrapper label={t('Username')} name="username">
                 <TextField
                   id="username"
                   value={formData.username}
@@ -149,7 +149,7 @@ export const UserAddPage: React.FC = () => {
                 />
               </Form.ElementWrapper>
 
-              <Form.ElementWrapper label="Password" name="password">
+              <Form.ElementWrapper label={t('Password')} name="password">
                 <TextInput
                   id="password"
                   type="password"
@@ -167,7 +167,7 @@ export const UserAddPage: React.FC = () => {
               </Form.ElementWrapper>
 
               <Form.ElementWrapper
-                label="First Name (optional)"
+                label={t('First Name (optional)')}
                 name="firstName"
               >
                 <TextField
@@ -183,7 +183,7 @@ export const UserAddPage: React.FC = () => {
                 />
               </Form.ElementWrapper>
 
-              <Form.ElementWrapper label="Last Name (optional)" name="lastName">
+              <Form.ElementWrapper label={t('Last Name (optional)')} name="lastName">
                 <TextField
                   id="lastName"
                   value={formData.lastName}
@@ -198,7 +198,7 @@ export const UserAddPage: React.FC = () => {
               </Form.ElementWrapper>
 
               <Form.ElementWrapper
-                label="Email Address (optional)"
+                label={t('Email Address (optional)')}
                 name="email"
               >
                 <TextField
@@ -232,7 +232,7 @@ export const UserAddPage: React.FC = () => {
               onClick={() => navigate(usersPath)}
               disabled={loading}
             >
-              Cancel
+              {t('Cancel')}
             </Button>
             <Button
               variant="contained"
@@ -243,7 +243,7 @@ export const UserAddPage: React.FC = () => {
                 loading || !formData.username.trim() || !formData.password
               }
             >
-              Create User
+              {t('Create User')}
             </Button>
           </Box>
         </Box>

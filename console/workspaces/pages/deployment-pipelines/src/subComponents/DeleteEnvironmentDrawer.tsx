@@ -36,7 +36,7 @@ import {
   getAgentManagerUrl,
   getRawScriptUrl,
 } from "@agent-management-platform/shared-component";
-import type { Environment } from "@agent-management-platform/types";
+import { t, type Environment } from "@agent-management-platform/types";
 
 const TOKEN_MASK = "•••••••••••••••";
 
@@ -117,24 +117,20 @@ export function DeleteEnvironmentDrawer({
 
   return (
     <DrawerWrapper open={open} onClose={onClose}>
-      <DrawerHeader icon={<Trash size={24} />} title="Delete Environment" onClose={onClose} />
+      <DrawerHeader icon={<Trash size={24} />} title={t("Delete Environment")} onClose={onClose} />
       <DrawerContent>
         <Stack spacing={3}>
           <Typography variant="body2" color="text.secondary">
-            Environments are removed by a script that deprovisions the environment&apos;s dedicated
-            identity (Thunder) instance, uninstalls its API Platform Gateway via Helm, and then
-            deletes the environment in Agent Manager. Copy and run the command below in a terminal
-            with <code>kubectl</code> and <code>helm</code> configured against your cluster.
+            {t("Environments are removed by a script that deprovisions the environment's dedicated identity (Thunder) instance, uninstalls its API Platform Gateway via Helm, and then deletes the environment in Agent Manager. Copy and run the command below in a terminal with")} <code>kubectl</code> {t("and")} <code>helm</code> {t("configured against your cluster.")}
           </Typography>
 
           <Alert severity="warning">
-            This permanently deletes <strong>{environment.displayName ?? environment.name}</strong>{" "}
-            and uninstalls its gateway. Agents deployed to this environment will no longer be
-            reachable. This action cannot be undone.
+            {t("This permanently deletes")} <strong>{environment.displayName ?? environment.name}</strong>{" "}
+            {t("and uninstalls its gateway. Agents deployed to this environment will no longer be reachable. This action cannot be undone.")}
           </Alert>
 
           <Stack spacing={1}>
-            <Typography variant="body2">Run from the root of your repo clone:</Typography>
+            <Typography variant="body2">{t("Run from the root of your repo clone:")}</Typography>
             <Box
               sx={{
                 position: "relative",
@@ -150,7 +146,7 @@ export function DeleteEnvironmentDrawer({
               }}
             >
               <Box sx={{ position: "absolute", top: 6, right: 6, display: "flex", gap: 0.5 }}>
-                <Tooltip title={showToken ? "Hide token" : "Show token"}>
+                <Tooltip title={showToken ? t("Hide token") : t("Show token")}>
                   <IconButton
                     size="small"
                     onClick={handleToggleToken}
@@ -159,7 +155,7 @@ export function DeleteEnvironmentDrawer({
                     {showToken ? <EyeOff size={16} /> : <Eye size={16} />}
                   </IconButton>
                 </Tooltip>
-                <Tooltip title={copied ? "Copied!" : "Copy"}>
+                <Tooltip title={copied ? t("Copied!") : t("Copy")}>
                   <IconButton
                     size="small"
                     onClick={handleCopy}
@@ -172,18 +168,17 @@ export function DeleteEnvironmentDrawer({
               {displayScript}
             </Box>
             <Typography variant="caption" color="text.secondary">
-              Your access token will be substituted when you copy.
+              {t("Your access token will be substituted when you copy.")}
             </Typography>
           </Stack>
 
           <Alert severity="info">
-            Once the script completes, the environment will disappear from the list. The script is
-            idempotent — safe to re-run.
+            {t("Once the script completes, the environment will disappear from the list. The script is idempotent — safe to re-run.")}
           </Alert>
 
           <Box display="flex" justifyContent="flex-end">
             <Button variant="outlined" color="inherit" onClick={onClose}>
-              Close
+              {t("Close")}
             </Button>
           </Box>
         </Stack>

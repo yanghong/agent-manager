@@ -38,7 +38,7 @@ import {
   useFormValidation,
 } from "@agent-management-platform/views";
 import { useUpdateEnvironment } from "@agent-management-platform/api-client";
-import type { Environment } from "@agent-management-platform/types";
+import { t, type Environment } from "@agent-management-platform/types";
 import { editEnvironmentSchema, type EditEnvironmentFormValues } from "../form/environmentSchema";
 
 interface EditEnvironmentDrawerProps {
@@ -133,7 +133,7 @@ export function EditEnvironmentDrawer({
 
   const errorMessage = useMemo(() => {
     if (updateError) {
-      return (updateError as Error)?.message ?? "Failed to update environment";
+      return (updateError as Error)?.message ?? t("Failed to update environment");
     }
     return null;
   }, [updateError]);
@@ -142,7 +142,7 @@ export function EditEnvironmentDrawer({
 
   return (
     <DrawerWrapper open={open} onClose={onClose}>
-      <DrawerHeader icon={<Edit size={24} />} title="Edit Environment" onClose={onClose} />
+      <DrawerHeader icon={<Edit size={24} />} title={t("Edit Environment")} onClose={onClose} />
       <DrawerContent>
         <form onSubmit={handleSubmit}>
           <Stack spacing={3}>
@@ -161,23 +161,23 @@ export function EditEnvironmentDrawer({
             </Collapse>
 
             <Form.Section>
-              <Form.Header>Environment Details</Form.Header>
+              <Form.Header>{t("Environment Details")}</Form.Header>
               <Form.Stack spacing={2}>
                 <FormControl fullWidth error={Boolean(errors.displayName)}>
-                  <FormLabel required>Display Name</FormLabel>
+                  <FormLabel required>{t("Display Name")}</FormLabel>
                   <TextField
                     fullWidth
                     size="small"
                     value={formData.displayName}
                     onChange={(e) => handleFieldChange("displayName", e.target.value)}
-                    placeholder="e.g., Production Environment"
+                    placeholder={t("e.g., Production Environment")}
                     error={Boolean(errors.displayName)}
                     helperText={errors.displayName}
                     disabled={isUpdating}
                   />
                 </FormControl>
                 <FormControl fullWidth>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel>{t("Description")}</FormLabel>
                   <TextField
                     fullWidth
                     size="small"
@@ -185,7 +185,7 @@ export function EditEnvironmentDrawer({
                     rows={2}
                     value={formData.description ?? ""}
                     onChange={(e) => handleFieldChange("description", e.target.value)}
-                    placeholder="Optional description"
+                    placeholder={t("Optional description")}
                     disabled={isUpdating}
                   />
                 </FormControl>
@@ -197,17 +197,17 @@ export function EditEnvironmentDrawer({
                       disabled={isUpdating}
                     />
                   }
-                  label="Production environment"
+                  label={t("Production environment")}
                 />
               </Form.Stack>
             </Form.Section>
 
             <Box display="flex" justifyContent="flex-end" gap={1} mt={2}>
               <Button variant="outlined" color="inherit" onClick={onClose} disabled={isUpdating}>
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button type="submit" variant="contained" color="primary" disabled={isUpdating}>
-                {isUpdating ? "Saving..." : "Save"}
+                {isUpdating ? t("Saving...") : t("Save")}
               </Button>
             </Box>
           </Stack>

@@ -28,7 +28,7 @@ import {
   AccordionDetails,
 } from "@wso2/oxygen-ui";
 import { Shovel } from "@wso2/oxygen-ui-icons-react";
-import { ToolDefinition } from "@agent-management-platform/types";
+import { t, ToolDefinition } from "@agent-management-platform/types";
 import { useCallback, useState } from "react";
 
 interface ToolsSectionProps {
@@ -91,9 +91,9 @@ export function ToolsSection({ tools }: ToolsSectionProps) {
   if (!tools || tools.length === 0) {
     return (
       <NoDataFound
-        message="No tools found"
+        message={t("No tools found")}
         iconElement={Shovel}
-        subtitle="No tools found"
+        subtitle={t("No tools found")}
         disableBackground
       />
     );
@@ -122,7 +122,7 @@ export function ToolsSection({ tools }: ToolsSectionProps) {
                 {!isStringTool && tool.description && (
                   <Box>
                     <Typography variant="subtitle2" sx={{ mb: 1 }}>
-                      Description
+                      {t("Description")}
                     </Typography>
                     <Card
                       variant="outlined"
@@ -138,7 +138,7 @@ export function ToolsSection({ tools }: ToolsSectionProps) {
                 {!isStringTool && tool.parameters && (
                   <Box>
                     <Typography variant="subtitle2" sx={{ mb: 1 }}>
-                      Parameters
+                      {t("Parameters")}
                     </Typography>
                     <Card
                       variant="outlined"
@@ -170,7 +170,7 @@ export function ToolsSection({ tools }: ToolsSectionProps) {
                     <Card variant="outlined" sx={{ bgcolor: 'action.hover' }}>
                       <CardContent sx={{ "&:last-child": { pb: 1.5 } }}>
                         <Typography variant="body2" color="text.secondary">
-                          Additional tool details are not available
+                          {t("Additional tool details are not available")}
                         </Typography>
                       </CardContent>
                     </Card>

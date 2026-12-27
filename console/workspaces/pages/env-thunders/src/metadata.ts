@@ -20,14 +20,15 @@
 // need the sidebar icon/label (e.g. navigationItems.tsx) don't pull the page's
 // component tree into their bundle. Route.tsx gets the component separately
 // via a dynamic import() of the package root, which keeps it in its own chunk.
+import { t } from "@agent-management-platform/types";
 import { Folder, IdCard, Shield, Bot } from "@wso2/oxygen-ui-icons-react";
 
 export const thunderInstancesMetadata = {
-  title: "Agent ID",
+  title: t('Agent ID'),
   icon: IdCard,
   children: {
-    agents: { title: "Agents", icon: Bot },
-    groups: { title: "Groups", icon: Folder },
-    roles: { title: "Roles", icon: Shield },
+    agents: { title: t('Agents'), icon: Bot },
+    groups: { title: t('Groups'), icon: Folder },
+    roles: { title: t('Roles'), icon: Shield },
   },
 };

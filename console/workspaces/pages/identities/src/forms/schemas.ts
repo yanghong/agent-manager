@@ -15,6 +15,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { z } from "zod";
 
 // Shared Zod schemas + value types for the identity creation flows. Mirrors the
@@ -31,8 +32,8 @@ export const createRoleSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(1, "Name is required")
-    .max(50, "Name must be at most 50 characters"),
+    .min(1, t('Name is required'))
+    .max(50, t('Name must be at most 50 characters')),
   description: z.string().trim().optional(),
 });
 
@@ -45,8 +46,8 @@ export const createGroupSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(1, "Name is required")
-    .max(50, "Name must be at most 50 characters"),
+    .min(1, t('Name is required'))
+    .max(50, t('Name must be at most 50 characters')),
   description: z.string().trim().optional(),
 });
 
@@ -62,13 +63,13 @@ export const addUserSchema = z.object({
   username: z
     .string()
     .trim()
-    .min(1, "Username is required")
-    .max(100, "Username must be at most 100 characters")
-    .regex(/^\S+$/, "Username cannot contain spaces"),
+    .min(1, t('Username is required'))
+    .max(100, t('Username must be at most 100 characters'))
+    .regex(/^\S+$/, t('Username cannot contain spaces')),
   password: z
     .string()
-    .min(1, "Password is required")
-    .min(8, "Password must be at least 8 characters"),
+    .min(1, t('Password is required'))
+    .min(8, t('Password must be at least 8 characters')),
   firstName: z.string().trim().optional(),
   lastName: z.string().trim().optional(),
   email: z
@@ -76,7 +77,7 @@ export const addUserSchema = z.object({
     .trim()
     .optional()
     .refine((v) => !v || z.string().email().safeParse(v).success, {
-      message: "Enter a valid email address",
+      message: t('Enter a valid email address'),
     }),
 });
 
@@ -88,6 +89,6 @@ export const inviteUserSchema = z.object({
   email: z
     .string()
     .trim()
-    .min(1, "Email is required")
-    .email("Enter a valid email address"),
+    .min(1, t('Email is required'))
+    .email(t('Enter a valid email address')),
 });

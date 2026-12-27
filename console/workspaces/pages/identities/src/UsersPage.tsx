@@ -35,6 +35,7 @@ import {
 } from "@agent-management-platform/api-client";
 import { useConfirmationDialog } from "@agent-management-platform/shared-component";
 import {
+  t,
   absoluteRouteMap,
   globalConfig,
   type ThunderUser,
@@ -101,11 +102,10 @@ export const UsersPage: React.FC = () => {
 
   const handleDelete = (user: ThunderUser) => {
     addConfirmation({
-      title: "Delete User",
+      title: t('Delete User'),
       description:
-        `Are you sure you want to delete "${getUsername(user)}"?` +
-        " This action cannot be undone.",
-      confirmButtonText: "Delete",
+        t('Are you sure you want to delete "{name}"? This action cannot be undone.', { name: getUsername(user) }),
+      confirmButtonText: t('Delete'),
       confirmButtonColor: "error",
       confirmButtonIcon: <Trash size={16} />,
       onConfirm: () => deleteUser({ orgName: orgId, userId: user.id }),
@@ -116,7 +116,7 @@ export const UsersPage: React.FC = () => {
     <>
       {error != null && (
         <Alert severity="error" sx={{ mb: 2 }}>
-          Failed to load users
+          {t('Failed to load users')}
         </Alert>
       )}
 
@@ -124,7 +124,7 @@ export const UsersPage: React.FC = () => {
         <ListingTable.Container>
           <ListingTable.Toolbar
             showSearch
-            searchPlaceholder="Search users..."
+            searchPlaceholder={t('Search users...')}
             actions={
               <Stack direction="row" spacing={1}>
                 <Button
@@ -133,7 +133,7 @@ export const UsersPage: React.FC = () => {
                   onClick={() => navigate(addUserPath)}
                   disabled={!isUserManagementEnabled}
                 >
-                  Add User
+                  {t('Add User')}
                 </Button>
                 <Button
                   variant="contained"
@@ -141,7 +141,7 @@ export const UsersPage: React.FC = () => {
                   onClick={() => navigate(invitePath)}
                   disabled={!isUserManagementEnabled}
                 >
-                  Invite User
+                  {t('Invite User')}
                 </Button>
               </Stack>
             }
@@ -150,22 +150,22 @@ export const UsersPage: React.FC = () => {
             search ? (
               <ListingTable.EmptyState
                 illustration={<Users size={64} />}
-                title="No users found"
-                description={`No users match "${search}". Try a different search term.`}
+                title={t('No users found')}
+                description={t('No users match "{search}". Try a different search term.', { search })}
               />
             ) : (
               <ListingTable.EmptyState
                 illustration={<Users size={64} />}
-                title="No users yet"
-                description='Click "Add User" to create one or "Invite User" to invite someone.'
+                title={t('No users yet')}
+                description={t('Click "Add User" to create one or "Invite User" to invite someone.')}
               />
             )
           ) : (
             <ListingTable variant="table">
               <ListingTable.Head>
                 <ListingTable.Row>
-                  <ListingTable.Cell>Username</ListingTable.Cell>
-                  <ListingTable.Cell>User ID</ListingTable.Cell>
+                  <ListingTable.Cell>{t('Username')}</ListingTable.Cell>
+                  <ListingTable.Cell>{t('User ID')}</ListingTable.Cell>
                   <ListingTable.Cell align="center" width="80px" />
                 </ListingTable.Row>
               </ListingTable.Head>
@@ -203,7 +203,7 @@ export const UsersPage: React.FC = () => {
                         </ListingTable.Cell>
                         <ListingTable.Cell align="center">
                           <ListingTable.RowActions visibility="hover">
-                            <Tooltip title="Delete user">
+                            <Tooltip title={t('Delete user')}>
                               <IconButton
                                 size="small"
                                 color="error"

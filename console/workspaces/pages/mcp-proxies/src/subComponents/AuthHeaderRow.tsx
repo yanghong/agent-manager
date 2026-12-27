@@ -15,6 +15,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import {
   Checkbox,
   FormControl,
@@ -64,20 +65,20 @@ export function AuthHeaderRow({
   return (
     <Stack spacing={1}>
       <Typography variant="subtitle2" fontWeight={600}>
-        Headers
+        {t("Headers")}
       </Typography>
       <Stack direction="row" spacing={1.5} alignItems="center" useFlexGap>
         <Checkbox
           size="small"
           checked={enabled}
           onChange={(event) => onEnabledChange(event.target.checked)}
-          aria-label="Enable header"
+          aria-label={t("Enable header")}
         />
         <FormControl sx={{ flex: 1 }} error={error}>
           <TextField
             fullWidth
             size="small"
-            placeholder="Key"
+            placeholder={t("Key")}
             value={headerValue}
             onChange={(event) => onHeaderChange(event.target.value)}
             disabled={!enabled}
@@ -88,7 +89,7 @@ export function AuthHeaderRow({
           <TextField
             fullWidth
             size="small"
-            placeholder="Value"
+            placeholder={t("Value")}
             value={valueValue}
             onFocus={onValueFocus}
             onChange={(event) => onValueChange(event.target.value)}
@@ -102,7 +103,7 @@ export function AuthHeaderRow({
                     <IconButton
                       size={iconButtonSize}
                       aria-label={
-                        showValue ? "Hide header value" : "Show header value"
+                        showValue ? t("Hide header value") : t("Show header value")
                       }
                       onClick={onToggleShowValue}
                       edge="end"

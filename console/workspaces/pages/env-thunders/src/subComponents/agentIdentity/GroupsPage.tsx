@@ -32,7 +32,7 @@ import {
   useListAgentIdentityGroups,
 } from "@agent-management-platform/api-client";
 import { ListingSkeletonRows, useConfirmationDialog } from "@agent-management-platform/shared-component";
-import { absoluteRouteMap, type ThunderGroup } from "@agent-management-platform/types";
+import { t, absoluteRouteMap, type ThunderGroup } from "@agent-management-platform/types";
 import { withSearchParams } from "../../utils/withSearchParams";
 import { AgentIdentityEnvironmentTabs } from "./AgentIdentityEnvironmentTabs";
 
@@ -94,9 +94,9 @@ export const GroupsPage: React.FC = () => {
 
   const handleDelete = (group: ThunderGroup) => {
     addConfirmation({
-      title: "Delete Group",
-      description: `Are you sure you want to delete "${group.name}"? This action cannot be undone.`,
-      confirmButtonText: "Delete",
+      title: t('Delete Group'),
+      description: t('Are you sure you want to delete "{name}"? This action cannot be undone.', { name: group.name }),
+      confirmButtonText: t('Delete'),
       confirmButtonColor: "error",
       confirmButtonIcon: <Trash size={16} />,
       onConfirm: () =>
@@ -108,7 +108,7 @@ export const GroupsPage: React.FC = () => {
     <>
       {error != null && (
         <Alert severity="error" sx={{ mb: 2 }}>
-          Failed to load groups
+          {t('Failed to load groups')}
         </Alert>
       )}
 
@@ -117,14 +117,14 @@ export const GroupsPage: React.FC = () => {
           <AgentIdentityEnvironmentTabs />
           <ListingTable.Toolbar
             showSearch
-            searchPlaceholder="Search groups..."
+            searchPlaceholder={t('Search groups...')}
             actions={
               <Button
                 variant="contained"
                 startIcon={<Plus />}
                 onClick={() => navigate(createPath)}
               >
-                Create Group
+                {t('Create Group')}
               </Button>
             }
           />
@@ -132,21 +132,21 @@ export const GroupsPage: React.FC = () => {
             search ? (
               <ListingTable.EmptyState
                 illustration={<Folder size={64} />}
-                title="No groups found"
-                description={`No groups match "${search}". Try a different search term.`}
+                title={t('No groups found')}
+                description={t('No groups match "{search}". Try a different search term.', { search })}
               />
             ) : (
               <ListingTable.EmptyState
                 illustration={<Folder size={64} />}
-                title="No groups yet"
-                description='Click "Create Group" to add one.'
+                title={t('No groups yet')}
+                description={t('Click "Create Group" to add one.')}
               />
             )
           ) : (
             <ListingTable variant="table">
               <ListingTable.Head>
                 <ListingTable.Row>
-                  <ListingTable.Cell>Name</ListingTable.Cell>
+                  <ListingTable.Cell>{t('Name')}</ListingTable.Cell>
                   <ListingTable.Cell align="center" width="80px" />
                 </ListingTable.Row>
               </ListingTable.Head>
@@ -174,7 +174,7 @@ export const GroupsPage: React.FC = () => {
                       </ListingTable.Cell>
                       <ListingTable.Cell align="center">
                         <ListingTable.RowActions visibility="hover">
-                          <Tooltip title="Delete group">
+                          <Tooltip title={t('Delete group')}>
                             <IconButton
                               size="small"
                               color="error"

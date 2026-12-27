@@ -20,7 +20,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { Alert, Box } from '@wso2/oxygen-ui';
 import { PageLayout, useFormValidation, useDirtyState } from '@agent-management-platform/views';
 import { generatePath, useNavigate, useParams } from 'react-router-dom';
-import { absoluteRouteMap } from '@agent-management-platform/types';
+import { t, absoluteRouteMap } from '@agent-management-platform/types';
 import { addProjectSchema, type AddProjectFormValues } from './form/schema';
 import { useCreateProject } from '@agent-management-platform/api-client';
 import { CreateButtons } from './components/CreateButtons';
@@ -99,14 +99,14 @@ export const AddNewProject: React.FC = () => {
 
   return (
     <PageLayout
-      title="Create a New Project"
-      description="Create a new project to organize and manage your agents."
+      title={t("Create a New Project")}
+      description={t("Create a new project to organize and manage your agents.")}
       disableIcon
       backHref={generatePath(
         absoluteRouteMap.children.org.path,
         { orgId: orgId ?? '' }
       )}
-      backLabel="Back to Organization"
+      backLabel={t("Back to Organization")}
     >
       <Box display="flex" flexDirection="column" gap={2}>
         <ProjectForm
@@ -119,7 +119,7 @@ export const AddNewProject: React.FC = () => {
         />
         {!!error && (
           <Alert severity="error" sx={{ mt: 2 }}>
-            {error instanceof Error ? error.message : 'Failed to create project'}
+            {error instanceof Error ? error.message : t("Failed to create project")}
           </Alert>
         )}
         <CreateButtons

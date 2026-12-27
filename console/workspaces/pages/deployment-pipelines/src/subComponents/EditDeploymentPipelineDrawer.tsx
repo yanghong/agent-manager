@@ -38,7 +38,7 @@ import {
   useUpdateOrgDeploymentPipeline,
   useListEnvironments,
 } from "@agent-management-platform/api-client";
-import type { DeploymentPipelineResponse } from "@agent-management-platform/types";
+import { t, type DeploymentPipelineResponse } from "@agent-management-platform/types";
 import { editPipelineSchema, type EditPipelineFormValues } from "../form/schema";
 import { chainToPromotionPaths } from "../utils/chainUtils";
 import { validatePromotionChain } from "../utils/validatePromotionChain";
@@ -143,7 +143,7 @@ export function EditDeploymentPipelineDrawer(
 
   const errorMessage = useMemo(() => {
     if (submitError) return submitError;
-    if (updateError) return (updateError as Error)?.message ?? "Failed to update pipeline";
+    if (updateError) return (updateError as Error)?.message ?? t("Failed to update pipeline");
     return null;
   }, [submitError, updateError]);
 
@@ -151,7 +151,7 @@ export function EditDeploymentPipelineDrawer(
 
   return (
     <DrawerWrapper open={open} onClose={onClose}>
-      <DrawerHeader icon={<Edit size={24} />} title="Edit Deployment Pipeline" onClose={onClose} />
+      <DrawerHeader icon={<Edit size={24} />} title={t("Edit Deployment Pipeline")} onClose={onClose} />
       <DrawerContent>
         <form onSubmit={handleSubmit}>
           <Stack spacing={3}>
@@ -162,23 +162,23 @@ export function EditDeploymentPipelineDrawer(
             )}
 
             <Form.Section>
-              <Form.Header>Pipeline Details</Form.Header>
+              <Form.Header>{t("Pipeline Details")}</Form.Header>
               <Form.Stack spacing={2}>
                 <FormControl fullWidth error={Boolean(errors.displayName)}>
-                  <FormLabel required>Display Name</FormLabel>
+                  <FormLabel required>{t("Display Name")}</FormLabel>
                   <TextField
                     fullWidth
                     size="small"
                     value={formData.displayName}
                     onChange={(e) => handleFieldChange("displayName", e.target.value)}
-                    placeholder="e.g., Production Pipeline"
+                    placeholder={t("e.g., Production Pipeline")}
                     error={Boolean(errors.displayName)}
                     helperText={errors.displayName}
                     disabled={isUpdating}
                   />
                 </FormControl>
                 <FormControl fullWidth>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel>{t("Description")}</FormLabel>
                   <TextField
                     fullWidth
                     size="small"
@@ -186,7 +186,7 @@ export function EditDeploymentPipelineDrawer(
                     rows={2}
                     value={formData.description ?? ""}
                     onChange={(e) => handleFieldChange("description", e.target.value)}
-                    placeholder="Optional description"
+                    placeholder={t("Optional description")}
                     disabled={isUpdating}
                   />
                 </FormControl>
@@ -202,7 +202,7 @@ export function EditDeploymentPipelineDrawer(
 
             <Box display="flex" justifyContent="flex-end" gap={1} mt={2}>
               <Button variant="outlined" color="inherit" onClick={onClose} disabled={isUpdating}>
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button
                 type="submit"
@@ -210,7 +210,7 @@ export function EditDeploymentPipelineDrawer(
                 color="primary"
                 disabled={isUpdating || !allFilled}
               >
-                {isUpdating ? "Saving..." : "Save"}
+                {isUpdating ? t("Saving...") : t("Save")}
               </Button>
             </Box>
           </Stack>

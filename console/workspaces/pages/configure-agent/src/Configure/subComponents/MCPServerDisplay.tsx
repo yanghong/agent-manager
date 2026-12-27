@@ -17,7 +17,7 @@
 
 import { Avatar, Box, Stack, Typography } from "@wso2/oxygen-ui";
 import { SelectionIndicator } from "@agent-management-platform/views";
-import type { MCPProxyListItem } from "@agent-management-platform/types";
+import { t, type MCPProxyListItem } from "@agent-management-platform/types";
 import { MCPLogo } from "@agent-management-platform/mcp-proxies";
 
 interface MCPServerDisplayProps {
@@ -67,12 +67,12 @@ export function MCPServerDisplay({
         <Stack direction="row" spacing={2} flexWrap="wrap">
           {server.context && (
             <Typography variant="caption" color="text.secondary">
-              Context: {server.context}
+              {t("Context:")} {server.context}
             </Typography>
           )}
           {server.version && (
             <Typography variant="caption" color="text.secondary">
-              Version: {server.version}
+              {t("Version:")} {server.version}
             </Typography>
           )}
         </Stack>

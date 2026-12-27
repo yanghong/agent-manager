@@ -21,7 +21,7 @@ import {
   PageLayout,
   useExternalComponentModulesByMountPoint,
 } from "@agent-management-platform/views";
-import type { Environment } from "@agent-management-platform/types";
+import { t, type Environment } from "@agent-management-platform/types";
 import { EnvironmentTable } from "./subComponents/EnvironmentTable";
 import { EditEnvironmentDrawer } from "./subComponents/EditEnvironmentDrawer";
 import { CreateEnvironmentDrawer } from "./subComponents/CreateEnvironmentDrawer";
@@ -71,7 +71,7 @@ export function EnvironmentsOrganization() {
         <Route
           index
           element={
-            <PageLayout title="Environments" disableIcon>
+            <PageLayout title={t("Environments")} disableIcon>
               <EnvironmentTable
                 onEditEnvironment={setEnvToEdit}
                 onCreateEnvironment={() => setCreateOpen(true)}

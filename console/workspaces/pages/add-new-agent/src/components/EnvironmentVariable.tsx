@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { Box, Button, Card, CardContent, Typography } from "@wso2/oxygen-ui";
 import { Plus as Add } from "@wso2/oxygen-ui-icons-react";
 import { EnvFileUploadButton, EnvVariableEditor } from "@agent-management-platform/views";
@@ -103,7 +104,7 @@ export const EnvironmentVariable = ({
     <Card variant="outlined">
       <CardContent>
         <Typography variant="h5">
-          {hideAdd ? "Environment Variables" : "Environment Variables (Optional)"}
+          {hideAdd ? t("Environment Variables") : t("Environment Variables (Optional)")}
         </Typography>
         <Box display="flex" flexDirection="column" py={2} gap={2}>
           {envVariables.map((item, index) => {
@@ -113,9 +114,9 @@ export const EnvironmentVariable = ({
             const isLocked = !!item.key && lockedKeys.has(item.key);
             const isKindSecret = !!item.key && kindSecretKeys.has(item.key);
             const keyError = item.key && llmReservedNames.has(item.key)
-              ? "Already used as an LLM provider variable"
+              ? t("Already used as an LLM provider variable")
               : item.key && siblingKeys.has(item.key)
-                ? "Duplicate key"
+                ? t("Duplicate key")
                 : undefined;
             return (
               <EnvVariableEditor
@@ -125,7 +126,7 @@ export const EnvironmentVariable = ({
                 valueValue={item.value || ''}
                 isSensitive={item.isSensitive || false}
                 isExistingSecret={isKindSecret}
-                valueLabel={isKindSecret ? "Value (uses kind default unless edited)" : undefined}
+                valueLabel={isKindSecret ? t("Value (uses kind default unless edited)") : undefined}
                 onKeyChange={(value) => handleChange(index, 'key', value)}
                 onValueChange={(value) => handleChange(index, 'value', value)}
                 onBulkPaste={isLocked ? undefined : handleEnvFileParsed}
@@ -147,13 +148,13 @@ export const EnvironmentVariable = ({
               size="small"
               onClick={handleAdd}
             >
-              Add
+              {t("Add")}
             </Button>
             <Box display="flex" flexDirection="column" alignItems="flex-start">
               <EnvFileUploadButton onParsed={handleEnvFileParsed} />
             </Box>
             <Typography variant="caption" color="text.secondary">
-              or paste .env text into a Key field above
+              {t("or paste .env text into a Key field above")}
             </Typography>
           </Box>
         )}

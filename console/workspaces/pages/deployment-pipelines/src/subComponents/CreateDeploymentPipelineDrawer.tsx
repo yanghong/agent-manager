@@ -15,6 +15,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -116,13 +117,13 @@ export function CreateDeploymentPipelineDrawer(
   );
 
   const errorMessage = useMemo(
-    () => (submitError ? (submitError as Error)?.message ?? "Failed to create pipeline" : null),
+    () => (submitError ? (submitError as Error)?.message ?? t("Failed to create pipeline") : null),
     [submitError],
   );
 
   return (
     <DrawerWrapper open={open} onClose={onClose}>
-      <DrawerHeader icon={<GitBranch size={24} />} title="Create Deployment Pipeline" onClose={onClose} />
+      <DrawerHeader icon={<GitBranch size={24} />} title={t("Create Deployment Pipeline")} onClose={onClose} />
       <DrawerContent>
         <form onSubmit={handleSubmit}>
           <Stack spacing={3}>
@@ -133,16 +134,16 @@ export function CreateDeploymentPipelineDrawer(
             )}
 
             <Form.Section>
-              <Form.Header>Pipeline Details</Form.Header>
+              <Form.Header>{t("Pipeline Details")}</Form.Header>
               <Form.Stack spacing={2}>
                 <FormControl fullWidth error={Boolean(errors.displayName)}>
-                  <FormLabel required>Display Name</FormLabel>
+                  <FormLabel required>{t("Display Name")}</FormLabel>
                   <TextField
                     fullWidth
                     size="small"
                     value={formData.displayName}
                     onChange={(e) => handleFieldChange("displayName", e.target.value)}
-                    placeholder="e.g., Production Pipeline"
+                    placeholder={t("e.g., Production Pipeline")}
                     error={Boolean(errors.displayName)}
                     helperText={errors.displayName}
                     disabled={isPending}
@@ -150,7 +151,7 @@ export function CreateDeploymentPipelineDrawer(
                 </FormControl>
 
                 <FormControl fullWidth>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel>{t("Description")}</FormLabel>
                   <TextField
                     fullWidth
                     size="small"
@@ -158,7 +159,7 @@ export function CreateDeploymentPipelineDrawer(
                     rows={2}
                     value={formData.description ?? ""}
                     onChange={(e) => handleFieldChange("description", e.target.value)}
-                    placeholder="Optional description"
+                    placeholder={t("Optional description")}
                     disabled={isPending}
                   />
                 </FormControl>
@@ -174,7 +175,7 @@ export function CreateDeploymentPipelineDrawer(
 
             <Box display="flex" justifyContent="flex-end" gap={1} mt={2}>
               <Button variant="outlined" color="inherit" onClick={onClose} disabled={isPending}>
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button
                 type="submit"
@@ -182,7 +183,7 @@ export function CreateDeploymentPipelineDrawer(
                 color="primary"
                 disabled={isPending || formData.chain.length === 0}
               >
-                {isPending ? "Creating..." : "Create"}
+                {isPending ? t("Creating...") : t("Create")}
               </Button>
             </Box>
           </Stack>

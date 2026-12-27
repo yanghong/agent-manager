@@ -19,6 +19,7 @@
 import React, { useCallback } from "react";
 import { generatePath, useNavigate, useParams } from "react-router-dom";
 import {
+  t,
   absoluteRouteMap,
   type CreateCustomEvaluatorRequest,
 } from "@agent-management-platform/types";
@@ -70,17 +71,17 @@ export const CreateEvaluatorOrganization: React.FC = () => {
 
   return (
     <PageLayout
-      title="Create Evaluator"
-      backLabel="Back to Evaluators"
+      title={t("Create Evaluator")}
+      backLabel={t("Back to Evaluators")}
       backHref={backHref}
       disableIcon
     >
-      <SectionErrorBoundary fallbackMessage="The evaluator form failed to render. Click Retry to try again.">
+      <SectionErrorBoundary fallbackMessage={t("The evaluator form failed to render. Click Retry to try again.")}>
         <EvaluatorForm
           onSubmit={handleSubmit}
           isSubmitting={isPending}
           serverError={error}
-          submitLabel="Create Evaluator"
+          submitLabel={t("Create Evaluator")}
         />
       </SectionErrorBoundary>
     </PageLayout>

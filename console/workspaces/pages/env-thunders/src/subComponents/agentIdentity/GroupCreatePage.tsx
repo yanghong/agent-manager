@@ -21,7 +21,7 @@ import { Plus } from "@wso2/oxygen-ui-icons-react";
 import { generatePath, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useCreateAgentIdentityGroup } from "@agent-management-platform/api-client";
 import { useFormValidation, useDirtyState } from "@agent-management-platform/views";
-import { absoluteRouteMap } from "@agent-management-platform/types";
+import { t, absoluteRouteMap } from "@agent-management-platform/types";
 import { withSearchParams } from "../../utils/withSearchParams";
 import {
   createAgentIdentityGroupSchema,
@@ -116,15 +116,15 @@ export const GroupCreatePage: React.FC = () => {
       <Box display="flex" flexDirection="column" gap={2}>
         {createError != null && (
           <Alert severity="error">
-            {(createError as Error)?.message ?? "Failed to create group"}
+            {(createError as Error)?.message ?? t('Failed to create group')}
           </Alert>
         )}
 
         <Form.Stack spacing={3}>
           <Form.Section>
-            <Form.Subheader>Group Details</Form.Subheader>
+            <Form.Subheader>{t('Group Details')}</Form.Subheader>
             <Form.Stack spacing={2}>
-              <Form.ElementWrapper label="Name" name="name">
+              <Form.ElementWrapper label={t('Name')} name="name">
                 <TextField
                   id="name"
                   value={formData.name}
@@ -138,7 +138,7 @@ export const GroupCreatePage: React.FC = () => {
               </Form.ElementWrapper>
 
               <Form.ElementWrapper
-                label="Description (optional)"
+                label={t('Description (optional)')}
                 name="description"
               >
                 <TextField
@@ -147,7 +147,7 @@ export const GroupCreatePage: React.FC = () => {
                   onChange={(e) =>
                     handleFieldChange("description", e.target.value)
                   }
-                  placeholder="Describe the group's purpose"
+                  placeholder={t('Describe the group\'s purpose')}
                   multiline
                   minRows={2}
                   maxRows={6}
@@ -174,7 +174,7 @@ export const GroupCreatePage: React.FC = () => {
               color="primary"
               onClick={() => navigate(groupsPath)}
             >
-              Cancel
+              {t('Cancel')}
             </Button>
             <Button
               variant="contained"
@@ -183,7 +183,7 @@ export const GroupCreatePage: React.FC = () => {
               onClick={handleSubmit}
               disabled={isCreating || !formData.name.trim()}
             >
-              Create Group
+              {t('Create Group')}
             </Button>
           </Box>
         </Box>

@@ -17,20 +17,21 @@
  */
 
 import { z } from "zod";
-import type {
-  MonitorEvaluator,
-  MonitorLLMProviderRef,
-  MonitorType,
+import {
+  t,
+  type MonitorEvaluator,
+  type MonitorLLMProviderRef,
+  type MonitorType,
 } from "@agent-management-platform/types";
 
 const evaluatorSchema: z.ZodType<MonitorEvaluator> = z.object({
-  identifier: z.string().trim().min(1, "Evaluator identifier is required"),
-  displayName: z.string().trim().min(1, "Evaluator display name is required"),
+  identifier: z.string().trim().min(1, t("Evaluator identifier is required")),
+  displayName: z.string().trim().min(1, t("Evaluator display name is required")),
   config: z.record(z.string(), z.unknown()).optional(),
 });
 
 const monitorLLMProviderRefSchema: z.ZodType<MonitorLLMProviderRef> = z.object({
-  providerName: z.string().trim().min(1, "Provider name is required"),
+  providerName: z.string().trim().min(1, t("Provider name is required")),
 });
 
 export const createMonitorSchema = z
@@ -38,22 +39,22 @@ export const createMonitorSchema = z
     displayName: z
       .string()
       .trim()
-      .min(1, "Monitor title is required")
-      .min(3, "Monitor title must be at least 3 characters")
-      .max(120, "Monitor title must be at most 120 characters"),
+      .min(1, t("Monitor title is required"))
+      .min(3, t("Monitor title must be at least 3 characters"))
+      .max(120, t("Monitor title must be at most 120 characters")),
     name: z
       .string()
       .trim()
-      .min(1, "Monitor identifier is required")
-      .regex(/^[a-z0-9-]+$/, "Use lowercase letters, numbers, and hyphens only")
-      .min(3, "Identifier must be at least 3 characters")
-      .max(60, "Identifier must be at most 60 characters"),
+      .min(1, t("Monitor identifier is required"))
+      .regex(/^[a-z0-9-]+$/, t("Use lowercase letters, numbers, and hyphens only"))
+      .min(3, t("Identifier must be at least 3 characters"))
+      .max(60, t("Identifier must be at most 60 characters")),
     description: z
       .string()
       .trim()
-      .max(512, "Description cannot exceed 512 characters")
+      .max(512, t("Description cannot exceed 512 characters"))
       .optional(),
-    environmentName: z.string().trim().min(1, "Environment is required"),
+    environmentName: z.string().trim().min(1, t("Environment is required")),
     type: z.enum(["past", "future"]) as z.ZodType<MonitorType>,
     traceStart: z.date().nullable().optional(),
     traceEnd: z.date().nullable().optional(),
@@ -69,7 +70,7 @@ export const createMonitorSchema = z
         (value) =>
           value === undefined || (Number.isInteger(value) && value >= 5),
         {
-          message: "Interval must be at least 5 minutes",
+          message: t("Interval must be at least 5 minutes"),
         },
       )
       .optional(),
@@ -86,13 +87,13 @@ export const createMonitorSchema = z
           value === undefined ||
           (Number.isInteger(value) && value > 0 && value <= 100),
         {
-          message: "Sampling rate must be between 1 and 100",
+          message: t("Sampling rate must be between 1 and 100"),
         },
       )
       .optional(),
     evaluators: z
       .array(evaluatorSchema)
-      .min(1, "Select at least one evaluator"),
+      .min(1, t("Select at least one evaluator")),
     llmProvider: monitorLLMProviderRefSchema.optional(),
   })
   .superRefine((value, ctx) => {
@@ -105,7 +106,7 @@ export const createMonitorSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["traceStart"],
-        message: "Start time is required for past traces",
+        message: t("Start time is required for past traces"),
       });
     }
 
@@ -113,7 +114,7 @@ export const createMonitorSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["traceEnd"],
-        message: "End time is required for past traces",
+        message: t("End time is required for past traces"),
       });
     }
 
@@ -121,7 +122,7 @@ export const createMonitorSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["traceEnd"],
-        message: "End time cannot be in the future",
+        message: t("End time cannot be in the future"),
       });
     }
 
@@ -132,7 +133,7 @@ export const createMonitorSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["traceStart"],
-        message: "Start time cannot be more than 30 days ago",
+        message: t("Start time cannot be more than 30 days ago"),
       });
     }
 
@@ -144,12 +145,12 @@ export const createMonitorSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["traceStart"],
-        message: "Start time must be earlier than the end time",
+        message: t("Start time must be earlier than the end time"),
       });
       ctx.addIssue({
         code: "custom",
         path: ["traceEnd"],
-        message: "End time must be after the start time",
+        message: t("End time must be after the start time"),
       });
     }
   });

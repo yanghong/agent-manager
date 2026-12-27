@@ -18,6 +18,7 @@
 
 import { Sidebar } from "@wso2/oxygen-ui";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { t } from "@agent-management-platform/types";
 import { Link, useNavigate } from "react-router-dom";
 
 export interface NavigationItem {
@@ -57,7 +58,7 @@ function renderItem(item: NavigationItem) {
       link={isLeaf && item.href ? <Link to={item.href} /> : undefined}
     >
       <Sidebar.ItemIcon>{item.icon}</Sidebar.ItemIcon>
-      <Sidebar.ItemLabel>{item.label}</Sidebar.ItemLabel>
+      <Sidebar.ItemLabel>{t(item.label)}</Sidebar.ItemLabel>
       {item.children?.map(renderItem)}
     </Sidebar.Item>
   );
@@ -154,7 +155,7 @@ export function LeftNavigation({
         <Sidebar.Category>{topItems.map(renderItem)}</Sidebar.Category>
         {groupedItems.map((group) => (
           <Sidebar.Category key={group.title}>
-            <Sidebar.CategoryLabel>{group.title}</Sidebar.CategoryLabel>
+            <Sidebar.CategoryLabel>{t(group.title)}</Sidebar.CategoryLabel>
             {group.items.map(renderItem)}
           </Sidebar.Category>
         ))}

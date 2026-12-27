@@ -22,7 +22,7 @@ import { EnvironmentSelector } from "@agent-management-platform/shared-component
 import { Button, Stack } from "@wso2/oxygen-ui";
 import { Plus } from "@wso2/oxygen-ui-icons-react";
 import { generatePath, Link, useParams } from "react-router-dom";
-import { absoluteRouteMap } from "@agent-management-platform/types";
+import { t, absoluteRouteMap } from "@agent-management-platform/types";
 import { MonitorTable } from "./subComponents/MonitorTable";
 
 export const EvalMonitorsComponent: React.FC = () => {
@@ -35,7 +35,7 @@ export const EvalMonitorsComponent: React.FC = () => {
 
   return (
     <PageLayout
-      title="Eval Monitors"
+      title={t("Eval Monitors")}
       disableIcon
       actions={
         <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap">
@@ -57,7 +57,7 @@ export const EvalMonitorsComponent: React.FC = () => {
             startIcon={<Plus />}
             color="primary"
           >
-            Add monitor
+            {t("Add monitor")}
           </Button>
         </Stack>
       }

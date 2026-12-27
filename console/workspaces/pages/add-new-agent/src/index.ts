@@ -18,11 +18,11 @@
 
 import { AddNewAgent } from './AddNewAgent';
 import { UserPlus as PersonAddOutlined } from '@wso2/oxygen-ui-icons-react';
-import { type PageMetadata, absoluteRouteMap } from '@agent-management-platform/types';
+import { t, type PageMetadata, absoluteRouteMap } from '@agent-management-platform/types';
 
 export const metaData: PageMetadata = {
-  title: 'Add New Agent',
-  description: 'A page component for Add New Agent',
+  title: t("Add New Agent"),
+  description: t("A page component for Add New Agent"),
   icon: PersonAddOutlined,
   path: absoluteRouteMap.children.org.children.projects.children.newAgent.path,
   component: AddNewAgent,

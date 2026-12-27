@@ -15,6 +15,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { type ReactNode } from "react";
 import {
   DrawerContent,
@@ -46,7 +47,7 @@ interface EnvironmentVariablesGuideDrawerProps {
 
 export function EnvironmentVariablesGuideDrawer({
   open,
-  title = "Environment Variables & Integration Guide",
+  title = t("Environment Variables & Integration Guide"),
   description,
   rows,
   isDirty = false,
@@ -62,7 +63,7 @@ export function EnvironmentVariablesGuideDrawer({
   const errorMessage = error
     ? error instanceof Error
       ? error.message
-      : "Failed to update configuration. Please try again."
+      : t("Failed to update configuration. Please try again.")
     : undefined;
 
   return (
@@ -95,7 +96,7 @@ export function EnvironmentVariablesGuideDrawer({
                     variant="outlined"
                     onClick={onCancel ?? onClose}
                   >
-                    Cancel
+                    {t("Cancel")}
                   </Button>
                   <Button
                     size="small"
@@ -103,12 +104,12 @@ export function EnvironmentVariablesGuideDrawer({
                     onClick={onSave}
                     disabled={isSaving || hasInvalidNames}
                   >
-                    {isSaving ? "Saving..." : "Save changes"}
+                    {isSaving ? t("Saving...") : t("Save changes")}
                   </Button>
                 </Stack>
               }
             >
-              You have unsaved changes.
+              {t("You have unsaved changes.")}
             </Alert>
           )}
 

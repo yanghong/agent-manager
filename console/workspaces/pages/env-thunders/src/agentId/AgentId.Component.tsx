@@ -50,7 +50,7 @@ import {
   Trash,
 } from "@wso2/oxygen-ui-icons-react";
 import { useParams, useSearchParams } from "react-router-dom";
-import { IDENTITY_ENV_PARAM, type ThunderGroup, type ThunderRole } from "@agent-management-platform/types";
+import { t, IDENTITY_ENV_PARAM, type ThunderGroup, type ThunderRole } from "@agent-management-platform/types";
 import { PageLayout, TextInput } from "@agent-management-platform/views";
 import {
   useAddAgentIdentityGroupMembers,
@@ -126,7 +126,7 @@ function IdentityAssignmentTable({
       <ListingTable variant="table">
         <ListingTable.Head>
           <ListingTable.Row>
-            <ListingTable.Cell>Name</ListingTable.Cell>
+            <ListingTable.Cell>{t('Name')}</ListingTable.Cell>
             {canEdit && <ListingTable.Cell align="right" width="80px" />}
           </ListingTable.Row>
         </ListingTable.Head>
@@ -146,7 +146,7 @@ function IdentityAssignmentTable({
               </ListingTable.Cell>
               {canEdit && onRemove && (
                 <ListingTable.Cell align="right">
-                  <Tooltip title={removeTooltip ?? "Remove"}>
+                  <Tooltip title={removeTooltip ?? t('Remove')}>
                     <IconButton size="small" onClick={() => onRemove(item.id)}>
                       <Trash size={16} />
                     </IconButton>
@@ -409,8 +409,7 @@ const AgentIdentitySection: React.FC<AgentIdentitySectionProps> = ({
 
     if (failed.length > 0) {
       setSaveError(
-        `Failed to update: ${failed.map((op) => op.name).join(", ")}. The rest were saved — ` +
-        "retry to apply the remaining changes.",
+        t('Failed to update: {names}. The rest were saved — retry to apply the remaining changes.', { names: failed.map((op) => op.name).join(', ') }),
       );
     }
     setIsSaving(false);
@@ -421,12 +420,12 @@ const AgentIdentitySection: React.FC<AgentIdentitySectionProps> = ({
       <QueryStateFallback
         isLoading={isLoading}
         isError={isError}
-        errorTitle="Failed to load agent identity"
+        errorTitle={t('Failed to load agent identity')}
         errorDescription={getErrorMessage(error)}
         isEmptyValue={!binding}
         emptyIcon={<ShieldOff size={56} />}
-        emptyTitle="No agent identity"
-        emptyDescription="This environment doesn't have an agent identity yet."
+        emptyTitle={t('No agent identity')}
+        emptyDescription={t('This environment doesn\'t have an agent identity yet.')}
       />
     );
   }
@@ -434,7 +433,7 @@ const AgentIdentitySection: React.FC<AgentIdentitySectionProps> = ({
   const isExternal = binding.provisioningType === "external";
 
   const clientSecretLabelAction = !isExternal ? (
-    <Tooltip title="This agent's client secret is injected directly into the workload — the values above are shown for reference, but you don't need to copy anything from here to configure the agent itself.">
+    <Tooltip title={t('This agent\'s client secret is injected directly into the workload — the values above are shown for reference, but you don\'t need to copy anything from here to configure the agent itself.')}>
       <HelpCircle size={16} />
     </Tooltip>
   ) : undefined;
@@ -450,7 +449,7 @@ const AgentIdentitySection: React.FC<AgentIdentitySectionProps> = ({
       <Stack spacing={1.5}>
         <TextInput
           slotProps={{ input: { readOnly: true } }}
-          label="Client ID"
+          label={t('Client ID')}
           value={revealed?.clientId ?? binding.clientId}
           copyable
           fullWidth
@@ -459,7 +458,7 @@ const AgentIdentitySection: React.FC<AgentIdentitySectionProps> = ({
         />
         <TextInput
           slotProps={{ input: { readOnly: true } }}
-          label="Client Secret"
+          label={t('Client Secret')}
           labelAction={clientSecretLabelAction}
           value={revealed?.clientSecret ?? "••••••••"}
           type={revealed ? "password" : undefined}
@@ -470,21 +469,21 @@ const AgentIdentitySection: React.FC<AgentIdentitySectionProps> = ({
         />
         <Typography variant="body2" color="text.secondary">
           {revealed
-            ? "This secret will not be shown again — copy it now."
-            : "This secret was already generated and can't be shown again — regenerate to get a new one."}
+            ? t('This secret will not be shown again — copy it now.')
+            : t('This secret was already generated and can\'t be shown again — regenerate to get a new one.')}
         </Typography>
       </Stack>
     );
   } else if (binding.status === "failed") {
     body = (
       <Typography variant="body2" color="text.secondary">
-        Provisioning failed — check the identity settings for details.
+        {t('Provisioning failed — check the identity settings for details.')}
       </Typography>
     );
   } else {
     body = (
       <Typography variant="body2" color="text.secondary">
-        Provisioning in progress…
+        {t('Provisioning in progress…')}
       </Typography>
     );
   }
@@ -497,9 +496,9 @@ const AgentIdentitySection: React.FC<AgentIdentitySectionProps> = ({
         variant="scrollable"
         allowScrollButtonsMobile
       >
-        <Tab label="Overview" />
-        <Tab label="Groups" />
-        <Tab label="Roles" />
+        <Tab label={t('Overview')} />
+        <Tab label={t('Groups')} />
+        <Tab label={t('Roles')} />
       </Tabs>
       <Divider />
 
@@ -510,8 +509,7 @@ const AgentIdentitySection: React.FC<AgentIdentitySectionProps> = ({
       )}
       {!canEditAssignments && !isLoadingIdentityAgents && (
         <Alert severity="info" sx={{ mx: 2, mt: 2 }}>
-          This agent has no active identity binding in this environment, so roles and groups
-          cannot be changed yet.
+          {t('This agent has no active identity binding in this environment, so roles and groups cannot be changed yet.')}
         </Alert>
       )}
 
@@ -519,7 +517,7 @@ const AgentIdentitySection: React.FC<AgentIdentitySectionProps> = ({
         <Stack spacing={3}>
           <Form.Section>
             <Box display="flex" alignItems="center" justifyContent="space-between">
-              <Form.Subheader>Client Credentials</Form.Subheader>
+              <Form.Subheader>{t('Client Credentials')}</Form.Subheader>
               {provisioned && (
                 <Button
                   variant="text"
@@ -530,7 +528,7 @@ const AgentIdentitySection: React.FC<AgentIdentitySectionProps> = ({
                     isRegenerating ? <CircularProgress size={16} /> : <RotateCcwKey size={16} />
                   }
                 >
-                  {isRegenerating ? "Regenerating..." : "Regenerate Secret"}
+                  {isRegenerating ? t('Regenerating...') : t('Regenerate Secret')}
                 </Button>
               )}
             </Box>
@@ -540,7 +538,7 @@ const AgentIdentitySection: React.FC<AgentIdentitySectionProps> = ({
             {thunderAgentId && (
               <TextInput
                 slotProps={{ input: { readOnly: true } }}
-                label="Agent ID"
+                label={t('Agent ID')}
                 value={thunderAgentId}
                 copyable
                 fullWidth
@@ -551,24 +549,24 @@ const AgentIdentitySection: React.FC<AgentIdentitySectionProps> = ({
           </Form.Section>
 
           <Form.Section>
-            <Form.Subheader>OAuth2 Endpoints</Form.Subheader>
+            <Form.Subheader>{t('OAuth2 Endpoints')}</Form.Subheader>
 
             {isLoadingThunderInstance || isThunderInstanceError || !thunderInstance ? (
               <QueryStateFallback
                 isLoading={isLoadingThunderInstance}
                 isError={isThunderInstanceError}
-                errorTitle="Failed to load identity provider"
+                errorTitle={t('Failed to load identity provider')}
                 errorDescription={getErrorMessage(thunderInstanceError)}
                 isEmptyValue={!thunderInstance}
                 emptyIcon={<ShieldAlert size={56} />}
-                emptyTitle="No identity provider"
-                emptyDescription="No identity provider found for this environment."
+                emptyTitle={t('No identity provider')}
+                emptyDescription={t('No identity provider found for this environment.')}
               />
             ) : (
               <Stack spacing={1.5}>
                 <TextInput
                   slotProps={{ input: { readOnly: true } }}
-                  label="Issuer URL"
+                  label={t('Issuer URL')}
                   value={thunderInstance.issuerUrl}
                   copyable
                   fullWidth
@@ -577,7 +575,7 @@ const AgentIdentitySection: React.FC<AgentIdentitySectionProps> = ({
                 />
                 <TextInput
                   slotProps={{ input: { readOnly: true } }}
-                  label="Token Endpoint"
+                  label={t('Token Endpoint')}
                   value={thunderInstance.tokenUrl}
                   copyable
                   fullWidth
@@ -586,7 +584,7 @@ const AgentIdentitySection: React.FC<AgentIdentitySectionProps> = ({
                 />
                 <TextInput
                   slotProps={{ input: { readOnly: true } }}
-                  label="JWKS Endpoint"
+                  label={t('JWKS Endpoint')}
                   value={thunderInstance.jwksUrl}
                   copyable
                   fullWidth
@@ -600,9 +598,7 @@ const AgentIdentitySection: React.FC<AgentIdentitySectionProps> = ({
           {isExternal && thunderInstance && (
             <Alert severity="info">
               <Typography variant="body2">
-                Configure your agent to request a JWT token from the identity provider
-                endpoints above, using the client ID and secret shown earlier, so it can
-                authenticate its requests.
+                {t('Configure your agent to request a JWT token from the identity provider endpoints above, using the client ID and secret shown earlier, so it can authenticate its requests.')}
               </Typography>
             </Alert>
           )}
@@ -612,7 +608,7 @@ const AgentIdentitySection: React.FC<AgentIdentitySectionProps> = ({
       <TabPanel value={activeTab} index={1}>
         <Stack spacing={2}>
           {canEditAssignments && (
-            <Form.ElementWrapper label="Add Group" name="add-group">
+            <Form.ElementWrapper label={t('Add Group')} name="add-group">
               {isLoadingAllGroups ? (
                 <CircularProgress size={20} />
               ) : (
@@ -622,13 +618,12 @@ const AgentIdentitySection: React.FC<AgentIdentitySectionProps> = ({
                     getOptionLabel={(option) => option.name}
                     onChange={groupDelta.handleAdd}
                     value={null}
-                    renderInput={(params) => <TextField {...params} placeholder="Search groups..." />}
-                    noOptionsText="No groups available"
+                    renderInput={(params) => <TextField {...params} placeholder={t('Search groups...')} />}
+                    noOptionsText={t('No groups available')}
                   />
                   {hasMoreGroups && (
                     <Typography variant="caption" color="text.secondary">
-                      Showing the first {CATALOG_PAGE_SIZE} groups. Refine the group name in your
-                      identity provider if you can&apos;t find the one you&apos;re looking for.
+                      {t('Showing the first')} {CATALOG_PAGE_SIZE} {t('groups. Refine the group name in your identity provider if you can\'t find the one you\'re looking for.')}
                     </Typography>
                   )}
                 </Stack>
@@ -639,11 +634,11 @@ const AgentIdentitySection: React.FC<AgentIdentitySectionProps> = ({
             items={displayedGroups}
             isLoading={isLoadingRolesAndGroups}
             canEdit={canEditAssignments}
-            removeTooltip="Remove from group"
+            removeTooltip={t('Remove from group')}
             onRemove={groupDelta.handleRemove}
             emptyIcon={<Folder size={56} />}
-            emptyTitle="No groups assigned"
-            emptyDescription="This agent is not a member of any groups in this environment."
+            emptyTitle={t('No groups assigned')}
+            emptyDescription={t('This agent is not a member of any groups in this environment.')}
           />
         </Stack>
       </TabPanel>
@@ -651,7 +646,7 @@ const AgentIdentitySection: React.FC<AgentIdentitySectionProps> = ({
       <TabPanel value={activeTab} index={2}>
         <Stack spacing={2}>
           {canEditAssignments && (
-            <Form.ElementWrapper label="Add Role" name="add-role">
+            <Form.ElementWrapper label={t('Add Role')} name="add-role">
               {isLoadingAllRoles ? (
                 <CircularProgress size={20} />
               ) : (
@@ -661,13 +656,12 @@ const AgentIdentitySection: React.FC<AgentIdentitySectionProps> = ({
                     getOptionLabel={(option) => option.name}
                     onChange={roleDelta.handleAdd}
                     value={null}
-                    renderInput={(params) => <TextField {...params} placeholder="Search roles..." />}
-                    noOptionsText="No roles available"
+                    renderInput={(params) => <TextField {...params} placeholder={t('Search roles...')} />}
+                    noOptionsText={t('No roles available')}
                   />
                   {hasMoreRoles && (
                     <Typography variant="caption" color="text.secondary">
-                      Showing the first {CATALOG_PAGE_SIZE} roles. Refine the role name in your
-                      identity provider if you can&apos;t find the one you&apos;re looking for.
+                      {t('Showing the first')} {CATALOG_PAGE_SIZE} {t('roles. Refine the role name in your identity provider if you can\'t find the one you\'re looking for.')}
                     </Typography>
                   )}
                 </Stack>
@@ -678,11 +672,11 @@ const AgentIdentitySection: React.FC<AgentIdentitySectionProps> = ({
             items={displayedRoles}
             isLoading={isLoadingRolesAndGroups}
             canEdit={canEditAssignments}
-            removeTooltip="Remove role"
+            removeTooltip={t('Remove role')}
             onRemove={roleDelta.handleRemove}
             emptyIcon={<Shield size={56} />}
-            emptyTitle="No roles assigned"
-            emptyDescription="This agent has no role assignments in this environment."
+            emptyTitle={t('No roles assigned')}
+            emptyDescription={t('This agent has no role assignments in this environment.')}
           />
         </Stack>
       </TabPanel>
@@ -691,10 +685,10 @@ const AgentIdentitySection: React.FC<AgentIdentitySectionProps> = ({
         <Box sx={{ px: 2, pb: 2 }}>
           <Stack direction="row" spacing={1}>
             <Button variant="outlined" disabled={isSaving} onClick={handleCancelChanges}>
-              Cancel
+              {t('Cancel')}
             </Button>
             <Button variant="contained" disabled={isSaving} onClick={() => void handleSaveChanges()}>
-              {isSaving ? "Saving..." : "Save Changes"}
+              {isSaving ? t('Saving...') : t('Save Changes')}
             </Button>
           </Stack>
         </Box>
@@ -762,12 +756,12 @@ export const AgentIdComponent: React.FC = () => {
       <QueryStateFallback
         isLoading={isEnvironmentsLoading}
         isError={isEnvironmentsError}
-        errorTitle="Failed to load environments"
-        errorDescription="Something went wrong while loading this agent's environments. Please try again."
+        errorTitle={t('Failed to load environments')}
+        errorDescription={t('Something went wrong while loading this agent\'s environments. Please try again.')}
         isEmptyValue={!envName}
         emptyIcon={<ShieldOff size={56} />}
-        emptyTitle="No environments"
-        emptyDescription="This agent isn't deployed to any environment yet."
+        emptyTitle={t('No environments')}
+        emptyDescription={t('This agent isn\'t deployed to any environment yet.')}
       />
     );
   } else {
@@ -784,7 +778,7 @@ export const AgentIdComponent: React.FC = () => {
 
   return (
     <PageLayout
-      title="Agent ID"
+      title={t('Agent ID')}
       disableIcon
       actions={
         showEnvSelector ? (
@@ -794,7 +788,7 @@ export const AgentIdComponent: React.FC = () => {
               onChange={(event) => setSelectedEnvName(event.target.value as string)}
               renderValue={(value) => (
                 <Typography>
-                  {getEnvDisplayName(value as string)} Environment
+                  {getEnvDisplayName(value as string)} {t('Environment')}
                 </Typography>
               )}
             >

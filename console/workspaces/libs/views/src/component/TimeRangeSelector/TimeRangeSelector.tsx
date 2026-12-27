@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import React, { useRef, useState } from "react";
 import {
     AdapterDateFns,
@@ -126,7 +127,7 @@ export const TimeRangeSelector: React.FC<TimeRangeSelectorProps> = ({
                     </MenuItem>
                 ))}
                 <Divider />
-                <MenuItem value={CUSTOM_VALUE} onClick={openPopover}>Custom Time Range</MenuItem>
+                <MenuItem value={CUSTOM_VALUE} onClick={openPopover}>{t("Custom Time Range")}</MenuItem>
             </Select>
 
             <Popover
@@ -137,10 +138,10 @@ export const TimeRangeSelector: React.FC<TimeRangeSelectorProps> = ({
                 transformOrigin={{ vertical: "top", horizontal: "right" }}
             >
                 <Stack spacing={2} sx={{ p: 2, width: 320 }}>
-                    <Typography variant="h6">Custom Time Range</Typography>
+                    <Typography variant="h6">{t("Custom Time Range")}</Typography>
                     <Divider />
                     <DatePickers.LocalizationProvider dateAdapter={AdapterDateFns}>
-                        <Form.ElementWrapper label="Start" name="start">
+                        <Form.ElementWrapper label={t("Start")} name="start">
                             <DatePickers.DateTimePicker
                                 value={draftStart}
                                 onChange={(v) => setDraftStart(v)}
@@ -149,7 +150,7 @@ export const TimeRangeSelector: React.FC<TimeRangeSelectorProps> = ({
                                 slotProps={{ textField: { size: "small", fullWidth: true } }}
                             />
                         </Form.ElementWrapper>
-                        <Form.ElementWrapper label="End" name="end">
+                        <Form.ElementWrapper label={t("End")} name="end">
                             <DatePickers.DateTimePicker
                                 value={draftEnd}
                                 onChange={(v) => setDraftEnd(v)}
@@ -161,7 +162,7 @@ export const TimeRangeSelector: React.FC<TimeRangeSelectorProps> = ({
                     </DatePickers.LocalizationProvider>
                     <Stack direction="row" spacing={1} justifyContent="flex-end">
                         <Button size="small" variant="text" onClick={() => setPopoverOpen(false)}>
-                            Cancel
+                            {t("Cancel")}
                         </Button>
                         <Button
                             size="small"
@@ -169,7 +170,7 @@ export const TimeRangeSelector: React.FC<TimeRangeSelectorProps> = ({
                             onClick={handleApply}
                             disabled={isApplyDisabled}
                         >
-                            Apply
+                            {t("Apply")}
                         </Button>
                     </Stack>
                 </Stack>

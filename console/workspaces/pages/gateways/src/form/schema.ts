@@ -15,14 +15,15 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { z } from "zod";
 
 export const editGatewaySchema = z.object({
   displayName: z
     .string()
     .trim()
-    .min(3, "Display name is required")
-    .max(128, "Display name must be at most 128 characters"),
+    .min(3, t("Display name is required"))
+    .max(128, t("Display name must be at most 128 characters")),
   isCritical: z.boolean(),
 });
 

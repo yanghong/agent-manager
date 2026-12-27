@@ -16,6 +16,7 @@
  */
 
 import type { ComponentType } from "react";
+import { t } from "@agent-management-platform/types";
 import { Box, Chip, Tooltip } from "@wso2/oxygen-ui";
 import { Shield, ShieldCheck, ShieldPlus } from "@wso2/oxygen-ui-icons-react";
 
@@ -41,33 +42,35 @@ export interface IsolationTierMeta {
   icon: ComponentType<{ size?: string | number }>;
 }
 
+function tierLabels(level: IsolationTierMeta["tier"]) {
+  return {
+    tier: level,
+    shortLabel: t("Sandbox L{level}", { level }),
+    fullLabel: t("Sandbox Level {level}", { level }),
+  };
+}
+
 const TIER_META: Record<IsolationTierValue, IsolationTierMeta> = {
   runc: {
     value: "runc",
-    tier: 1,
-    runtimeLabel: "runc (default)",
-    shortLabel: "Sandbox L1",
-    fullLabel: "Sandbox Level 1",
+    ...tierLabels(1),
+    runtimeLabel: t("runc (default)"),
     color: "default",
     iconColor: "text.secondary",
     icon: Shield,
   },
   gvisor: {
     value: "gvisor",
-    tier: 2,
+    ...tierLabels(2),
     runtimeLabel: "gVisor",
-    shortLabel: "Sandbox L2",
-    fullLabel: "Sandbox Level 2",
     color: "info",
     iconColor: "info.main",
     icon: ShieldPlus,
   },
   kata: {
     value: "kata",
-    tier: 3,
+    ...tierLabels(3),
     runtimeLabel: "Kata Containers",
-    shortLabel: "Sandbox L3",
-    fullLabel: "Sandbox Level 3",
     color: "success",
     iconColor: "success.main",
     icon: ShieldCheck,

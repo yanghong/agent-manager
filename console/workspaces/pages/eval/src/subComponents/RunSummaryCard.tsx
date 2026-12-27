@@ -44,6 +44,8 @@ import {
 } from "@wso2/oxygen-ui-icons-react";
 import { useListMonitorRuns } from "@agent-management-platform/api-client";
 import {
+  getConsoleLocale,
+  t,
   type EvaluatorScoreSummary,
   type MonitorRunResponse,
   absoluteRouteMap,
@@ -62,7 +64,7 @@ const getRunScoreDisplay = (scores?: EvaluatorScoreSummary[]) => {
       const mean = evaluator.aggregations?.["mean"] as number | null;
       return mean != null
         ? `${evaluator.evaluatorName}: ${(mean * 100).toFixed(2)}%`
-        : `${evaluator.evaluatorName}: N/A`;
+        : t("{value1}: N/A", { value1: evaluator.evaluatorName });
     })
     .join("\n");
 
@@ -113,19 +115,19 @@ export default function RunSummaryCard() {
       () => ({
         failed: {
           icon: <CircleAlert size={14} color={palette?.error.main} />,
-          label: "Failed",
+          label: t("Failed"),
         },
         success: {
           icon: <CheckCircle size={14} color={palette?.success.main} />,
-          label: "Success",
+          label: t("Success"),
         },
         running: {
           icon: <CircularProgress size={14} />,
-          label: "Running",
+          label: t("Running"),
         },
         pending: {
           icon: <CircularProgress size={14} />,
-          label: "Pending",
+          label: t("Pending"),
         },
       }),
       [palette?.error.main, palette?.success.main],
@@ -153,7 +155,7 @@ export default function RunSummaryCard() {
           alignItems="center"
           mb={1}
         >
-          <Typography variant="subtitle1">Run Summary</Typography>
+          <Typography variant="subtitle1">{t("Run Summary")}</Typography>
           <Button
             size="small"
             variant="text"
@@ -161,7 +163,7 @@ export default function RunSummaryCard() {
             component={Link}
             to={runHistoryHref}
           >
-            View all runs
+            {t("View all runs")}
           </Button>
         </Stack>
         {isLoading ? (
@@ -178,7 +180,7 @@ export default function RunSummaryCard() {
               color="text.secondary"
               textAlign="center"
             >
-              Failed to load latest runs.
+              {t("Failed to load latest runs.")}
             </Typography>
           </Stack>
         ) : latestRuns.length === 0 ? (
@@ -192,14 +194,14 @@ export default function RunSummaryCard() {
           >
             <Activity size={36} />
             <Typography variant="body2" fontWeight={500}>
-              No runs yet
+              {t("No runs yet")}
             </Typography>
             <Typography
               variant="caption"
               color="text.secondary"
               textAlign="center"
             >
-              Run this monitor to see recent activity.
+              {t("Run this monitor to see recent activity.")}
             </Typography>
           </Box>
         ) : (
@@ -208,10 +210,10 @@ export default function RunSummaryCard() {
               <TableRow>
                 <TableCell sx={{ width: 16 }} />
                 <TableCell>
-                  <Typography variant="caption">Window Start</Typography>
+                  <Typography variant="caption">{t("Window Start")}</Typography>
                 </TableCell>
                 <TableCell>
-                  <Typography variant="caption">Run Score</Typography>
+                  <Typography variant="caption">{t("Run Score")}</Typography>
                 </TableCell>
               </TableRow>
             </TableHead>
@@ -220,7 +222,7 @@ export default function RunSummaryCard() {
                 const statusKey = run.status ?? "pending";
                 const status = statusColors[statusKey] ?? statusColors.pending;
                 const traceStart = run.traceStart
-                  ? new Date(run.traceStart).toLocaleString()
+                  ? new Date(run.traceStart).toLocaleString(getConsoleLocale())
                   : "-";
                 const isInProgress =
                   statusKey === "running" || statusKey === "pending";
@@ -243,7 +245,7 @@ export default function RunSummaryCard() {
                         "--"
                       ) : averageScore == null ? (
                         <Typography variant="caption" color="text.secondary">
-                          N/A
+                          {t("N/A")}
                         </Typography>
                       ) : (
                         <Tooltip title={tooltipContent}>

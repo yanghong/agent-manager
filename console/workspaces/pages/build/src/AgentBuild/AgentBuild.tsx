@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import React from "react";
 import { Box, Skeleton, DataGrid, Stack } from "@wso2/oxygen-ui";
 import { TopCards } from "./subComponents/TopCards";
@@ -35,13 +36,13 @@ export function AgentBuildSkeleton() {
       <DataGrid.DataGrid
         rows={[]}
         columns={[
-          { field: 'buildNumber', headerName: 'Build', flex: 0.5 },
-          { field: 'status', headerName: 'Status', flex: 0.8 },
-          { field: 'branch', headerName: 'Branch', flex: 1 },
-          { field: 'commit', headerName: 'Commit', flex: 1 },
-          { field: 'startedAt', headerName: 'Started', flex: 1 },
-          { field: 'duration', headerName: 'Duration', flex: 0.8 },
-          { field: 'actions', headerName: 'Actions', flex: 0.8 },
+          { field: 'buildNumber', headerName: t('Build'), flex: 0.5 },
+          { field: 'status', headerName: t('Status'), flex: 0.8 },
+          { field: 'branch', headerName: t('Branch'), flex: 1 },
+          { field: 'commit', headerName: t('Commit'), flex: 1 },
+          { field: 'startedAt', headerName: t('Started'), flex: 1 },
+          { field: 'duration', headerName: t('Duration'), flex: 0.8 },
+          { field: 'actions', headerName: t('Actions'), flex: 0.8 },
         ]}
         loading
         hideFooter

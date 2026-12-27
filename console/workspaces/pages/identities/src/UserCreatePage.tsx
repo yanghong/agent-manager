@@ -29,7 +29,7 @@ import {
 import { generatePath, useNavigate, useParams } from "react-router-dom";
 import { useCreateUser } from "@agent-management-platform/api-client";
 import { TextInput } from "@agent-management-platform/views";
-import { absoluteRouteMap } from "@agent-management-platform/types";
+import { t, absoluteRouteMap } from "@agent-management-platform/types";
 import { BackButton } from "./components/BackButton";
 
 export const UserCreatePage: React.FC = () => {
@@ -61,8 +61,8 @@ export const UserCreatePage: React.FC = () => {
 
   const validate = (): boolean => {
     const next: typeof errors = {};
-    if (!username.trim()) next.username = "Username is required";
-    if (!password.trim()) next.password = "Password is required";
+    if (!username.trim()) next.username = t('Username is required');
+    if (!password.trim()) next.password = t('Password is required');
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -98,20 +98,20 @@ export const UserCreatePage: React.FC = () => {
 
   return (
     <>
-      <BackButton to={usersPath} label="Back to Users" />
+      <BackButton to={usersPath} label={t('Back to Users')} />
       <Stack spacing={3} sx={{ maxWidth: 700 }}>
         {createError != null && (
           <Alert severity="error">
-            {(createError as Error)?.message ?? "Failed to create user"}
+            {(createError as Error)?.message ?? t('Failed to create user')}
           </Alert>
         )}
 
         {/* Account credentials */}
         <Form.Section>
-          <Form.Header>Account Credentials</Form.Header>
+          <Form.Header>{t('Account Credentials')}</Form.Header>
           <Form.Stack spacing={2}>
             <FormControl fullWidth error={Boolean(errors.username)}>
-              <FormLabel required>Username</FormLabel>
+              <FormLabel required>{t('Username')}</FormLabel>
               <TextField
                 fullWidth
                 value={username}
@@ -128,7 +128,7 @@ export const UserCreatePage: React.FC = () => {
             </FormControl>
 
             <TextInput
-              label="Password"
+              label={t('Password')}
               required
               type="password"
               showPasswordToggle
@@ -147,7 +147,7 @@ export const UserCreatePage: React.FC = () => {
 
         {/* Profile */}
         <Form.Section>
-          <Form.Header>Profile</Form.Header>
+          <Form.Header>{t('Profile')}</Form.Header>
           <Form.Stack spacing={2}>
             <Box
               sx={{
@@ -157,7 +157,7 @@ export const UserCreatePage: React.FC = () => {
               }}
             >
               <FormControl fullWidth>
-                <FormLabel>First Name</FormLabel>
+                <FormLabel>{t('First Name')}</FormLabel>
                 <TextField
                   fullWidth
                   value={givenName}
@@ -167,7 +167,7 @@ export const UserCreatePage: React.FC = () => {
               </FormControl>
 
               <FormControl fullWidth>
-                <FormLabel>Last Name</FormLabel>
+                <FormLabel>{t('Last Name')}</FormLabel>
                 <TextField
                   fullWidth
                   value={familyName}
@@ -186,14 +186,14 @@ export const UserCreatePage: React.FC = () => {
             onClick={() => navigate(usersPath)}
             disabled={isCreating}
           >
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button
             variant="contained"
             onClick={handleSubmit}
             disabled={isCreating || !username.trim() || !password.trim()}
           >
-            {isCreating ? "Creating..." : "Create User"}
+            {isCreating ? t('Creating...') : t('Create User')}
           </Button>
         </Stack>
       </Stack>

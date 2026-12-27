@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import {
   useBuildAgent,
   useGetAgent,
@@ -132,25 +133,23 @@ export function BuildPanel({
     <Box display="flex" flexDirection="column" height="100%">
       <DrawerHeader
         icon={<Wrench size={24} />}
-        title="Trigger Build"
+        title={t("Trigger Build")}
         onClose={onClose}
       />
       <DrawerContent>
         <Typography variant="body2" color="text.secondary">
-          Build {agent?.displayName || agentName} from the latest commit, or
-          choose a specific one below.
+          {t("Build {agent} from the latest commit, or choose a specific one below.", { agent: agent?.displayName || agentName })}
         </Typography>
 
         <Box display="flex" flexDirection="column" gap={2}>
           {isCommitsError ? (
             <Alert severity="warning">
-              Failed to load commits. The build will use the latest commit from
-              the branch.
+              {t("Failed to load commits. The build will use the latest commit from the branch.")}
             </Alert>
           ) : (
             <Box>
               <Typography variant="body2" sx={{ mb: 0.5, fontWeight: 500 }}>
-                Commit
+                {t("Commit")}
               </Typography>
               <FormControl fullWidth size="small">
                 <Select
@@ -163,7 +162,7 @@ export function BuildPanel({
                     if (!selected) {
                       return (
                         <Typography variant="body2" color="text.secondary">
-                          Latest commit
+                          {t("Latest commit")}
                         </Typography>
                       );
                     }
@@ -204,7 +203,7 @@ export function BuildPanel({
                             {commit.message?.split("\n")[0] || ""}
                           </Typography>
                           {index === 0 && (
-                            <Chip label="Latest" size="small" color="primary" variant="outlined" />
+                            <Chip label={t("Latest")} size="small" color="primary" variant="outlined" />
                           )}
                         </Box>
                         <Typography variant="caption" color="text.secondary">
@@ -215,8 +214,7 @@ export function BuildPanel({
                   ))}
                 </Select>
                 <FormHelperText>
-                  Select a commit to build, or leave unselected to use the
-                  latest
+                  {t("Select a commit to build, or leave unselected to use the latest")}
                 </FormHelperText>
               </FormControl>
             </Box>
@@ -225,7 +223,7 @@ export function BuildPanel({
 
         <Box display="flex" gap={1} justifyContent="flex-end" width="100%">
           <Button variant="outlined" color="primary" onClick={onClose}>
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button
             variant="contained"
@@ -234,7 +232,7 @@ export function BuildPanel({
             startIcon={<Wrench size={16} />}
             disabled={isPending || isLoadingAgent || !selectedBranch}
           >
-            Trigger Build
+            {t("Trigger Build")}
           </Button>
         </Box>
       </DrawerContent>

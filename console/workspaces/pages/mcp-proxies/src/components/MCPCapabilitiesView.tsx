@@ -15,6 +15,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { useState } from "react";
 import {
   Accordion,
@@ -25,6 +26,8 @@ import {
   Typography,
 } from "@wso2/oxygen-ui";
 import { ChevronDown } from "@wso2/oxygen-ui-icons-react";
+import { capabilityLabels } from "../subComponents/capabilityLabels";
+import type { CapabilityKind } from "../subComponents/mcpEndpoints";
 
 type CapabilityItem = Record<string, unknown>;
 
@@ -48,18 +51,18 @@ export function MCPCapabilitiesView({
   return (
     <Stack>
       <CapabilitySection
-        title="Tools"
+        kind="tool"
         items={tools}
         titleVariant={sectionTitleVariant}
         getItemStatus={getToolStatus}
       />
       <CapabilitySection
-        title="Resources"
+        kind="resource"
         items={resources}
         titleVariant={sectionTitleVariant}
       />
       <CapabilitySection
-        title="Prompts"
+        kind="prompt"
         items={prompts}
         titleVariant={sectionTitleVariant}
       />
@@ -68,16 +71,17 @@ export function MCPCapabilitiesView({
 }
 
 function CapabilitySection({
-  title,
+  kind,
   items,
   titleVariant,
   getItemStatus,
 }: {
-  title: string;
+  kind: CapabilityKind;
   items: CapabilityItem[];
   titleVariant: "subtitle1" | "h6";
   getItemStatus?: (item: CapabilityItem) => "allowed" | "denied" | undefined;
 }) {
+  const labels = capabilityLabels[kind];
   const [open, setOpen] = useState(false);
   const [expandedItem, setExpandedItem] = useState("");
 
@@ -90,20 +94,20 @@ function CapabilitySection({
       <AccordionSummary expandIcon={<ChevronDown size={18} />}>
         <Stack direction="row" spacing={1} alignItems="center">
           <Typography variant={titleVariant} fontWeight={600}>
-            {title}
+            {labels.plural}
           </Typography>
-          <Chip label={`Total: ${items.length}`} size="small" variant="outlined" />
+          <Chip label={t("Total: {value1}", { value1: items.length })} size="small" variant="outlined" />
         </Stack>
       </AccordionSummary>
       <AccordionDetails>
         <Stack>
           {items.length === 0 ? (
             <Typography variant="body2" color="text.secondary">
-              No {title.toLowerCase()} found.
+              {labels.empty}
             </Typography>
           ) : null}
           {items.map((item, index) => {
-            const name = getItemName(item) ?? `${title.slice(0, -1)} ${index + 1}`;
+            const name = getItemName(item) ?? `${labels.singular} ${index + 1}`;
             const key = `${name}-${index}`;
             const status = getItemStatus?.(item);
             return (
@@ -121,7 +125,7 @@ function CapabilitySection({
                     </Typography>
                     {status && (
                       <Chip
-                        label={status === "allowed" ? "Allowed" : "Denied"}
+                        label={status === "allowed" ? t("Allowed") : t("Denied")}
                         size="small"
                         variant="outlined"
                         color={status === "allowed" ? "success" : "default"}

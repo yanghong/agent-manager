@@ -33,7 +33,7 @@ import {
   type CreateAPIKeyInput,
 } from "@agent-management-platform/shared-component";
 import { PageLayout } from "@agent-management-platform/views";
-import { absoluteRouteMap } from "@agent-management-platform/types";
+import { t, absoluteRouteMap } from "@agent-management-platform/types";
 
 export const SecurityComponent: React.FC = () => {
   const { orgId, projectId, agentId, envId } = useParams();
@@ -112,14 +112,14 @@ export const SecurityComponent: React.FC = () => {
   const emptyState = !hasActiveDeployment
     ? {
         illustration: <Rocket size={48} />,
-        title: "Agent is not deployed",
-        description: "Deploy this agent to manage its API keys. Use the Deploy tab to get started.",
+        title: t("Agent is not deployed"),
+        description: t("Deploy this agent to manage its API keys. Use the Deploy tab to get started."),
       }
     : !securityEnabled && oauthEnabled
     ? {
         illustration: <KeyRound size={48} />,
-        title: "This agent uses OAuth",
-        description: "Manage OAuth authentication from the configured identity provider.",
+        title: t("This agent uses OAuth"),
+        description: t("Manage OAuth authentication from the configured identity provider."),
         action: orgId && envId ? (
           <Button
             variant="outlined"
@@ -130,15 +130,15 @@ export const SecurityComponent: React.FC = () => {
               { orgId, envName: envId },
             )}
           >
-            View Identity Provider
+            {t("View Identity Provider")}
           </Button>
         ) : undefined,
       }
     : !securityEnabled
     ? {
         illustration: <ShieldOff size={48} />,
-        title: "Agent security is disabled",
-        description: "Enable API Key Security from the deployment settings and redeploy to manage API keys.",
+        title: t("Agent security is disabled"),
+        description: t("Enable API Key Security from the deployment settings and redeploy to manage API keys."),
         action: orgId && projectId && agentId && envId ? (
           <Button
             variant="contained"
@@ -149,14 +149,14 @@ export const SecurityComponent: React.FC = () => {
               { orgId, projectId, agentId, envId },
             )}
           >
-            Go to Deployment Settings
+            {t("Go to Deployment Settings")}
           </Button>
         ) : undefined,
       }
     : null;
 
   return (
-    <PageLayout title="API Keys" disableIcon actions={<EnvironmentSelector />}>
+    <PageLayout title={t("API Keys")} disableIcon actions={<EnvironmentSelector />}>
       {isLoading ? (
         <Skeleton variant="rectangular" width="100%" height={200} />
       ) : emptyState ? (
@@ -171,9 +171,7 @@ export const SecurityComponent: React.FC = () => {
             onClose={() => setGatewayOffline(false)}
             sx={{ mb: 2 }}
           >
-            The gateway is not connected to the control plane right now. The
-            API key has been stored but will only work once the gateway
-            reconnects.
+            {t("The gateway is not connected to the control plane right now. The API key has been stored but will only work once the gateway reconnects.")}
           </Alert>
         )}
         <APIKeysManager
@@ -182,7 +180,7 @@ export const SecurityComponent: React.FC = () => {
           isError={isError}
           isCreating={isCreating}
           isRevoking={isRevoking}
-          emptyDescription="Create an API key to authenticate requests to this agent."
+          emptyDescription={t("Create an API key to authenticate requests to this agent.")}
           onCreate={handleCreate}
           onRevoke={handleRevoke}
         />

@@ -23,11 +23,12 @@ import {
   useMemo,
   useState,
 } from "react";
-import type {
-  LLMModel,
-  LLMModelProvider,
-  LLMProviderResponse,
-  UpdateLLMProviderRequest,
+import {
+  t,
+  type LLMModel,
+  type LLMModelProvider,
+  type LLMProviderResponse,
+  type UpdateLLMProviderRequest,
 } from "@agent-management-platform/types";
 import {
   Alert,
@@ -156,14 +157,14 @@ export function LLMProviderModelsTab({
           modelProviders: result.data.modelProviders,
         });
         setStatus({
-          message: "Model provider added successfully.",
+          message: t("Model provider added successfully."),
           severity: "success",
         });
         setDrawerOpen(false);
         setDrawerSelectedOption(null);
       } catch {
         setStatus({
-          message: "Failed to add model provider.",
+          message: t("Failed to add model provider."),
           severity: "error",
         });
       }
@@ -176,7 +177,7 @@ export function LLMProviderModelsTab({
       if (modelProviders.length >= MAX_MODEL_PROVIDERS) {
         setStatus({
           message:
-            "Only one model provider is supported for this service provider.",
+            t("Only one model provider is supported for this service provider."),
           severity: "warning",
         });
       }
@@ -221,12 +222,12 @@ export function LLMProviderModelsTab({
           index === 0 && next.length > 0 ? 0 : Math.max(0, index - 1),
         );
         setStatus({
-          message: "Model provider removed successfully.",
+          message: t("Model provider removed successfully."),
           severity: "success",
         });
       } catch {
         setStatus({
-          message: "Failed to remove model provider.",
+          message: t("Failed to remove model provider."),
           severity: "error",
         });
       }
@@ -241,7 +242,7 @@ export function LLMProviderModelsTab({
       const trimmed = modelId.trim();
       const parsed = newModelNameSchema.safeParse(trimmed);
       if (!parsed.success) {
-        setAddModelError("Model id is required");
+        setAddModelError(t("Model id is required"));
         return;
       }
 
@@ -253,7 +254,7 @@ export function LLMProviderModelsTab({
       );
       if (exists) {
         setStatus({
-          message: "This model already exists for the selected provider.",
+          message: t("This model already exists for the selected provider."),
           severity: "warning",
         });
         return;
@@ -288,12 +289,12 @@ export function LLMProviderModelsTab({
         setAddModelInput("");
         setAddModelError(null);
         setStatus({
-          message: "Model added successfully.",
+          message: t("Model added successfully."),
           severity: "success",
         });
       } catch {
         setStatus({
-          message: "Failed to add model.",
+          message: t("Failed to add model."),
           severity: "error",
         });
       }
@@ -334,12 +335,12 @@ export function LLMProviderModelsTab({
           modelProviders: result.data.modelProviders,
         });
         setStatus({
-          message: "Model removed successfully.",
+          message: t("Model removed successfully."),
           severity: "success",
         });
       } catch {
         setStatus({
-          message: "Failed to remove model.",
+          message: t("Failed to remove model."),
           severity: "error",
         });
       }
@@ -384,7 +385,7 @@ export function LLMProviderModelsTab({
         <Alert severity="error" sx={{ width: "100%" }}>
           {providerError instanceof Error
             ? providerError.message
-            : "Failed to load provider."}
+            : t("Failed to load provider.")}
         </Alert>
       )}
 
@@ -403,15 +404,15 @@ export function LLMProviderModelsTab({
       <Grid container spacing={3}>
         <Grid size={{ xs: 12, md: 4 }} sx={{ minWidth: 280 }}>
           <Typography variant="h6" component="h2" sx={{ mb: 2 }}>
-            Model Provider
+            {t("Model Provider")}
           </Typography>
 
           {modelProviders.length === 0 ? (
             <ListingTable.Container>
               <ListingTable.EmptyState
                 illustration={<ServerCog size={64} />}
-                title="No providers added yet"
-                description="Add a model provider to manage its models."
+                title={t("No providers added yet")}
+                description={t("Add a model provider to manage its models.")}
                 action={
                   <Button
                     variant="contained"
@@ -419,7 +420,7 @@ export function LLMProviderModelsTab({
                     onClick={() => setDrawerOpen(true)}
                     disabled={isSaving}
                   >
-                    Add Model Provider
+                    {t("Add Model Provider")}
                   </Button>
                 }
               />
@@ -460,7 +461,7 @@ export function LLMProviderModelsTab({
                       void handleRemoveProvider(index);
                     }}
                     disabled={isSaving}
-                    aria-label="Remove provider"
+                    aria-label={t("Remove provider")}
                   >
                     <X size={16} />
                   </IconButton>
@@ -469,7 +470,7 @@ export function LLMProviderModelsTab({
               <Tooltip
                 title={
                   atMaxProviders
-                    ? "Only one model provider is supported for this service provider."
+                    ? t("Only one model provider is supported for this service provider.")
                     : ""
                 }
               >
@@ -481,7 +482,7 @@ export function LLMProviderModelsTab({
                     disabled={atMaxProviders || isSaving}
                     fullWidth
                   >
-                    Add Model Provider
+                    {t("Add Model Provider")}
                   </Button>
                 </span>
               </Tooltip>
@@ -491,7 +492,7 @@ export function LLMProviderModelsTab({
 
         <Grid size={{ xs: 12, md: 8 }} sx={{ flex: 1 }}>
           <Typography variant="h6" component="h2" sx={{ mb: 2 }}>
-            Models Available
+            {t("Models Available")}
             {selectedProvider && ` — ${selectedProvider.name ?? selectedProvider.id}`}
           </Typography>
 
@@ -499,17 +500,17 @@ export function LLMProviderModelsTab({
             <ListingTable.Container>
               <ListingTable.EmptyState
                 illustration={<Inbox size={64} />}
-                title="Select a provider to see models"
-                description="Choose a model provider from the list on the left."
+                title={t("Select a provider to see models")}
+                description={t("Choose a model provider from the list on the left.")}
               />
             </ListingTable.Container>
           ) : (
             <Stack spacing={2}>
               <FormControl fullWidth size="small">
-                <FormLabel>Type model id and press Enter</FormLabel>
+                <FormLabel>{t("Type model id and press Enter")}</FormLabel>
                 <TextField
                   size="small"
-                  placeholder="e.g., gpt-4.1-mini"
+                  placeholder={t("e.g., gpt-4.1-mini")}
                   value={addModelInput}
                   onChange={(e) => {
                     setAddModelInput(e.target.value);
@@ -531,8 +532,8 @@ export function LLMProviderModelsTab({
                   <ListingTable.Container sx={{ width: "100%" }}>
                     <ListingTable.EmptyState
                       illustration={<Package size={64} />}
-                      title="No models found for this provider yet"
-                      description="Type a model id above and press Enter to add."
+                      title={t("No models found for this provider yet")}
+                      description={t("Type a model id above and press Enter to add.")}
                     />
                   </ListingTable.Container>
                 ) : (
@@ -564,10 +565,10 @@ export function LLMProviderModelsTab({
       >
         <Box sx={{ p: 3, display: "flex", flexDirection: "column", height: "100%" }}>
           <Typography variant="h6" component="h2" sx={{ mb: 0.5 }}>
-            Add Model Provider
+            {t("Add Model Provider")}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Select a provider to add its model catalog.
+            {t("Select a provider to add its model catalog.")}
           </Typography>
 
           <Stack spacing={1} sx={{ flex: 1, overflowY: "auto" }}>
@@ -607,7 +608,7 @@ export function LLMProviderModelsTab({
                       )}
                     </Stack>
                     {isAdded && (
-                      <Chip label="Added" size="small" color="success" />
+                      <Chip label={t("Added")} size="small" color="success" />
                     )}
                   </Stack>
                 </Box>
@@ -622,7 +623,7 @@ export function LLMProviderModelsTab({
                 setDrawerSelectedOption(null);
               }}
             >
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button
               variant="contained"
@@ -633,7 +634,7 @@ export function LLMProviderModelsTab({
                 addedProviderIds.has(drawerSelectedOption)
               }
             >
-              Add
+              {t("Add")}
             </Button>
           </Stack>
         </Box>

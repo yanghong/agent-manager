@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { CircularProgress, Form, Stack, TextField, Typography } from "@wso2/oxygen-ui";
 import { useCallback, useEffect, useMemo } from "react";
 import { useParams } from "react-router-dom";
@@ -109,12 +110,12 @@ export const CatalogAgentForm = ({
 
   return (
     <Form.Section>
-      <Form.Subheader>Agent Details</Form.Subheader>
+      <Form.Subheader>{t("Agent Details")}</Form.Subheader>
       <Form.Stack spacing={2}>
-        <Form.ElementWrapper label="Name" name="displayName">
+        <Form.ElementWrapper label={t("Name")} name="displayName">
           <TextField
             id="displayName"
-            placeholder="e.g., Customer Support Agent"
+            placeholder={t("e.g., Customer Support Agent")}
             value={formData.displayName}
             onChange={(e) => handleFieldChange("displayName", e.target.value)}
             error={!!errors.displayName}
@@ -122,29 +123,29 @@ export const CatalogAgentForm = ({
               isGeneratingName ? (
                 <Stack direction="row" alignItems="center" gap={1}>
                   <CircularProgress size={12} />
-                  <Typography variant="caption">Validating name...</Typography>
+                  <Typography variant="caption">{t("Validating name...")}</Typography>
                 </Stack>
               ) : (
-                errors.displayName || "A name for your agent"
+                errors.displayName || t("A name for your agent")
               )
             }
             fullWidth
           />
         </Form.ElementWrapper>
-        <Form.ElementWrapper label="Description (optional)" name="description">
+        <Form.ElementWrapper label={t("Description (optional)")} name="description">
           <MarkdownEditor
             id="description"
-            placeholder="Short description of what this agent does. Markdown is supported."
+            placeholder={t("Short description of what this agent does. Markdown is supported.")}
             value={formData.description || ""}
             onChange={(value) => handleFieldChange("description", value)}
             error={!!errors.description}
             helperText={errors.description}
           />
         </Form.ElementWrapper>
-        <Form.ElementWrapper label="Labels (optional)" name="labels">
+        <Form.ElementWrapper label={t("Labels (optional)")} name="labels">
           <LabelsEditor
             hideTitle
-            description="Attach key/value labels to organize and filter agents."
+            description={t("Attach key/value labels to organize and filter agents.")}
             value={formData.labels ?? {}}
             onChange={(labels) => handleFieldChange("labels", labels)}
           />

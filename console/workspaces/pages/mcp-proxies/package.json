@@ -16,6 +16,7 @@
     "/dist"
   ],
   "scripts": {
+    "test": "node --test tests/mcpEndpoints.test.mjs",
     "format": "prettier --write --parser typescript '**/*.{ts,tsx}'",
     "lint": "eslint --config ./eslint.config.js",
     "clean": "rm -rf dist",

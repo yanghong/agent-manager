@@ -23,7 +23,7 @@ import {
     useListCatalogLLMProviders,
     useListLLMProviderTemplates,
 } from "@agent-management-platform/api-client";
-import type { AgentModelConfigListItem } from "@agent-management-platform/types";
+import { t, type AgentModelConfigListItem } from "@agent-management-platform/types";
 import { buildLLMProviderViewHref } from "./configureTabLink";
 import { ConfigListCard } from "./ConfigListCard";
 import { getAvatarInitials } from "@agent-management-platform/views";
@@ -107,14 +107,14 @@ export const LLMProviderConfigCard: React.FC<LLMProviderConfigCardProps> = ({
 
     const isLoading = isLoadingConfig || isLoadingCatalog;
     const subtitle = guardrailNames.length > 0
-        ? `Guardrails: ${guardrailNames.join(", ")}`
-        : "No guardrails configured";
+        ? t("Guardrails: {value1}", { value1: guardrailNames.join(", ") })
+        : t("No guardrails configured");
 
     const providerName = envMapping?.configuration?.providerName;
 
     const template = useMemo(() => {
         const catalogEntry = providerCatalog?.entries.find((e) => e.handle === providerName);
-        return templatesData?.templates.find((t) => t.id === catalogEntry?.template);
+        return templatesData?.templates.find((item) => item.id === catalogEntry?.template);
     }, [providerCatalog, templatesData, providerName]);
 
     if (!visible) {

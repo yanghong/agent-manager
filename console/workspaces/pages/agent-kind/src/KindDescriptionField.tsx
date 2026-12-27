@@ -16,10 +16,11 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { Form } from "@wso2/oxygen-ui";
 import { MarkdownEditor } from "@agent-management-platform/shared-component";
 
-export const KIND_DESCRIPTION_PLACEHOLDER = "Describe this Agent Kind. Markdown is supported.";
+export const KIND_DESCRIPTION_PLACEHOLDER = t("Describe this Agent Kind. Markdown is supported.");
 
 export interface KindDescriptionFieldProps {
   id: string;
@@ -30,7 +31,7 @@ export interface KindDescriptionFieldProps {
 /** The "Description" field shared by the Agent Kind create/edit forms. */
 export function KindDescriptionField({ id, value, onChange }: KindDescriptionFieldProps) {
   return (
-    <Form.ElementWrapper label="Description" name={id}>
+    <Form.ElementWrapper label={t("Description")} name={id}>
       <MarkdownEditor
         id={id}
         placeholder={KIND_DESCRIPTION_PLACEHOLDER}

@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { useEffect, useId, useRef, useState } from "react";
 import { Box, FormHelperText, FormLabel, IconButton, Stack, Tab, Tabs, TextField, Tooltip, Typography } from "@wso2/oxygen-ui";
 import { Bold, Heading2, Italic, Link2, List, Quote } from "@wso2/oxygen-ui-icons-react";
@@ -27,37 +28,37 @@ type MarkdownEditorTab = "write" | "preview";
 const TOOLBAR_ACTIONS = [
   {
     key: "heading",
-    label: "Heading",
+    label: t("Heading"),
     Icon: Heading2,
     apply: (sel: TextSelection, end: number) => prefixLines(sel, end, "### "),
   },
   {
     key: "bold",
-    label: "Bold",
+    label: t("Bold"),
     Icon: Bold,
     apply: (sel: TextSelection, end: number) => wrapSelection(sel, end, "**", "**", "bold text"),
   },
   {
     key: "italic",
-    label: "Italic",
+    label: t("Italic"),
     Icon: Italic,
     apply: (sel: TextSelection, end: number) => wrapSelection(sel, end, "*", "*", "italic text"),
   },
   {
     key: "quote",
-    label: "Quote",
+    label: t("Quote"),
     Icon: Quote,
     apply: (sel: TextSelection, end: number) => prefixLines(sel, end, "> "),
   },
   {
     key: "list",
-    label: "Bulleted list",
+    label: t("Bulleted list"),
     Icon: List,
     apply: (sel: TextSelection, end: number) => prefixLines(sel, end, "- "),
   },
   {
     key: "link",
-    label: "Link",
+    label: t("Link"),
     Icon: Link2,
     apply: insertLink,
   },
@@ -152,8 +153,8 @@ export const MarkdownEditor = ({
             onChange={(_, next: MarkdownEditorTab) => setTab(next)}
             sx={{ minHeight: 36, "& .MuiTab-root": { minHeight: 36, py: 0.5 } }}
           >
-            <Tab value="write" label="Write" />
-            <Tab value="preview" label="Preview" />
+            <Tab value="write" label={t("Write")} />
+            <Tab value="preview" label={t("Preview")} />
           </Tabs>
           {tab === "write" && (
             <Stack direction="row" spacing={0.25} sx={{ pr: 0.75 }}>
@@ -194,7 +195,7 @@ export const MarkdownEditor = ({
             <MarkdownView content={value} />
           ) : (
             <Typography variant="body2" color="text.disabled">
-              Nothing to preview
+              {t("Nothing to preview")}
             </Typography>
           )}
         </Box>

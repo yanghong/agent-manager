@@ -57,10 +57,7 @@ import {
   useUpdateAgentConfigurations,
   useUpdateAgentDeploySettings,
 } from "@agent-management-platform/api-client";
-import type {
-  EnvironmentVariable,
-  UpdateAgentDeploySettingsRequest,
-} from "@agent-management-platform/types";
+import { t, getConsoleLocale, type EnvironmentVariable, type UpdateAgentDeploySettingsRequest } from "@agent-management-platform/types";
 import { compatibleInstrumentationVersions, pickInstrumentationVersion } from "../utils/instrumentation";
 import { isStoredSecret, sortSystemLast, toSubmittableEnv } from "../utils/envVars";
 import {
@@ -219,7 +216,7 @@ export function EditDeployConfigDrawer({
 
     if (mode === "update") {
       if (showSecurity && securityRef.current && !securityRef.current.validate()) {
-        pushSnackBar({ message: "Fix the highlighted security settings before applying", type: "error" });
+        pushSnackBar({ message: t('Fix the highlighted security settings before applying'), type: "error" });
         return;
       }
 
@@ -259,7 +256,7 @@ export function EditDeployConfigDrawer({
     }
 
     if (!imageId) {
-      pushSnackBar({ message: "imageId is required for the initial deploy", type: "error" });
+      pushSnackBar({ message: t('imageId is required for the initial deploy'), type: "error" });
       return;
     }
     deployAgent(
@@ -291,14 +288,12 @@ export function EditDeployConfigDrawer({
       },
       {
         onSuccess: (res) => {
-          const expires = new Date(res.expiresAt * 1000).toLocaleDateString();
+          const expires = new Date(res.expiresAt * 1000).toLocaleDateString(getConsoleLocale());
           addConfirmation({
-            title: "Apply to restart the agent?",
+            title: t('Apply to restart the agent?'),
             description:
-              `Tracing API key regenerated (expires ${expires}). Apply the configuration to ` +
-              `restart the agent in ${environment} so the new key takes effect. Previously issued ` +
-              "keys remain valid until they expire.",
-            confirmButtonText: "Apply",
+              t('Tracing API key regenerated (expires {expires}). Apply the configuration to restart the agent in {environment} so the new key takes effect. Previously issued keys remain valid until they expire.', { expires, environment }),
+            confirmButtonText: t('Apply'),
             confirmButtonColor: "warning",
             onConfirm: () => handleSave(),
           });
@@ -312,7 +307,7 @@ export function EditDeployConfigDrawer({
           pushSnackBar({
             message:
               extractServerErrorMessage(error, { maxReasonLength: MAX_SNACKBAR_REASON_LENGTH }) ??
-              "Failed to regenerate tracing token",
+              t('Failed to regenerate tracing token'),
             type: "error",
           });
         },
@@ -398,10 +393,10 @@ export function EditDeployConfigDrawer({
 
           {showTracing && (
             <Form.Section>
-              <Form.Header>Tracing - Instrumentation</Form.Header>
+              <Form.Header>{t('Tracing - Instrumentation')}</Form.Header>
               <Stack spacing={2}>
                 <Stack direction="row" justifyContent="space-between" alignItems="center">
-                  <Typography variant="body2">Auto-Instrumentation</Typography>
+                  <Typography variant="body2">{t('Auto-Instrumentation')}</Typography>
                   <Switch
                     size="small"
                     checked={tracingEnabled}
@@ -412,10 +407,10 @@ export function EditDeployConfigDrawer({
 
                 {tracingEnabled && isPythonBuildpack && (
                   <Stack direction="row" justifyContent="space-between" alignItems="center">
-                    <Typography variant="body2">Instrumentation Version</Typography>
+                    <Typography variant="body2">{t('Instrumentation Version')}</Typography>
                     {compatibleInstrumentation.length === 0 && buildOptions ? (
                       <Typography variant="caption" color="text.secondary">
-                        None available for Python {agentPythonVersion ?? "runtime"}
+                        {t('None available for Python {version}', { version: agentPythonVersion ?? t('runtime') })}
                       </Typography>
                     ) : (
                       <Select
@@ -442,9 +437,9 @@ export function EditDeployConfigDrawer({
 
                 <Stack direction="row" justifyContent="space-between" alignItems="center">
                   <Stack>
-                    <Typography variant="body2">Tracing API Key</Typography>
+                    <Typography variant="body2">{t('Tracing API Key')}</Typography>
                     <Typography variant="caption" color="text.secondary">
-                      The API key the agent uses to authenticate trace ingestion
+                      {t('The API key the agent uses to authenticate trace ingestion')}
                     </Typography>
                   </Stack>
                   <Stack direction="row" spacing={1} alignItems="center">
@@ -463,7 +458,7 @@ export function EditDeployConfigDrawer({
                       onClick={handleRegenerateToken}
                       disabled={isRegenerating || isPending}
                     >
-                      Regenerate
+                      {t('Regenerate')}
                     </Button>
                   </Stack>
                 </Stack>
@@ -473,7 +468,7 @@ export function EditDeployConfigDrawer({
 
           <Form.Section>
             <Stack direction="row" justifyContent="space-between" alignItems="center">
-              <Form.Header>Environment Variables</Form.Header>
+              <Form.Header>{t('Environment Variables')}</Form.Header>
               <Stack direction="row" gap={1}>
                 <EnvFileUploadButton
                   onParsed={handleEnvFileParsed}
@@ -486,13 +481,13 @@ export function EditDeployConfigDrawer({
                   onClick={handleAddEnv}
                   disabled={isPending || !seededRef.current}
                 >
-                  Add
+                  {t('Add')}
                 </Button>
               </Stack>
             </Stack>
             {env.length === 0 ? (
               <Typography variant="body2" color="text.secondary">
-                No environment variables. Click Add to define them.
+                {t('No environment variables. Click Add to define them.')}
               </Typography>
             ) : (
               <Stack spacing={1}>
@@ -517,7 +512,7 @@ export function EditDeployConfigDrawer({
 
           <Form.Section>
             <Stack direction="row" justifyContent="space-between" alignItems="center">
-              <Form.Header>File Mounts</Form.Header>
+              <Form.Header>{t('File Mounts')}</Form.Header>
               <Button
                 size="small"
                 variant="outlined"
@@ -525,12 +520,12 @@ export function EditDeployConfigDrawer({
                 onClick={handleAddFile}
                 disabled={isPending || !seededRef.current}
               >
-                Add
+                {t('Add')}
               </Button>
             </Stack>
             {files.length === 0 ? (
               <Typography variant="body2" color="text.secondary">
-                No file mounts. Click Add to define them.
+                {t('No file mounts. Click Add to define them.')}
               </Typography>
             ) : (
               <Stack spacing={1} divider={<Divider />}>
@@ -552,7 +547,7 @@ export function EditDeployConfigDrawer({
 
           <Box display="flex" justifyContent="flex-end" gap={1}>
             <Button variant="outlined" onClick={onClose} disabled={isPending}>
-              Cancel
+              {t('Cancel')}
             </Button>
             <RestrictedAction decision={deployAccess}>
               <Button
@@ -564,7 +559,7 @@ export function EditDeployConfigDrawer({
                 }
                 startIcon={isPending ? <CircularProgress size={16} /> : undefined}
               >
-                {isPending ? "Applying..." : mode === "deploy" ? "Apply & Deploy" : "Apply"}
+                {isPending ? t('Applying...') : mode === "deploy" ? t('Apply & Deploy') : t('Apply')}
               </Button>
             </RestrictedAction>
           </Box>

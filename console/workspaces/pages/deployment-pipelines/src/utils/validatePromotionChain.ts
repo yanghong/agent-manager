@@ -15,7 +15,7 @@
  * under the License.
  */
 
-import type { PromotionPath } from "@agent-management-platform/types";
+import { t, type PromotionPath } from "@agent-management-platform/types";
 
 export interface PromotionChainValidation {
   valid: boolean;
@@ -32,7 +32,7 @@ export interface PromotionChainValidation {
  */
 export function validatePromotionChain(paths: PromotionPath[]): PromotionChainValidation {
   if (paths.length === 0) {
-    return { valid: false, error: "Pipeline has no promotion paths defined" };
+    return { valid: false, error: t("Pipeline has no promotion paths defined") };
   }
 
   // Build adjacency map: source -> [targets]
@@ -40,10 +40,10 @@ export function validatePromotionChain(paths: PromotionPath[]): PromotionChainVa
   const allTargets = new Set<string>();
 
   for (const path of paths) {
-    const targets = path.targetEnvironmentRefs.map((t) => t.name).filter(Boolean);
+    const targets = path.targetEnvironmentRefs.map((target) => target.name).filter(Boolean);
     if (targets.length === 0) continue;
     graph.set(path.sourceEnvironmentRef, targets);
-    targets.forEach((t) => allTargets.add(t));
+    targets.forEach((target) => allTargets.add(target));
   }
 
   // Single-env pipeline: all paths have no real targets (OC dummy target stripped).
@@ -57,12 +57,12 @@ export function validatePromotionChain(paths: PromotionPath[]): PromotionChainVa
   const roots = [...sources].filter((s) => !allTargets.has(s));
 
   if (roots.length === 0) {
-    return { valid: false, error: "Promotion paths contain a cycle — no starting environment found" };
+    return { valid: false, error: t("Promotion paths contain a cycle — no starting environment found") };
   }
   if (roots.length > 1) {
     return {
       valid: false,
-      error: `Promotion paths are disconnected — ${roots.length} separate starting environments (${roots.join(", ")})`,
+      error: t("Promotion paths are disconnected — {value1} separate starting environments ({value2})", { value1: roots.length, value2: roots.join(", ") }),
     };
   }
 
@@ -85,7 +85,7 @@ export function validatePromotionChain(paths: PromotionPath[]): PromotionChainVa
   }
 
   if (hasCycle(roots[0])) {
-    return { valid: false, error: "Promotion paths contain a cycle" };
+    return { valid: false, error: t("Promotion paths contain a cycle") };
   }
 
   // hasCycle's DFS visits every node reachable from roots[0]; any source not
@@ -95,7 +95,7 @@ export function validatePromotionChain(paths: PromotionPath[]): PromotionChainVa
   if (unreachable.length > 0) {
     return {
       valid: false,
-      error: `Promotion paths are disconnected — environments not reachable from root: ${unreachable.join(", ")}`,
+      error: t("Promotion paths are disconnected — environments not reachable from root: {value1}", { value1: unreachable.join(", ") }),
     };
   }
 

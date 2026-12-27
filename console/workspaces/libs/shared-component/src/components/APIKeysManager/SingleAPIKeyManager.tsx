@@ -46,7 +46,7 @@ import {
   Trash2 as DeleteIcon,
 } from "@wso2/oxygen-ui-icons-react";
 import { NoDataFound } from "@agent-management-platform/views";
-import type { APIKeyInfo } from "@agent-management-platform/types";
+import { t, type APIKeyInfo } from "@agent-management-platform/types";
 
 export interface SingleAPIKeyManagerProps {
   /**
@@ -111,7 +111,7 @@ function NewKeyBanner({
       sx={{ mb: 2, "& .MuiAlert-message": { flexGrow: 1 } }}
     >
       <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
-        You will only see this key once. Copy it now.
+        {t("You will only see this key once. Copy it now.")}
       </Typography>
       <Box display="flex" alignItems="center" gap={1}>
         <TextField
@@ -120,8 +120,8 @@ function NewKeyBanner({
           value={apiKey}
           slotProps={{ input: { readOnly: true } }}
         />
-        <Tooltip title={copied ? "Copied!" : "Copy"}>
-          <IconButton size="small" onClick={handleCopy} aria-label="Copy API key">
+        <Tooltip title={copied ? t("Copied!") : t("Copy")}>
+          <IconButton size="small" onClick={handleCopy} aria-label={t("Copy API key")}>
             <Copy size={16} />
           </IconButton>
         </Tooltip>
@@ -155,7 +155,7 @@ function ConfirmDialog({
       </DialogContent>
       <DialogActions>
         <Button variant="outlined" onClick={onClose} disabled={isBusy}>
-          Cancel
+          {t("Cancel")}
         </Button>
         <Button
           variant="contained"
@@ -180,7 +180,7 @@ function ConfirmDialog({
  */
 export function SingleAPIKeyManager({
   scopeKey,
-  title = "API Keys",
+  title = t("API Keys"),
   description,
   apiKey,
   isLoading,
@@ -188,7 +188,7 @@ export function SingleAPIKeyManager({
   isGenerating,
   isDeleting = false,
   isRegenerating = false,
-  emptyDescription = "Generate an API key to authenticate requests through this configuration.",
+  emptyDescription = t("Generate an API key to authenticate requests through this configuration."),
   disabledReason,
   onGenerate,
   onDelete,
@@ -261,7 +261,7 @@ export function SingleAPIKeyManager({
             onClick={() => void handleGenerate()}
             disabled={busy}
           >
-            {isGenerating ? "Generating…" : "Generate"}
+            {isGenerating ? t("Generating…") : t("Generate")}
           </Button>
         )}
       </Stack>
@@ -280,7 +280,7 @@ export function SingleAPIKeyManager({
           <Alert severity="info">{disabledReason}</Alert>
         ) : isError ? (
           <Alert severity="error" icon={<AlertTriangle size={18} />}>
-            Failed to load the API key. Please refresh the page.
+            {t("Failed to load the API key. Please refresh the page.")}
           </Alert>
         ) : apiKey ? (
           <Card variant="outlined">
@@ -335,7 +335,7 @@ export function SingleAPIKeyManager({
                     onClick={() => setRegenerateOpen(true)}
                     disabled={busy}
                   >
-                    Regenerate
+                    {t("Regenerate")}
                   </Button>
                   <Button
                     variant="outlined"
@@ -351,7 +351,7 @@ export function SingleAPIKeyManager({
                     onClick={() => setDeleteOpen(true)}
                     disabled={busy}
                   >
-                    Delete
+                    {t("Delete")}
                   </Button>
                 </Stack>
               </Stack>
@@ -368,7 +368,7 @@ export function SingleAPIKeyManager({
             <NoDataFound
               disableBackground
               icon={<Key size={48} />}
-              message="No API key generated yet"
+              message={t("No API key generated yet")}
               subtitle={emptyDescription}
             />
           </Box>
@@ -377,18 +377,18 @@ export function SingleAPIKeyManager({
 
       <ConfirmDialog
         open={deleteOpen}
-        title="Delete API key?"
-        message="This will revoke and permanently remove the API key. Any client using it will immediately stop being able to authenticate."
-        confirmLabel={isDeleting ? "Deleting…" : "Delete"}
+        title={t("Delete API key?")}
+        message={t("This will revoke and permanently remove the API key. Any client using it will immediately stop being able to authenticate.")}
+        confirmLabel={isDeleting ? t("Deleting…") : t("Delete")}
         isBusy={isDeleting}
         onClose={() => setDeleteOpen(false)}
         onConfirm={handleDelete}
       />
       <ConfirmDialog
         open={regenerateOpen}
-        title="Regenerate API key?"
-        message="This will revoke the current API key and generate a new one. The current key will immediately stop working, and the new key is shown only once."
-        confirmLabel={isRegenerating ? "Regenerating…" : "Regenerate"}
+        title={t("Regenerate API key?")}
+        message={t("This will revoke the current API key and generate a new one. The current key will immediately stop working, and the new key is shown only once.")}
+        confirmLabel={isRegenerating ? t("Regenerating…") : t("Regenerate")}
         isBusy={isRegenerating}
         onClose={() => setRegenerateOpen(false)}
         onConfirm={() => void handleRegenerate()}

@@ -22,7 +22,7 @@ import {
   XCircle,
   TrendingUp,
 } from "@wso2/oxygen-ui-icons-react";
-import { BuildStatus } from "@agent-management-platform/types";
+import { t, BuildStatus } from "@agent-management-platform/types";
 import { useGetAgentBuilds } from "@agent-management-platform/api-client";
 import { useParams } from "react-router-dom";
 
@@ -112,8 +112,8 @@ export const TopCards: React.FC = () => {
     <Grid container spacing={3}>
       <Grid size={{ xs: 12, sm: 6, md: 4 }}>
         <StatCard
-          value={latestBuild?.status ?? "No builds"}
-          label="Latest Build Status"
+          value={latestBuild?.status ? t(latestBuild.status) : t('No builds')}
+          label={t('Latest Build Status')}
           icon={latestBuildIcon}
           iconColor={latestBuild ? getBuildIconColor(latestBuildStatus as BuildStatus) : "error"}
         />
@@ -121,7 +121,7 @@ export const TopCards: React.FC = () => {
       <Grid size={{ xs: 12, sm: 6, md: 4 }}>
         <StatCard
           value={`${(successRate * 100).toFixed(1)}%`}
-          label="Build Success Rate"
+          label={t('Build Success Rate')}
           icon={<TrendingUp size={24} />}
           iconColor={getSuccessRateColor(successRate)}
         />
@@ -129,7 +129,7 @@ export const TopCards: React.FC = () => {
       <Grid size={{ xs: 12, sm: 6, md: 4 }}>
         <StatCard
           value={totalBuilds.toString()}
-          label="Total Builds"
+          label={t('Total Builds')}
           icon={<CheckCircle size={24} />}
           iconColor="primary"
         />

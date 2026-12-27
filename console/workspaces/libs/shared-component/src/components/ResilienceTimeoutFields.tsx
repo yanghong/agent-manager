@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import {
   Accordion,
   AccordionDetails,
@@ -60,13 +61,13 @@ export function ResilienceTimeoutFields({
     <Accordion defaultExpanded={defaultExpanded} disableGutters variant="outlined">
       <AccordionSummary expandIcon={<ChevronDown size={18} />}>
         <Typography variant="subtitle2" fontWeight={600}>
-          Resilience
+          {t("Resilience")}
         </Typography>
       </AccordionSummary>
       <AccordionDetails>
         <Stack direction={{ xs: "column", md: "row" }} spacing={2} useFlexGap>
           <FormControl sx={{ flex: 1 }} fullWidth error={Boolean(requestTimeoutError)}>
-            <FormLabel>Request Timeout</FormLabel>
+            <FormLabel>{t("Request Timeout")}</FormLabel>
             <TextField
               size="small"
               value={requestTimeout}
@@ -78,7 +79,7 @@ export function ResilienceTimeoutFields({
             />
           </FormControl>
           <FormControl sx={{ flex: 1 }} fullWidth error={Boolean(idleTimeoutError)}>
-            <FormLabel>Idle Timeout</FormLabel>
+            <FormLabel>{t("Idle Timeout")}</FormLabel>
             <TextField
               size="small"
               value={idleTimeout}

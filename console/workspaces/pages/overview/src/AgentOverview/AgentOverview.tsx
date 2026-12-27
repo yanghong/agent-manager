@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { useGetAgent, useGetAgentKind, useUserDisplayName } from "@agent-management-platform/api-client";
 import { InternalAgentOverview } from "./InternalAgentOverview";
 import { useParams } from "react-router-dom";
@@ -62,7 +63,7 @@ export function AgentOverview() {
         <>
             <PageLayout
                 variant="card"
-                title={agent?.displayName ?? "Agent"}
+                title={agent?.displayName ?? t("Agent")}
                 isLoading={isAgentLoading}
                 titleTail={
                     <Stack direction="row" spacing={1} alignItems="center">
@@ -77,7 +78,7 @@ export function AgentOverview() {
                 meta={
                     <>
                         {agent?.labels && Object.keys(agent.labels).length > 0 && (
-                            <PageMetaItem icon={<Tag size={12} />} label="Custom tags">
+                            <PageMetaItem icon={<Tag size={12} />} label={t("Custom tags")}>
                                 <LabelChips labels={agent.labels} />
                             </PageMetaItem>
                         )}
@@ -100,7 +101,7 @@ export function AgentOverview() {
                         onClick={() => setEditAgentDrawerOpen(true)}
                         disabled={!agent}
                     >
-                        Edit Agent
+                        {t("Edit Agent")}
                     </Button>
                 }
             >

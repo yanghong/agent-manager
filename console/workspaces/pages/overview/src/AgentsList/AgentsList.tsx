@@ -50,6 +50,7 @@ import {
 } from "@agent-management-platform/views";
 import { generatePath, useNavigate, useParams } from "react-router-dom";
 import {
+  t,
   absoluteRouteMap,
   AgentResponse,
 } from "@agent-management-platform/types";
@@ -301,7 +302,7 @@ export const AgentsList: React.FC = () => {
     <>
       <PageLayout
         variant="card"
-        title={project?.displayName ?? "Agents"}
+        title={project?.displayName ?? t("Agents")}
         meta={project ? <CreatedMetadata createdAt={project.createdAt} /> : undefined}
         isLoading={isPageLoading}
         actions={
@@ -313,7 +314,7 @@ export const AgentsList: React.FC = () => {
             onClick={() => setEditProjectDrawerOpen(true)}
             disabled={!project}
           >
-            Edit Project
+            {t("Edit Project")}
           </Button>
         }
       >
@@ -338,7 +339,7 @@ export const AgentsList: React.FC = () => {
               <Stack direction="row" spacing={1}>
                 <Box flexGrow={1}>
                   <SearchBar
-                    placeholder="Search agents"
+                    placeholder={t("Search agents")}
                     size="small"
                     fullWidth
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
@@ -356,7 +357,7 @@ export const AgentsList: React.FC = () => {
                   aria-haspopup="true"
                   aria-expanded={Boolean(addAgentAnchorEl)}
                 >
-                  Add Agent
+                  {t("Add Agent")}
                 </Button>
                 <Menu
                   id="add-agent-menu"
@@ -367,10 +368,10 @@ export const AgentsList: React.FC = () => {
                   transformOrigin={{ vertical: "top", horizontal: "right" }}
                 >
                   <MenuItem onClick={handleAddExternalAgent}>
-                    External Agent
+                    {t("External Agent")}
                   </MenuItem>
                   <MenuItem onClick={handleAddPlatformHostedAgent}>
-                    Platform-Hosted Agent
+                    {t("Platform-Hosted Agent")}
                   </MenuItem>
                 </Menu>
               </Stack>
@@ -385,8 +386,8 @@ export const AgentsList: React.FC = () => {
                 <DataGridComponent
                   rows={[]}
                   columns={[
-                    { field: 'name', headerName: 'Agent Name', flex: 1 },
-                    { field: 'lastUpdated', headerName: 'Last Updated', flex: 1 },
+                    { field: 'name', headerName: t("Agent Name"), flex: 1 },
+                    { field: 'lastUpdated', headerName: t("Last Updated"), flex: 1 },
                   ]}
                   loading
                   hideFooter
@@ -396,8 +397,8 @@ export const AgentsList: React.FC = () => {
                   <ListingTable variant="card">
                     <ListingTable.Head>
                       <ListingTable.Row>
-                        <ListingTable.Cell>Agent Name</ListingTable.Cell>
-                        <ListingTable.Cell align="right">Last Updated</ListingTable.Cell>
+                        <ListingTable.Cell>{t("Agent Name")}</ListingTable.Cell>
+                        <ListingTable.Cell align="right">{t("Last Updated")}</ListingTable.Cell>
                       </ListingTable.Row>
                     </ListingTable.Head>
                     <ListingTable.Body>
@@ -447,21 +448,21 @@ export const AgentsList: React.FC = () => {
                             >
                               {hoveredAgentId === agent.id || isTouchDevice ? (
                                 <FadeIn>
-                                  <Tooltip title="Delete Agent">
+                                  <Tooltip title={t("Delete Agent")}>
                                     <IconButton
                                       color="error"
                                       size="small"
                                       onClick={(e) => {
                                         e.stopPropagation();
                                         addConfirmation({
-                                          title: "Delete Agent?",
-                                          description: `Are you sure you want to delete the agent "${agent.displayName}"? This action cannot be undone.`,
+                                          title: t("Delete Agent?"),
+                                          description: t("Are you sure you want to delete the agent \"{value1}\"? This action cannot be undone.", { value1: agent.displayName }),
                                           onConfirm: () => {
                                             handleDeleteAgent(agent.name);
                                           },
                                           confirmButtonColor: "error",
                                           confirmButtonIcon: <DeleteOutlineOutlined size={16} />,
-                                          confirmButtonText: "Delete",
+                                          confirmButtonText: t("Delete"),
                                         });
                                       }}
                                     >
@@ -497,16 +498,16 @@ export const AgentsList: React.FC = () => {
                 <ListingTable.Container>
                   <ListingTable.EmptyState
                     illustration={<User size={64} />}
-                    title="No agents found"
-                    description="No agents match your search criteria. Try adjusting your search."
+                    title={t("No agents found")}
+                    description={t("No agents match your search criteria. Try adjusting your search.")}
                   />
                 </ListingTable.Container>
               ) : !data?.agents?.length && !isRefetching ? (
                 <ListingTable.Container>
                   <ListingTable.EmptyState
                     illustration={<User size={64} />}
-                    title="No agents found"
-                    description="Create a new agent to get started"
+                    title={t("No agents found")}
+                    description={t("Create a new agent to get started")}
                     action={
                       <Button
                         variant="contained"
@@ -517,7 +518,7 @@ export const AgentsList: React.FC = () => {
                         aria-haspopup="true"
                         aria-expanded={Boolean(addAgentAnchorEl)}
                       >
-                        Add New Agent
+                        {t("Add New Agent")}
                       </Button>
                     }
                   />

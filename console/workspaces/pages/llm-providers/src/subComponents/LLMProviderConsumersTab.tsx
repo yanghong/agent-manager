@@ -22,6 +22,7 @@ import {
   useOrgAgentDisplayNames,
 } from "@agent-management-platform/api-client";
 import {
+  t,
   absoluteRouteMap,
   type LLMProviderConsumerItem,
 } from "@agent-management-platform/types";
@@ -90,7 +91,7 @@ export const LLMProviderConsumersTab: React.FC<
   if (error) {
     return (
       <Alert severity="error" sx={{ mt: 2 }}>
-        Failed to load consumers.
+        {t("Failed to load consumers.")}
       </Alert>
     );
   }
@@ -102,8 +103,8 @@ export const LLMProviderConsumersTab: React.FC<
       <ListingTable.Container>
         <ListingTable.EmptyState
           illustration={<Users size={64} />}
-          title="No consumers yet"
-          description="Agents and monitors that use an LLM proxy pointing to this provider will appear here."
+          title={t("No consumers yet")}
+          description={t("Agents and monitors that use an LLM proxy pointing to this provider will appear here.")}
         />
       </ListingTable.Container>
     );
@@ -114,14 +115,17 @@ export const LLMProviderConsumersTab: React.FC<
       <ListingTable>
         <ListingTable.Head>
           <ListingTable.Row>
-            <ListingTable.Cell>Name</ListingTable.Cell>
-            <ListingTable.Cell>Type</ListingTable.Cell>
-            <ListingTable.Cell>Project</ListingTable.Cell>
+            <ListingTable.Cell>{t("Name")}</ListingTable.Cell>
+            <ListingTable.Cell>{t("Type")}</ListingTable.Cell>
+            <ListingTable.Cell>{t("Project")}</ListingTable.Cell>
             <ListingTable.Cell width="140px" />
           </ListingTable.Row>
         </ListingTable.Head>
         <ListingTable.Body>
           {consumers.map((consumer, idx) => {
+            const action = consumer.consumerType === "agent"
+              ? t("Go to agent")
+              : t("Go to monitor");
             const href = orgName
               ? consumerLink(orgName, consumer)
               : undefined;
@@ -142,14 +146,14 @@ export const LLMProviderConsumersTab: React.FC<
                 <ListingTable.Cell>
                   {consumer.consumerType === "agent" ? (
                     <Chip
-                      label="Agent"
+                      label={t("Agent")}
                       size="small"
                       variant="outlined"
                       color="primary"
                     />
                   ) : (
                     <Chip
-                      label="Monitor"
+                      label={t("Monitor")}
                       size="small"
                       variant="outlined"
                       color="default"
@@ -169,10 +173,10 @@ export const LLMProviderConsumersTab: React.FC<
                       size="small"
                       endIcon={<ArrowRight size={14} />}
                       onClick={() => navigate(href)}
-                      aria-label={`Go to ${consumer.consumerType} ${displayNameFor(consumer)}`}
+                      aria-label={`${action} ${displayNameFor(consumer)}`}
                       sx={{ minWidth: 120 }}
                     >
-                      {`Go to ${consumer.consumerType}`}
+                      {action}
                     </Button>
                   )}
                 </ListingTable.Cell>

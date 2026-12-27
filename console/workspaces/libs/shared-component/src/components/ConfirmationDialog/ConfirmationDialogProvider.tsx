@@ -1,3 +1,4 @@
+import { t } from "@agent-management-platform/types";
 import {
   Button,
   Dialog,
@@ -83,7 +84,7 @@ export function ConfirmationDialogProvider({
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button onClick={handleCancel}>Cancel</Button>
+          <Button onClick={handleCancel}>{t("Cancel")}</Button>
           <Button
             onClick={handleConfirm}
             variant="contained"

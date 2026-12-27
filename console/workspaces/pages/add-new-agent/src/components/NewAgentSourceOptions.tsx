@@ -20,7 +20,7 @@ import { Box, Form, Typography } from "@wso2/oxygen-ui";
 import { FileCode, BookOpenText } from "@wso2/oxygen-ui-icons-react";
 import { generatePath, useParams } from "react-router-dom";
 import { PageLayout } from "@agent-management-platform/views";
-import { absoluteRouteMap } from "@agent-management-platform/types";
+import { t, absoluteRouteMap } from "@agent-management-platform/types";
 
 interface NewAgentSourceOptionsProps {
     onSelect: (option: "source" | "catalog") => void;
@@ -41,25 +41,25 @@ export const NewAgentSourceOptions = ({ onSelect }: NewAgentSourceOptionsProps) 
     const sourceOptions = [
         {
             type: "source",
-            title: "Source Code",
-            subheader: "Provide agent source code from project repository",
+            title: t("Source Code"),
+            subheader: t("Provide agent source code from project repository"),
             icon: <FileCode size={56} />,
         },
         {
             type: "catalog",
-            title: "Agent Catalog",
-            subheader: "Pick an Agent Kind from Agent Catalog",
+            title: t("Agent Catalog"),
+            subheader: t("Pick an Agent Kind from Agent Catalog"),
             icon: <BookOpenText size={56} />,
         },
     ] as const;
 
     return (
         <PageLayout
-            title="Create a Platform-Hosted Agent"
-            description="Pick a source type for the agent"
+            title={t("Create a Platform-Hosted Agent")}
+            description={t("Pick a source type for the agent")}
             disableIcon
             backHref={backHref}
-            backLabel="Back to Agents"
+            backLabel={t("Back to Agents")}
         >
             <Box display="flex" flexDirection="row" gap={3} flexWrap="wrap">
                 {sourceOptions.map((option) => (

@@ -16,16 +16,16 @@
  * under the License.
  */
 
-import type { Environment, PromotionPath } from "@agent-management-platform/types";
+import { t, type Environment, type PromotionPath } from "@agent-management-platform/types";
 import { Box, Chip, Tooltip, Typography } from "@wso2/oxygen-ui";
 import { ArrowRight } from "@wso2/oxygen-ui-icons-react";
 
 export function buildPromotionChain(paths: PromotionPath[]): string[] {
   if (!paths.length) return [];
 
-  const allTargets = new Set(paths.flatMap((p) => p.targetEnvironmentRefs.map((t) => t.name)));
+  const allTargets = new Set(paths.flatMap((p) => p.targetEnvironmentRefs.map((ref) => ref.name)));
   const adjacency = new Map<string, string[]>(
-    paths.map((p) => [p.sourceEnvironmentRef, p.targetEnvironmentRefs.map((t) => t.name)])
+    paths.map((p) => [p.sourceEnvironmentRef, p.targetEnvironmentRefs.map((ref) => ref.name)])
   );
 
   const roots = [...new Set(paths.map((p) => p.sourceEnvironmentRef))].filter(
@@ -42,8 +42,8 @@ export function buildPromotionChain(paths: PromotionPath[]): string[] {
     current = (adjacency.get(current) ?? [])[0];
   }
 
-  allTargets.forEach((t) => {
-    if (!visited.has(t)) chain.push(t);
+  allTargets.forEach((ref) => {
+    if (!visited.has(ref)) chain.push(ref);
   });
 
   return chain;
@@ -59,7 +59,7 @@ export function PromotionChainChips({
   if (!chain.length) {
     return (
       <Typography variant="body2" color="text.disabled" sx={{ fontStyle: "italic" }}>
-        No promotion paths defined.
+        {t("No promotion paths defined.")}
       </Typography>
     );
   }
@@ -72,7 +72,7 @@ export function PromotionChainChips({
         const isProd = env?.isProduction ?? false;
         return (
           <Box key={envName} display="flex" alignItems="center" gap={0.75}>
-            <Tooltip title={isProd ? "Production" : ""} disableHoverListener={!isProd}>
+            <Tooltip title={isProd ? t("Production") : ""} disableHoverListener={!isProd}>
               <Chip
                 label={label}
                 size="small"

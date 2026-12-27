@@ -15,6 +15,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { Form, Typography } from "@wso2/oxygen-ui";
 import { TextInput } from "@agent-management-platform/views";
 
@@ -39,12 +40,12 @@ export function ConfigNameSection({
 }: ConfigNameSectionProps) {
   return (
     <Form.Section>
-      <Form.Subheader>Configuration Name</Form.Subheader>
+      <Form.Subheader>{t("Configuration Name")}</Form.Subheader>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
         {description}
       </Typography>
       <TextInput
-        label="Name"
+        label={t("Name")}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}

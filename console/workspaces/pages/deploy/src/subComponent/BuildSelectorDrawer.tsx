@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t, getConsoleLocale } from "@agent-management-platform/types";
 import {
   Box,
   Button,
@@ -33,7 +34,7 @@ import { format, isValid, parseISO } from "date-fns";
 
 const formatBuildDate = (value: string): string => {
   const date = parseISO(value);
-  return isValid(date) ? format(date, "dd MMM yyyy HH:mm:ss") : "—";
+  return isValid(date) ? format(date, getConsoleLocale() === 'zh-CN' ? 'yyyy-MM-dd HH:mm:ss' : 'dd MMM yyyy HH:mm:ss') : "—";
 };
 
 export interface BuildSelectorDrawerProps {
@@ -80,15 +81,15 @@ export function BuildSelectorDrawer({
     <DrawerWrapper open={open} onClose={onClose}>
       <DrawerHeader
         icon={<Package size={24} />}
-        title="Select Build"
+        title={t('Select Build')}
         onClose={onClose}
       />
       <DrawerContent>
         <Form.Stack spacing={3}>
           <Form.Section>
-            <Form.Header>Available Builds</Form.Header>
+            <Form.Header>{t('Available Builds')}</Form.Header>
             <Typography variant="body2" color="text.secondary">
-              Choose a build to deploy. Only completed builds are available.
+              {t('Choose a build to deploy. Only completed builds are available.')}
             </Typography>
             <Form.Stack spacing={1} sx={{ mt: 1 }}>
               <List disablePadding sx={{ gap: 1, display: "flex", flexDirection: "column" }}>
@@ -100,7 +101,7 @@ export function BuildSelectorDrawer({
                     sx={{ minHeight: (theme) => theme.spacing(25) }}
                   >
                     <Typography variant="body2" color="text.secondary">
-                      No builds available
+                      {t('No builds available')}
                     </Typography>
                   </Box>
                 ) : (
@@ -126,7 +127,7 @@ export function BuildSelectorDrawer({
                                 <Box display="flex" alignItems="center" gap={0.5}>
                                   <GitCommit size={16} />
                                   <Typography variant="caption">
-                                    {build.commitId?.substring(0, 12) || "N/A"}
+                                    {build.commitId?.substring(0, 12) || t('N/A')}
                                   </Typography>
                                 </Box>
                                 <Box display="flex" alignItems="center" gap={0.5}>
@@ -149,7 +150,7 @@ export function BuildSelectorDrawer({
 
           <Box display="flex" gap={1} justifyContent="flex-end" width="100%">
           <Button variant="outlined" color="primary" onClick={onClose}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button
             variant="contained"
@@ -158,7 +159,7 @@ export function BuildSelectorDrawer({
             disabled={!tempSelectedBuild}
             startIcon={<Check size={16} />}
           >
-            Select
+            {t('Select')}
           </Button>
         </Box>
         </Form.Stack>

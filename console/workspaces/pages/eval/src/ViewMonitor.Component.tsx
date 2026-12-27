@@ -52,6 +52,8 @@ import {
   useSearchParams,
 } from "react-router-dom";
 import {
+  getConsoleLocale,
+  t,
   absoluteRouteMap,
   relativeRouteMap,
   type EvaluationLevel,
@@ -81,10 +83,10 @@ import {
 } from "./utils/monitorScoreUtils";
 
 const MONITOR_TIME_RANGE_OPTIONS = [
-  { value: TraceListTimeRange.ONE_DAY, label: "Last 1 Day" },
-  { value: TraceListTimeRange.THREE_DAYS, label: "Last 3 Days" },
-  { value: TraceListTimeRange.SEVEN_DAYS, label: "Last 7 Days" },
-  { value: TraceListTimeRange.THIRTY_DAYS, label: "Last 30 Days" },
+  { value: TraceListTimeRange.ONE_DAY, label: t("Last 1 Day") },
+  { value: TraceListTimeRange.THREE_DAYS, label: t("Last 3 Days") },
+  { value: TraceListTimeRange.SEVEN_DAYS, label: t("Last 7 Days") },
+  { value: TraceListTimeRange.THIRTY_DAYS, label: t("Last 30 Days") },
 ];
 
 export const ViewMonitorComponent: React.FC = () => {
@@ -164,7 +166,7 @@ export const ViewMonitorComponent: React.FC = () => {
       hasCustomRange && customStartTime && customEndTime
         ? formatTraceWindow(customStartTime, customEndTime)
         : (MONITOR_TIME_RANGE_OPTIONS.find((o) => o.value === timeRange)?.label ??
-          "Selected period"),
+          t("Selected period")),
     [hasCustomRange, customStartTime, customEndTime, timeRange],
   );
   const commonParams = useMemo(
@@ -272,7 +274,7 @@ export const ViewMonitorComponent: React.FC = () => {
     () => [
       {
         dataKey: "current",
-        name: `Current (${isPastMonitor && traceWindowLabel ? traceWindowLabel : timeRangeLabel})`,
+        name: t("Current ({value1})", { value1: isPastMonitor && traceWindowLabel ? traceWindowLabel : timeRangeLabel }),
         stroke: palette?.primary.main,
         fill: palette?.primary.main,
         fillOpacity: 0.2,
@@ -366,7 +368,7 @@ export const ViewMonitorComponent: React.FC = () => {
   const nextRunLabel = useMemo(() => {
     if (!monitorData?.nextRunTime) return null;
     const next = new Date(monitorData.nextRunTime);
-    return next.toLocaleString(undefined, {
+    return next.toLocaleString(getConsoleLocale(), {
       month: "short",
       day: "numeric",
       hour: "2-digit",
@@ -384,9 +386,9 @@ export const ViewMonitorComponent: React.FC = () => {
         }
         element={
           <PageLayout
-            title={`Run History ${monitorData?.displayName ? `(${monitorData.displayName})` : ""}`}
+            title={t("Run History {value1}", { value1: monitorData?.displayName ? `(${monitorData.displayName})` : "" })}
             disableIcon
-            backLabel={`Back to ${monitorData?.displayName ?? "Monitor"}`}
+            backLabel={t("Back to {value1}", { value1: monitorData?.displayName ?? t("Monitor") })}
             backHref={generatePath(
               absoluteRouteMap.children.org.children.projects.children.agents
                 .children.environment.children.evaluation.children.monitor
@@ -409,27 +411,27 @@ export const ViewMonitorComponent: React.FC = () => {
         element={
           <PageLayout
             title={
-              monitorData?.displayName ?? monitorData?.name ?? "Monitor Details"
+              monitorData?.displayName ?? monitorData?.name ?? t("Monitor Details")
             }
             titleTail={
               monitorData?.type ? (
                 <Stack direction="row" spacing={1} alignItems="center">
                   <Chip
-                    label={isPastMonitor ? "Historical" : "Continuous"}
+                    label={isPastMonitor ? t("Historical") : t("Continuous")}
                     color="default"
                     size="small"
                     variant="outlined"
                   />
                   {isPastMonitor && (
                     <Typography variant="body2" color="text.secondary">
-                      Based on latest run
+                      {t("Based on latest run")}
                     </Typography>
                   )}
                 </Stack>
               ) : undefined
             }
             disableIcon
-            backLabel="Back to Monitors"
+            backLabel={t("Back to Monitors")}
             backHref={generatePath(
               absoluteRouteMap.children.org.children.projects.children.agents
                 .children.environment.children.evaluation.children.monitor.path,
@@ -468,7 +470,7 @@ export const ViewMonitorComponent: React.FC = () => {
                   endIcon={<ChevronDown size={14} />}
                   onClick={handleOpenCompareMenu}
                 >
-                  Compare
+                  {t("Compare")}
                 </Button>
                 <Menu
                   anchorEl={compareAnchorEl}
@@ -477,7 +479,7 @@ export const ViewMonitorComponent: React.FC = () => {
                 >
                   {otherMonitors.length === 0 ? (
                     <MenuItem disabled>
-                      No other monitors in this environment
+                      {t("No other monitors in this environment")}
                     </MenuItem>
                   ) : (
                     otherMonitors.map((m) => (
@@ -493,7 +495,7 @@ export const ViewMonitorComponent: React.FC = () => {
                 <IconButton
                   size="small"
                   onClick={handleRefresh}
-                  aria-label="Refresh"
+                  aria-label={t("Refresh")}
                   disabled={isRefetching}
                 >
                   {isRefetching ? (
@@ -537,8 +539,8 @@ export const ViewMonitorComponent: React.FC = () => {
                   <Timer size={48} color={palette?.text.secondary} />
                   <Typography variant="h6" fontWeight={600}>
                     {isFutureMonitor
-                      ? "Your monitor is scheduled"
-                      : "No evaluation data yet"}
+                      ? t("Your monitor is scheduled")
+                      : t("No evaluation data yet")}
                   </Typography>
                   <Typography
                     variant="body2"
@@ -547,17 +549,13 @@ export const ViewMonitorComponent: React.FC = () => {
                     maxWidth={480}
                   >
                     {isFutureMonitor
-                      ? `This monitor will automatically start evaluating incoming traces.${
-                          nextRunLabel
-                            ? ` The first run is scheduled for ${nextRunLabel}.`
-                            : " The first run will begin shortly."
-                        }`
-                      : "Run this monitor to see evaluation results, performance trends, and score breakdowns."}
+                      ? t("This monitor will automatically start evaluating incoming traces.{value1}", { value1: nextRunLabel ? t(" The first run is scheduled for {value1}.", { value1: nextRunLabel }) : t(" The first run will begin shortly.") })
+                      : t("Run this monitor to see evaluation results, performance trends, and score breakdowns.")}
                   </Typography>
                   <IconButton
                     size="small"
                     onClick={handleRefresh}
-                    aria-label="Refresh"
+                    aria-label={t("Refresh")}
                     disabled={isRefetching}
                     sx={{ mt: 1 }}
                   >

@@ -16,6 +16,7 @@
  * under the License.
  */
 
+import { t } from "@agent-management-platform/types";
 import { FormControl, MenuItem, Select, Typography } from "@wso2/oxygen-ui";
 import { useMemo } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
@@ -61,7 +62,7 @@ export function EnvironmentSelector() {
                     <Typography>
                         {selectedEnvironment?.displayName ?? value}
                         {" "}
-                        Environment
+                        {t("Environment")}
                     </Typography>
                 )}
             >

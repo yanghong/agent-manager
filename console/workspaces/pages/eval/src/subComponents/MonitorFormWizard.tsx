@@ -24,7 +24,7 @@ import {
   createMonitorSchema,
   type CreateMonitorFormValues,
 } from "../form/schema";
-import type { EvaluatorResponse } from "@agent-management-platform/types";
+import { t, type EvaluatorResponse } from "@agent-management-platform/types";
 import { CreateMonitorForm, type EnvironmentOption } from "./CreateMonitorForm";
 import { SelectPresetMonitors } from "./SelectPresetMonitors";
 import { slugifyMonitorName } from "../utils/monitorFormUtils";
@@ -55,7 +55,7 @@ export function MonitorFormWizard({
   isSubmitting,
   serverError,
   missingParamsMessage,
-  backLabel = "Back to Monitors",
+  backLabel = t("Back to Monitors"),
   isTypeEditable = true,
   environments = [],
 }: MonitorFormWizardProps) {
@@ -199,7 +199,7 @@ export function MonitorFormWizard({
 
     if (hasLLMJudge && !formData.llmProvider) {
       setLLMProviderError(
-        "LLM provider is required when using LLM-judge evaluators",
+        t("LLM provider is required when using LLM-judge evaluators"),
       );
       setPage(2);
       return;
@@ -255,7 +255,7 @@ export function MonitorFormWizard({
     if (typeof serverError === "string") {
       return serverError;
     }
-    return "Something went wrong while saving the monitor.";
+    return t("Something went wrong while saving the monitor.");
   }, [serverError]);
 
   return (
@@ -304,7 +304,7 @@ export function MonitorFormWizard({
               onClick={() => setPage(2)}
               disabled={!canAdvance || Boolean(missingParamsMessage)}
             >
-              Next
+              {t("Next")}
             </Button>
           )}
           {page === 2 && (
@@ -315,7 +315,7 @@ export function MonitorFormWizard({
                 color="primary"
                 onClick={() => setPage(1)}
               >
-                Previous
+                {t("Previous")}
               </Button>
               {Object.keys(lastSubmittedValidationErrors).length > 0 && (
                 <Alert severity="error">
