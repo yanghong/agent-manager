@@ -37,6 +37,10 @@ export interface AppConfig {
    */
   ampVersion?: string;
   disableAuth: boolean;
+  /** Show a read-only source-link flow when this server has no build runner. */
+  gitLinkOnly?: boolean;
+  /** Optional runnable sample on an otherwise read-only server. */
+  gitBuildAgent?: string;
   instrumentationUrl: string;
   /**
    * When true, the OTEL endpoint shown in the Setup Agent panel is

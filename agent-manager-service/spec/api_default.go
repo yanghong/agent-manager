@@ -181,10 +181,17 @@ type ApiCreateAgentRequest struct {
 	orgName            string
 	projName           string
 	createAgentRequest *CreateAgentRequest
+	linkOnly           *bool
 }
 
 func (r ApiCreateAgentRequest) CreateAgentRequest(createAgentRequest CreateAgentRequest) ApiCreateAgentRequest {
 	r.createAgentRequest = &createAgentRequest
+	return r
+}
+
+// Verify and save a source repository without starting an initial build. Only applies to platform-hosted agents created from source.
+func (r ApiCreateAgentRequest) LinkOnly(linkOnly bool) ApiCreateAgentRequest {
+	r.linkOnly = &linkOnly
 	return r
 }
 
@@ -236,6 +243,9 @@ func (a *DefaultAPIService) CreateAgentExecute(r ApiCreateAgentRequest) (*AgentR
 		return localVarReturnValue, nil, reportError("createAgentRequest is required and must be specified")
 	}
 
+	if r.linkOnly != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "linkOnly", r.linkOnly, "")
+	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{"application/json"}
 
@@ -7272,12 +7282,19 @@ type ApiListRepositoryBranchesRequest struct {
 	ApiService          *DefaultAPIService
 	orgName             string
 	listBranchesRequest *ListBranchesRequest
+	host                *string
 	limit               *int32
 	offset              *int32
 }
 
 func (r ApiListRepositoryBranchesRequest) ListBranchesRequest(listBranchesRequest ListBranchesRequest) ApiListRepositoryBranchesRequest {
 	r.listBranchesRequest = &listBranchesRequest
+	return r
+}
+
+// Git host without scheme or port. Defaults to github.com.
+func (r ApiListRepositoryBranchesRequest) Host(host string) ApiListRepositoryBranchesRequest {
+	r.host = &host
 	return r
 }
 
@@ -7301,7 +7318,9 @@ func (r ApiListRepositoryBranchesRequest) Execute() (*ListBranchesResponse, *htt
 ListRepositoryBranches List branches for a repository
 
 Returns a list of branches for the specified public repository.
-Currently supports GitHub repositories only.
+Use the host query parameter to select the Git service. GitHub supports
+secretRef. Other supported hosts use anonymous HTTPS and expose branch
+tip metadata only. Use the full group path for owner on those hosts.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param orgName Organization name/handle
@@ -7347,6 +7366,9 @@ func (a *DefaultAPIService) ListRepositoryBranchesExecute(r ApiListRepositoryBra
 		return localVarReturnValue, nil, reportError("listBranchesRequest is required and must be specified")
 	}
 
+	if r.host != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "host", r.host, "")
+	}
 	if r.limit != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "limit", r.limit, "")
 	}
@@ -7457,12 +7479,19 @@ type ApiListRepositoryCommitsRequest struct {
 	ApiService         *DefaultAPIService
 	orgName            string
 	listCommitsRequest *ListCommitsRequest
+	host               *string
 	limit              *int32
 	offset             *int32
 }
 
 func (r ApiListRepositoryCommitsRequest) ListCommitsRequest(listCommitsRequest ListCommitsRequest) ApiListRepositoryCommitsRequest {
 	r.listCommitsRequest = &listCommitsRequest
+	return r
+}
+
+// Git host without scheme or port. Defaults to github.com.
+func (r ApiListRepositoryCommitsRequest) Host(host string) ApiListRepositoryCommitsRequest {
+	r.host = &host
 	return r
 }
 
@@ -7486,7 +7515,9 @@ func (r ApiListRepositoryCommitsRequest) Execute() (*ListCommitsResponse, *http.
 ListRepositoryCommits List commits for a repository
 
 Returns a list of commits for the specified public repository.
-Currently supports GitHub repositories only.
+Use the host query parameter to select the Git service. GitHub supports
+secretRef. Other supported hosts use anonymous HTTPS and expose branch
+tip metadata only. Use the full group path for owner on those hosts.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param orgName Organization name/handle
@@ -7532,6 +7563,9 @@ func (a *DefaultAPIService) ListRepositoryCommitsExecute(r ApiListRepositoryComm
 		return localVarReturnValue, nil, reportError("listCommitsRequest is required and must be specified")
 	}
 
+	if r.host != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "host", r.host, "")
+	}
 	if r.limit != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "limit", r.limit, "")
 	}

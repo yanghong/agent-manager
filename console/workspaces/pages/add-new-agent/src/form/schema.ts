@@ -17,7 +17,7 @@
  */
 
 import { z } from 'zod';
-import { t, type InputInterfaceType } from "@agent-management-platform/types";
+import { t, parseGitRepository, isValidGitBranch, type InputInterfaceType } from "@agent-management-platform/types";
 import type { AuthenticationType } from '@agent-management-platform/shared-component';
 
 export type InterfaceType = InputInterfaceType;
@@ -56,9 +56,6 @@ const isBuildPath = (value: string): boolean =>
   /^\/[A-Za-z0-9._\-/]*$/.test(value) &&
   !value.includes('..') &&
   (value === '/' || !value.endsWith('/'));
-
-// Only the host and the owner/repo segments; the backend pins the same shape.
-const gitHubRepoUrlRe = /^https:\/\/github\.com\/[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+(?:\.git)?\/?$/;
 
 // Base fields shared by both flows
 const baseAgentFields = {
@@ -105,33 +102,12 @@ export const createAgentSchema = z.object({
     .min(1, t("Repository URL is required"))
     .max(2048, t("Repository URL must be at most 2048 characters"))
     .url(t("Must be a valid URL"))
-    .refine((value) => gitHubRepoUrlRe.test(value), {
-      message: t("Must be a GitHub repository URL, e.g. https://github.com/owner/repo"),
+    .refine((value) => !!parseGitRepository(value), {
+      message: t("Enter an HTTPS clone URL without credentials, query parameters or fragments."),
     }),
-  // A branch name is an argument to git, so the allowlist covers the characters
-  // real branch names use and nothing else. The second refine carries the ref
-  // rules the character class cannot express, including the leading dash that
-  // git would read as an option instead of a branch.
-  branch: z
-    .string()
-    .trim()
-    .min(1, t("Branch is required"))
-    .max(255, t("Branch must be at most 255 characters"))
-    .refine((value) => /^[A-Za-z0-9._@+/-]+$/.test(value), {
-      message: t("Branch can only contain letters, numbers, ., _, @, +, - and /"),
-    })
-    .refine(
-      (value) =>
-        !value.startsWith('-') &&
-        !value.startsWith('/') &&
-        !value.endsWith('/') &&
-        !value.includes('//') &&
-        !value.includes('..') &&
-        !value.includes('@{') &&
-        !value.endsWith('.') &&
-        !value.endsWith('.lock'),
-      { message: t("Branch is not a valid git branch name") }
-    ),
+  branch: z.string().trim().min(1, t("Branch is required")).refine(isValidGitBranch, {
+    message: t("Branch is not a valid git branch name"),
+  }),
   appPath: z
     .string()
     .trim()

@@ -25,6 +25,9 @@ interface SummaryPanelProps {
     isPending: boolean;
     onCancel: () => void;
     onSubmit: () => void;
+    onLink?: () => void;
+    linkOnly?: boolean;
+    canLink?: boolean;
     mode?: 'deploy' | 'connect';
     isNameEmpty?: boolean;
     hasLLMVarConflicts?: boolean;
@@ -33,7 +36,7 @@ interface SummaryPanelProps {
 }
 
 export const CreateButtons = (
-    { lastSubmittedValidationErrors, isPending, onCancel, onSubmit, mode = 'deploy', isNameEmpty = false, hasLLMVarConflicts = false, hasUnresolvedMCPSecurity = false }: SummaryPanelProps
+    { lastSubmittedValidationErrors, isPending, onCancel, onSubmit, onLink, linkOnly, canLink, mode = 'deploy', isNameEmpty = false, hasLLMVarConflicts = false, hasUnresolvedMCPSecurity = false }: SummaryPanelProps
 ) => {
     const isConnectMode = mode === 'connect';
 
@@ -54,7 +57,17 @@ export const CreateButtons = (
                 <Button variant="outlined" color="primary" size='medium' onClick={onCancel}>
                     {t("Cancel")}
                 </Button>
-                <Button
+                {onLink && (
+                    <Button
+                        variant={linkOnly ? "contained" : "outlined"}
+                        startIcon={<Link size={16} />}
+                        onClick={onLink}
+                        disabled={isPending || isNameEmpty || !canLink}
+                    >
+                        {t("Link repository only")}
+                    </Button>
+                )}
+                {!linkOnly && <Button
                     variant="contained"
                     color="primary"
                     size='medium'
@@ -68,7 +81,7 @@ export const CreateButtons = (
                     }
                 >
                     {isConnectMode ? t("Register") : t("Deploy")}
-                </Button>
+                </Button>}
             </Box>
         </Box>
     );

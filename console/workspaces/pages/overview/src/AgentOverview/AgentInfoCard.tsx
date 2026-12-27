@@ -28,7 +28,7 @@ import {
     Tooltip,
     Typography,
 } from "@wso2/oxygen-ui";
-import { CheckCircle, ExternalLink, GitHub, XCircle } from "@wso2/oxygen-ui-icons-react";
+import { CheckCircle, ExternalLink, GitBranch, XCircle } from "@wso2/oxygen-ui-icons-react";
 import {
     t, getConsoleLocale,
     BUILD_STATUS_COLOR_MAP,
@@ -36,9 +36,10 @@ import {
     type BuildResponse,
     type BuildStatus,
     type RepositoryConfig,
+    type GitRepository,
+    parseGitRepository,
     absoluteRouteMap,
 } from "@agent-management-platform/types";
-import { parseGitHubUrl } from "@agent-management-platform/shared-component";
 import { formatDistanceToNow } from "date-fns";
 import { generatePath, Link } from "react-router-dom";
 import { UppercaseCaptionLabel } from "./SectionHeader";
@@ -54,13 +55,12 @@ interface AgentInfoCardProps {
 }
 
 /** Builds a link to the exact branch/path in the repository, when possible. */
-function buildRepoTreeUrl(url: string, branch: string, appPath: string | null): string {
-    if (!branch) return url;
-    if (appPath) {
-        const normalized = appPath.startsWith("/") ? appPath.substring(1) : appPath;
-        return `${url}/tree/${branch}/${normalized}`;
-    }
-    return `${url}/tree/${branch}`;
+function buildRepoTreeUrl(repo: GitRepository, branch: string, appPath: string | null): string {
+    const url = `https://${repo.host}/${repo.owner}/${repo.repo}`;
+    if (!branch || repo.host === 'codeup.aliyun.com') return url;
+    const tree = repo.host === 'gitlab.com' ? '/-/tree/' : '/tree/';
+    const path = [branch, appPath || ""].join("/").split("/").filter(Boolean);
+    return url + tree + path.map(encodeURIComponent).join("/");
 }
 
 const buildStatusLabels: Record<string, string> = {
@@ -107,7 +107,7 @@ function SourceInfo({
         <>
             <UppercaseCaptionLabel sx={{ flexShrink: 0 }}>{t("Source")}</UppercaseCaptionLabel>
 
-            <GitHub size={14} style={{ flexShrink: 0 }} />
+            <GitBranch size={14} style={{ flexShrink: 0 }} />
 
             <Box display="flex" alignItems="center" gap={0} sx={{ flexShrink: 0 }}>
                 <Typography variant="body2" noWrap>
@@ -213,11 +213,11 @@ export const AgentInfoCard: React.FC<AgentInfoCardProps> = ({
         { orgId, projectId, agentId },
     );
 
-    const parsedRepo = repository?.url ? parseGitHubUrl(repository.url) : null;
+    const parsedRepo = repository?.url ? parseGitRepository(repository.url) : null;
     const repoLabel = parsedRepo ? `${parsedRepo.owner}/${parsedRepo.repo}` : null;
     const appPath = repository?.appPath && repository.appPath !== "/" ? repository.appPath : null;
-    const repoTreeUrl = repository?.url
-        ? buildRepoTreeUrl(repository.url, repository.branch, appPath)
+    const repoTreeUrl = parsedRepo && repository
+        ? buildRepoTreeUrl(parsedRepo, repository.branch, appPath)
         : null;
 
     return (

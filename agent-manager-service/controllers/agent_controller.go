@@ -21,6 +21,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"strconv"
 	"time"
 
@@ -337,7 +338,29 @@ func (c *agentController) CreateAgent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err := c.agentService.CreateAgent(ctx, ouID, projName, &payload)
+	var err error
+	// An invalid linkOnly flag must never fall through to the build path.
+	query, parseErr := url.ParseQuery(r.URL.RawQuery)
+	if parseErr != nil {
+		utils.WriteErrorResponse(w, http.StatusBadRequest, "Invalid query parameters")
+		return
+	}
+	mode := query["linkOnly"]
+	switch {
+	case len(mode) == 1 && mode[0] == "true":
+		err = c.agentService.CreateLinkedAgent(ctx, ouID, projName, &payload)
+	case len(mode) == 0 || (len(mode) == 1 && mode[0] == "false"):
+		if repo := payload.Provisioning.Repository; repo != nil {
+			if host, _, _, _ := utils.ParseRepositoryURL(repo.Url); utils.IsGitHost(host) {
+				utils.WriteErrorResponse(w, http.StatusBadRequest, "Use linkOnly=true for this Git host")
+				return
+			}
+		}
+		err = c.agentService.CreateAgent(ctx, ouID, projName, &payload)
+	default:
+		utils.WriteErrorResponse(w, http.StatusBadRequest, "linkOnly must be true or false")
+		return
+	}
 	if err != nil {
 		log.Error("CreateAgent: failed to create agent", "error", err)
 		handleCommonErrors(w, err, "Failed to create agent")

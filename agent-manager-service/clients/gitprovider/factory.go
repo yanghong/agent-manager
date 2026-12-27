@@ -18,15 +18,21 @@ package gitprovider
 
 import (
 	"fmt"
-	"net/url"
 	"strings"
+
+	"github.com/wso2/agent-manager/agent-manager-service/utils"
 )
 
 // NewProvider creates the appropriate git provider based on the provider type
 func NewProvider(providerType ProviderType, cfg Config) (Provider, error) {
-	switch providerType {
-	case ProviderGitHub:
+	switch {
+	case providerType == ProviderGitHub:
 		return NewGitHubProvider(cfg)
+	case utils.IsGitHost(string(providerType)):
+		if cfg.Token != "" {
+			return nil, fmt.Errorf("public Git hosts do not accept GitHub credentials: %w", ErrForbidden)
+		}
+		return &remoteProvider{host: string(providerType)}, nil
 	default:
 		return nil, fmt.Errorf("unsupported git provider: %s", providerType)
 	}
@@ -43,34 +49,16 @@ func NewProviderFromURL(repoURL string, cfg Config) (Provider, error) {
 
 // DetectProvider determines the provider type from a repository URL
 func DetectProvider(repoURL string) (ProviderType, error) {
-	// Handle SSH format: git@github.com:owner/repo.git
-	if strings.HasPrefix(repoURL, "git@") {
-		hostPart := strings.TrimPrefix(repoURL, "git@")
-		if idx := strings.Index(hostPart, ":"); idx > 0 {
-			host := strings.ToLower(hostPart[:idx])
-			if strings.Contains(host, "github.com") {
-				return ProviderGitHub, nil
-			}
-			return "", fmt.Errorf("unknown git provider for host: %s", host)
-		}
-		return "", fmt.Errorf("invalid SSH repository URL format: %s", repoURL)
+	// Retain GitHub's legacy SSH detection without accepting arbitrary hosts.
+	if path, ok := strings.CutPrefix(repoURL, "git@github.com:"); ok {
+		repoURL = "https://github.com/" + path
 	}
-
-	// Handle HTTPS format
-	parsed, err := url.Parse(repoURL)
-	if err != nil {
-		return "", fmt.Errorf("invalid repository URL: %w", err)
+	host, _, _, ok := utils.ParseRepositoryURL(repoURL)
+	if !ok {
+		return "", fmt.Errorf("invalid or unsupported Git repository URL")
 	}
-
-	host := strings.ToLower(parsed.Host)
-	if host == "" {
-		return "", fmt.Errorf("invalid repository URL: no host found in %s", repoURL)
-	}
-
-	switch {
-	case strings.Contains(host, "github.com"):
+	if host == "github.com" {
 		return ProviderGitHub, nil
-	default:
-		return "", fmt.Errorf("unknown git provider for host: %s", host)
 	}
+	return ProviderType(host), nil
 }

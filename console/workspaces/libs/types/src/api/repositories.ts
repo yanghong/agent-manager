@@ -20,6 +20,7 @@
 export interface ListBranchesRequest {
   owner: string;
   repository: string;
+  includeDefault?: boolean;
   // Git secret reference name for private repository authentication
   secretRef?: string;
 }
@@ -38,11 +39,13 @@ export interface ListCommitsRequest {
 
 // Query parameters
 export interface ListBranchesQuery {
+  host?: string;
   limit?: number;
   offset?: number;
 }
 
 export interface ListCommitsQuery {
+  host?: string;
   limit?: number;
   offset?: number;
 }
@@ -81,4 +84,33 @@ export interface ListCommitsResponse {
   nextOffset?: number;
   limit: number;
   offset: number;
+}
+
+export interface GitRepository {
+  host: string;
+  owner: string;
+  repo: string;
+}
+
+// Match the original text, before URL's normalization can hide path traversal.
+// Only approved HTTPS clone URLs may be sent to the repository APIs.
+export function parseGitRepository(input: string): GitRepository | null {
+  const value = input.trim();
+  if (value.length > 2048) return null;
+  const cloneUrl =
+    /^https:\/\/(github\.com|gitlab\.com|codeup\.aliyun\.com|gitee\.com)\/([A-Za-z0-9._/-]+)$/;
+  const match = cloneUrl.exec(value);
+  if (!match) return null;
+  const [, host, path] = match;
+  const parts = path.replace(/\/$/, "").replace(/\.git$/, "").split("/");
+  if (parts.length < 2 || (host === "github.com" && parts.length !== 2)) return null;
+  if (parts.some((part) => !part || part === "." || part.includes(".."))) return null;
+  return { host, owner: parts.slice(0, -1).join("/"), repo: parts[parts.length - 1] };
+}
+
+export function isValidGitBranch(value: string): boolean {
+  return value.length <= 255 && /^[A-Za-z0-9._@+/-]+$/.test(value)
+    && !value.startsWith("-") && !value.startsWith("/") && !value.endsWith("/")
+    && !value.includes("//") && !value.includes("..") && !value.endsWith(".")
+    && !value.endsWith(".lock");
 }

@@ -80,6 +80,13 @@ func (c *openChoreoClient) TriggerBuild(ctx context.Context, ouID, projectName, 
 	} else {
 		params = make(map[string]interface{})
 	}
+	// A component may have been re-linked after the service first read it.
+	// Check the source of the exact workflow that would be submitted.
+	if repo, ok := params["repository"].(map[string]any); ok {
+		if host, _, _, _ := utils.ParseRepositoryURL(getMapString(repo, "url")); utils.IsGitHost(host) {
+			return nil, utils.NewValidationError("Only repository linking is available for this Git host", "builds are unsupported for this Git host")
+		}
+	}
 	if commitID != "" {
 		// Set commit in nested repository.revision.commit format expected by workflow
 		if repo, ok := params["repository"].(map[string]interface{}); ok {

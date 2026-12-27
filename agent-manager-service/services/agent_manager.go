@@ -49,6 +49,7 @@ type AgentManagerService interface {
 	ListAgents(ctx context.Context, ouID string, projName string, labelFilter map[string]string, limit int32, offset int32) ([]*models.AgentResponse, int32, error)
 	ListOrgAgents(ctx context.Context, ouID string) ([]*models.AgentSummary, error)
 	CreateAgent(ctx context.Context, ouID string, projectName string, req *spec.CreateAgentRequest) error
+	CreateLinkedAgent(ctx context.Context, ouID string, projectName string, req *spec.CreateAgentRequest) error
 	UpdateAgentBasicInfo(ctx context.Context, ouID string, projectName string, agentName string, req *spec.UpdateAgentBasicInfoRequest) (*models.AgentResponse, error)
 	UpdateAgentBuildParameters(ctx context.Context, ouID string, projectName string, agentName string, req *spec.UpdateAgentBuildParametersRequest) (*models.AgentResponse, error)
 	BuildAgent(ctx context.Context, ouID string, projectName string, agentName string, commitId string) (*models.BuildResponse, error)
@@ -1342,6 +1343,24 @@ func paginateSlice[T any](items []T, offset, limit int32) []T {
 }
 
 func (s *agentManagerService) CreateAgent(ctx context.Context, ouID string, projectName string, req *spec.CreateAgentRequest) error {
+	// Also enforce the link-only restriction for callers outside the HTTP layer (MCP).
+	if repo := req.Provisioning.Repository; repo != nil {
+		if host, _, _, _ := utils.ParseRepositoryURL(repo.Url); utils.IsGitHost(host) {
+			return utils.NewValidationError("Only repository linking is available for this Git host", "automatic builds are unsupported for this Git host")
+		}
+	}
+	return s.createAgent(ctx, ouID, projectName, req, false)
+}
+
+// CreateLinkedAgent records a source association without executing repository code.
+func (s *agentManagerService) CreateLinkedAgent(ctx context.Context, ouID, projectName string, req *spec.CreateAgentRequest) error {
+	if req.Provisioning.Type != string(utils.InternalAgent) || req.Provisioning.AgentKind != nil || req.Provisioning.Repository == nil {
+		return utils.NewValidationError("Only platform-hosted source agents can link a repository", "missing source repository")
+	}
+	return s.createAgent(ctx, ouID, projectName, req, true)
+}
+
+func (s *agentManagerService) createAgent(ctx context.Context, ouID, projectName string, req *spec.CreateAgentRequest, linkOnly bool) error {
 	var requestedVersion *string
 	autoInstr := true
 	if req.Configurations != nil {
@@ -1434,13 +1453,13 @@ func (s *agentManagerService) CreateAgent(ctx context.Context, ouID string, proj
 			return err
 		}
 	}
-	return s.createComponentAgent(ctx, ouID, projectName, req, imageID)
+	return s.createComponentAgent(ctx, ouID, projectName, req, imageID, linkOnly)
 }
 
 // createComponentAgent is the shared agent creation flow for all internal agents.
 // For source-based (imageID == ""): CreateComponent (with Workflow) → AttachTraits → TriggerBuild
 // For kind-based (imageID != ""): CreateComponent (no Workflow) → AttachTraits → CreateInternalAgentFromKindWorkload
-func (s *agentManagerService) createComponentAgent(ctx context.Context, ouID, projectName string, req *spec.CreateAgentRequest, imageID string) error {
+func (s *agentManagerService) createComponentAgent(ctx context.Context, ouID, projectName string, req *spec.CreateAgentRequest, imageID string, linkOnly bool) error {
 	s.logger.Info("Creating agent", "agentName", req.Name, "ouID", ouID, "projectName", projectName, "provisioningType", req.Provisioning.Type)
 
 	_, err := s.ocClient.GetOrganization(ctx, ouID)
@@ -1456,6 +1475,12 @@ func (s *agentManagerService) createComponentAgent(ctx context.Context, ouID, pr
 
 	if req.Provisioning.Repository != nil && req.Provisioning.Repository.SecretRef.Get() != nil {
 		if err := s.validateGitSecretExists(ctx, ouID, req.Provisioning.Repository.GetSecretRef()); err != nil {
+			return err
+		}
+	}
+
+	if linkOnly {
+		if err := s.verifyRepositoryBranch(ctx, ouID, req.Provisioning.Repository); err != nil {
 			return err
 		}
 	}
@@ -1706,7 +1731,7 @@ func (s *agentManagerService) createComponentAgent(ctx context.Context, ouID, pr
 					req.Name, firstEnv, err)
 			}
 			s.logger.Info("Bound kind-sourced agent release to environment", "agentName", req.Name, "environment", firstEnv)
-		} else {
+		} else if !linkOnly {
 			if err := s.triggerInitialBuild(ctx, ouID, projectName, req); err != nil {
 				s.logger.Warn("Failed to trigger initial build for agent, build can be triggered manually", "agentName", req.Name, "error", err)
 			} else {
@@ -1757,6 +1782,26 @@ func (s *agentManagerService) createComponentAgent(ctx context.Context, ouID, pr
 	}
 
 	s.logger.Info("Agent created successfully", "agentName", req.Name, "ouID", ouID, "projectName", projectName, "provisioningType", req.Provisioning.Type)
+	return nil
+}
+
+// Verify against the selected branch, not against the default branch, a tag or
+// a similarly named commit. The application directory remains a build setting.
+func (s *agentManagerService) verifyRepositoryBranch(ctx context.Context, ouID string, repo *spec.RepositoryConfig) error {
+	host, owner, name, ok := utils.ParseRepositoryURL(repo.Url)
+	if !ok || repo.Branch == "" {
+		return utils.NewValidationError("Check the Git repository URL and branch", "invalid repository or branch")
+	}
+	ref := "refs/heads/" + repo.Branch
+	commits, err := s.gitRepositoryService.ListCommits(ctx, spec.ListCommitsRequest{
+		Owner: owner, Repo: name, Branch: &ref, SecretRef: repo.SecretRef.Get(),
+	}, ouID, RepositoryProvider(host), 1, 0)
+	if err != nil || commits == nil || len(commits.Commits) == 0 || commits.Commits[0].Sha == "" {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		return utils.NewValidationError("Cannot read the selected branch. Check the repository, permissions and branch name.", "no readable commit for selected branch")
+	}
 	return nil
 }
 
@@ -2068,6 +2113,15 @@ func (s *agentManagerService) UpdateAgentBuildParameters(ctx context.Context, ou
 	if err != nil {
 		s.logger.Error("Failed to fetch existing agent", "agentName", agentName, "ouID", ouID, "projectName", projectName, "error", err)
 		return nil, translateAgentError(err)
+	}
+
+	if source := req.Provisioning.Repository; source != nil {
+		old := existingAgent.Provisioning.Repository
+		if old.Url != source.Url || old.Branch != source.Branch || old.SecretRef != source.GetSecretRef() {
+			if err := s.verifyRepositoryBranch(ctx, ouID, source); err != nil {
+				return nil, err
+			}
+		}
 	}
 
 	// Check immutable fields - agentType cannot be changed if provided
@@ -2929,6 +2983,9 @@ func (s *agentManagerService) BuildAgent(ctx context.Context, ouID string, proje
 	}
 	if agent.Provisioning.Type != string(utils.InternalAgent) {
 		return nil, fmt.Errorf("build operation is not supported for agent type: '%s'", agent.Provisioning.Type)
+	}
+	if host, _, _, _ := utils.ParseRepositoryURL(agent.Provisioning.Repository.Url); utils.IsGitHost(host) {
+		return nil, utils.NewValidationError("Only repository linking is available for this Git host", "builds are unsupported for this Git host")
 	}
 	// Trigger build in OpenChoreo
 	s.logger.Debug("Triggering build in OpenChoreo", "agentName", agentName, "ouID", ouID, "projectName", projectName, "commitId", commitId)

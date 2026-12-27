@@ -469,6 +469,12 @@ paths:
       summary: Create a new agent
       operationId: createAgent
       parameters:
+        - name: linkOnly
+          in: query
+          description: Verify and save a source repository without starting an initial build. Only applies to platform-hosted agents created from source.
+          schema:
+            type: boolean
+            default: false
         - name: orgName
           in: path
           required: true
@@ -5193,9 +5199,16 @@ paths:
       summary: List branches for a repository
       description: |
         Returns a list of branches for the specified public repository.
-        Currently supports GitHub repositories only.
+        Use the host query parameter to select the Git service. GitHub supports
+        secretRef. Other supported hosts use anonymous HTTPS and expose branch
+        tip metadata only. Use the full group path for owner on those hosts.
       operationId: listRepositoryBranches
       parameters:
+        - name: host
+          in: query
+          description: Git host without scheme or port. Defaults to github.com.
+          schema:
+            type: string
         - name: limit
           in: query
           description: Maximum number of results to return (default 30, max 100)
@@ -5267,9 +5280,16 @@ paths:
       summary: List commits for a repository
       description: |
         Returns a list of commits for the specified public repository.
-        Currently supports GitHub repositories only.
+        Use the host query parameter to select the Git service. GitHub supports
+        secretRef. Other supported hosts use anonymous HTTPS and expose branch
+        tip metadata only. Use the full group path for owner on those hosts.
       operationId: listRepositoryCommits
       parameters:
+        - name: host
+          in: query
+          description: Git host without scheme or port. Defaults to github.com.
+          schema:
+            type: string
         - name: limit
           in: query
           description: Maximum number of results to return (default 30, max 100)

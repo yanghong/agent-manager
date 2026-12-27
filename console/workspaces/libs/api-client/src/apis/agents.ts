@@ -110,6 +110,7 @@ export async function createAgent(
   params: CreateAgentPathParams,
   body: CreateAgentRequest,
   getToken?: () => Promise<string>,
+  linkOnly = false,
 ): Promise<AgentResponse> {
   const { orgName = "default", projName = "default" } = params;
   const token = getToken ? await getToken() : undefined;
@@ -118,7 +119,7 @@ export async function createAgent(
       orgName
     )}/projects/${encodeURIComponent(projName)}/agents`,
     cloneDeep(body),
-    { token }
+    { token, searchParams: linkOnly ? { linkOnly: "true" } : undefined }
   );
   if (!res.ok) throw await res.json();
   return res.json();

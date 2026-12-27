@@ -23,6 +23,8 @@ import { generatePath, useNavigate, useParams } from "react-router-dom";
 import {
   t,
   absoluteRouteMap,
+  globalConfig,
+  parseGitRepository,
   OrgProjPathParams,
 } from "@agent-management-platform/types";
 import { useCreateAgent, useGetDeploymentPipeline } from "@agent-management-platform/api-client";
@@ -39,6 +41,30 @@ import {
   mcpEntryVarNames,
 } from "../utils/mcpEnvVarNames";
 
+const initialSource: CreateAgentFormValues = {
+  deploymentType: "new" as const,
+  enableAutoInstrumentation: true,
+  // instrumentationVersion and languageVersion start undefined and get
+  // populated by the form from the fetched agent-build-options.
+  instrumentationVersion: undefined,
+  name: "",
+  displayName: "",
+  description: "",
+  repositoryUrl: "",
+  branch: "main",
+  appPath: "/",
+  runCommand: "python main.py",
+  language: "python",
+  languageVersion: undefined,
+  dockerfilePath: "/Dockerfile",
+  interfaceType: "DEFAULT" as const,
+  port: "" as unknown as number,
+  basePath: "/",
+  openApiPath: "",
+  env: [],
+  files: [],
+};
+
 export const InternalAgentFlow: React.FC = () => {
   const navigate = useNavigate();
   const { orgId, projectId } = useParams<{
@@ -46,29 +72,10 @@ export const InternalAgentFlow: React.FC = () => {
     projectId?: string;
   }>();
 
-  const [formData, setFormData] = useState<CreateAgentFormValues>({
-    deploymentType: "new" as const,
-    enableAutoInstrumentation: true,
-    // instrumentationVersion and languageVersion start undefined and get
-    // populated by the form from the fetched agent-build-options.
-    instrumentationVersion: undefined,
-    name: "",
-    displayName: "",
-    description: "",
-    repositoryUrl: "",
-    branch: "main",
-    appPath: "/",
-    runCommand: "python main.py",
-    language: "python",
-    languageVersion: undefined,
-    dockerfilePath: "/Dockerfile",
-    interfaceType: "DEFAULT" as const,
-    port: "" as unknown as number,
-    basePath: "/",
-    openApiPath: "",
-    env: [],
-    files: [],
-  });
+  const [formData, setFormData] = useState<CreateAgentFormValues>(initialSource);
+  const [verified, setVerified] = useState(false);
+  const repository = parseGitRepository(formData.repositoryUrl);
+  const linkOnly = !!globalConfig.gitLinkOnly || (!!repository && repository.host !== "github.com");
 
   const { errors, validateForm, setFieldError, validateField } =
     useFormValidation<CreateAgentFormValues>(createAgentSchema);
@@ -113,15 +120,28 @@ export const InternalAgentFlow: React.FC = () => {
     Record<string, string | undefined>
   >({});
 
-  const handleDeploy = useCallback(() => {
-    if (!validateForm(formData)) {
+  const submit = useCallback((saveOnly: boolean) => {
+    if (saveOnly ? !verified : linkOnly) return;
+    // Never forward credentials or runtime settings from hidden form controls.
+    const source: CreateAgentFormValues = linkOnly ? {
+      ...initialSource,
+      name: formData.name,
+      displayName: formData.displayName,
+      description: formData.description,
+      labels: formData.labels,
+      repositoryUrl: formData.repositoryUrl,
+      branch: formData.branch,
+      appPath: formData.appPath,
+      languageVersion: formData.languageVersion ?? "3.11",
+    } : formData;
+    if (!validateForm(source)) {
       setLastSubmittedValidationErrors(errors);
       return;
     } else {
       setLastSubmittedValidationErrors({});
     }
 
-    if ((llmProviders.length > 0 || mcpProxies.length > 0) && !initialEnvironmentName) {
+    if (!saveOnly && (llmProviders.length || mcpProxies.length) && !initialEnvironmentName) {
       setLastSubmittedValidationErrors({
         llmProvider: t("Unable to resolve the initial deployment environment for LLM provider / MCP Server configuration."),
       });
@@ -129,24 +149,24 @@ export const InternalAgentFlow: React.FC = () => {
     }
 
     const payload = buildAgentCreationPayload(
-      formData,
+      source,
       params,
-      llmProviders,
+      saveOnly ? [] : llmProviders,
       initialEnvironmentName,
-      mcpProxies,
+      saveOnly ? [] : mcpProxies,
     );
-    createAgent(payload, {
+    if (saveOnly) {
+      payload.body.configurations = { enableAutoInstrumentation: false };
+    }
+    createAgent({ ...payload, linkOnly: saveOnly }, {
       onSuccess: () => {
-        navigate(
-          generatePath(
-            absoluteRouteMap.children.org.children.projects.children.agents.path,
-            {
-              orgId: params.orgName ?? "",
-              projectId: params.projName ?? "",
-              agentId: payload.body.name,
-            }
-          ) + "?setup=true"
-        );
+        const routes = absoluteRouteMap.children.org.children.projects.children.agents;
+        const path = generatePath(saveOnly ? routes.children.build.path : routes.path, {
+          orgId: params.orgName ?? "",
+          projectId: params.projName ?? "",
+          agentId: payload.body.name,
+        });
+        navigate(saveOnly ? path : path + "?setup=true");
       },
       onError: (e: unknown) => {
         // eslint-disable-next-line no-console
@@ -154,6 +174,8 @@ export const InternalAgentFlow: React.FC = () => {
       },
     });
   }, [
+    verified,
+    linkOnly,
     validateForm,
     formData,
     createAgent,
@@ -174,13 +196,17 @@ export const InternalAgentFlow: React.FC = () => {
   return (
     <PageLayout
       title={t("Create a Platform-Hosted Agent")}
-      description={t("Specify the source repository, select the agent type, and deploy it on the platform.")}
+      description={linkOnly
+        ? t("Connect a public repository and save the branch and project path without starting a build or deployment.")
+        : t("Specify the source repository, select the agent type, and deploy it on the platform.")}
       disableIcon
       backHref={backHref}
       backLabel={t("Back to Source Type Selection")}
     >
       <Form.Stack spacing={3}>
         <InternalAgentForm
+          linkOnly={linkOnly}
+          onVerified={setVerified}
           formData={formData}
           setFormData={setFormData}
           errors={errors}
@@ -201,18 +227,29 @@ export const InternalAgentFlow: React.FC = () => {
           </Alert>
         )}
 
+        <Alert severity="info">
+          {verified
+            ? linkOnly
+              ? t("The platform will save the repository details without building or deploying the agent.")
+              : t("Linking saves the source and build settings only. Runtime configuration is excluded.")
+            : t("Connect a repository and verify a branch before linking.")}
+        </Alert>
         <CreateButtons
           lastSubmittedValidationErrors={lastSubmittedValidationErrors}
           isPending={
             isPending ||
-            ((llmProviders.length > 0 || mcpProxies.length > 0) && isDeploymentPipelineLoading)
+            (!linkOnly && isDeploymentPipelineLoading &&
+              (llmProviders.length > 0 || mcpProxies.length > 0))
           }
           onCancel={handleCancel}
-          onSubmit={handleDeploy}
+          onSubmit={() => submit(false)}
+          onLink={() => submit(true)}
+          linkOnly={linkOnly}
+          canLink={verified}
           isNameEmpty={!formData.name.trim()}
           mode="deploy"
           hasUnresolvedMCPSecurity={hasUnresolvedMCPSecurity(mcpProxies)}
-        hasLLMVarConflicts={(() => {
+          hasLLMVarConflicts={(() => {
             const agentNameUpper = formData.displayName
               ? formData.displayName.toUpperCase().replace(/[^A-Z0-9]/g, "_")
               : "AGENT";

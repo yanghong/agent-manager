@@ -26,7 +26,7 @@ import {
 import { Button, Box } from "@wso2/oxygen-ui";
 import { Wrench as BuildOutlined, Settings } from "@wso2/oxygen-ui-icons-react";
 import { useParams, useSearchParams } from "react-router-dom";
-import { BuildPanel } from "@agent-management-platform/shared-component";
+import { BuildPanel, isLinkOnlyRepository, RepositorySummary } from "@agent-management-platform/shared-component";
 import { useGetAgent } from "@agent-management-platform/api-client";
 import { ConfigureBuildDrawer } from "./ConfigureBuildDrawer";
 
@@ -43,6 +43,9 @@ export const BuildComponent: React.FC = () => {
     projName: projectId,
     agentName: agentId,
   });
+
+  const repository = agent?.provisioning?.repository;
+  const linkOnly = isLinkOnlyRepository(repository?.url, agentId);
 
   const closeBuildPanel = useCallback(() => {
     const next = new URLSearchParams(searchParams);
@@ -70,7 +73,7 @@ export const BuildComponent: React.FC = () => {
 
   return (
       <PageLayout
-        title={t('Build')}
+        title={linkOnly ? t('Git repository') : t('Build')}
         disableIcon
         actions={
           <Box display="flex" gap={1}>
@@ -81,21 +84,27 @@ export const BuildComponent: React.FC = () => {
                 color="primary"
                 startIcon={<Settings size={16} />}
               >
-                {t('Configure Build')}
+                {linkOnly ? t('Configure repository') : t('Configure Build')}
               </Button>
             )}
-            <Button
-              onClick={handleBuild}
-              variant="contained"
-              color="primary"
-              startIcon={<BuildOutlined size={16} />}
-            >
-              {t('Trigger a Build')}
-            </Button>
+            {!linkOnly && (
+              <Button
+                onClick={handleBuild}
+                variant="contained"
+                color="primary"
+                startIcon={<BuildOutlined size={16} />}
+              >
+                {t('Trigger a Build')}
+              </Button>
+            )}
           </Box>
         }
       >
-        <AgentBuild />
+        {linkOnly && repository ? (
+          <RepositorySummary orgName={orgId || "default"} repository={repository} />
+        ) : (
+          <AgentBuild />
+        )}
         <DrawerWrapper open={isBuildPanelOpen} onClose={closeBuildPanel}>
           <BuildPanel
             onClose={closeBuildPanel}

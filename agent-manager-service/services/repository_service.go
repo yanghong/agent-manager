@@ -75,33 +75,54 @@ func getGitProviderConfigWithCredentials(creds *GitCredentials) (gitprovider.Con
 	}, nil
 }
 
+// RepositoryProvider maps validated hostnames to their metadata transport.
+func RepositoryProvider(host string) gitprovider.ProviderType {
+	if host == "github.com" {
+		return gitprovider.ProviderGitHub
+	}
+	return gitprovider.ProviderType(host)
+}
+
+// Never resolve a secret or inherit the server's GitHub token for another host.
+func (s *repositoryService) provider(ctx context.Context, ouID string, kind gitprovider.ProviderType, secret *string) (gitprovider.Provider, error) {
+	if kind != gitprovider.ProviderGitHub {
+		if !utils.IsGitHost(string(kind)) || secret != nil {
+			return nil, utils.NewValidationError("Only public repositories on supported Git hosts can be read without GitHub", "unsupported git provider or credential scope")
+		}
+		return gitprovider.NewProvider(kind, gitprovider.Config{})
+	}
+	cfg := getGitProviderConfig()
+	if secret != nil {
+		if ouID == "" {
+			return nil, fmt.Errorf("organization identity is required to resolve secretRef %q", *secret)
+		}
+		creds, err := s.gitCredentialsService.GetGitCredentials(ctx, ouID, *secret)
+		if err != nil {
+			return nil, err
+		}
+		cfg, err = getGitProviderConfigWithCredentials(creds)
+		if err != nil {
+			return nil, err
+		}
+	}
+	return gitprovider.NewProvider(kind, cfg)
+}
+
+// Providers use one-based pages. A non-aligned offset skips the prefix of
+// the first page, then nextOffset resumes on the following page.
+func repositoryPage(limit, offset int) (page, size, skip int) {
+	if limit <= 0 {
+		limit = gitprovider.DefaultPerPage
+	}
+	limit = min(limit, gitprovider.MaxPerPage)
+	offset = max(offset, 0)
+	return 1 + offset/limit, limit, offset % limit
+}
+
 // ListBranches returns branches for a repository
 func (s *repositoryService) ListBranches(ctx context.Context, req spec.ListBranchesRequest, ouID string, providerType gitprovider.ProviderType, limit, offset int) (*spec.ListBranchesResponse, error) {
-	// Determine git provider configuration
-	providerConfig := getGitProviderConfig()
-
-	// If secretRef is provided, fetch git credentials from workflow plane OpenBao.
-	// A secretRef without an org is a missing-tenant-identity condition, not a
-	// reason to fall back to the platform's default (public-repo) credentials.
-	if req.HasSecretRef() {
-		if ouID == "" {
-			return nil, fmt.Errorf("organization identity is required to resolve secretRef %q", req.GetSecretRef())
-		}
-		creds, err := s.gitCredentialsService.GetGitCredentials(ctx, ouID, req.GetSecretRef())
-		if err != nil {
-			s.logger.Error("failed to get git credentials", "error", err, "secretRef", req.GetSecretRef(), "ouID", ouID)
-			return nil, err
-		}
-		providerConfig, err = getGitProviderConfigWithCredentials(creds)
-		if err != nil {
-			s.logger.Error("invalid git credentials", "error", err, "secretRef", req.GetSecretRef())
-			return nil, err
-		}
-		s.logger.Debug("using git credentials for private repository", "secretRef", req.GetSecretRef())
-	}
-
-	// Create provider with configuration
-	provider, err := gitprovider.NewProvider(providerType, providerConfig)
+	page, limit, skip := repositoryPage(limit, offset)
+	provider, err := s.provider(ctx, ouID, providerType, req.SecretRef)
 	if err != nil {
 		return nil, err
 	}
@@ -113,11 +134,14 @@ func (s *repositoryService) ListBranches(ctx context.Context, req spec.ListBranc
 	}
 	result, err := provider.ListBranches(ctx, req.Owner, req.Repository, gitprovider.ListBranchesOptions{
 		IncludeDefault: includeDefault,
+		Page:           page,
+		PerPage:        limit,
 	})
 	if err != nil {
 		return nil, err
 	}
 
+	result.Branches = result.Branches[min(skip, len(result.Branches)):]
 	// Convert to response model
 	branches := make([]spec.Branch, len(result.Branches))
 	for i, b := range result.Branches {
@@ -134,7 +158,7 @@ func (s *repositoryService) ListBranches(ctx context.Context, req spec.ListBranc
 		Offset:   int32(offset),
 	}
 	if result.HasMore {
-		nextOffset := int32(offset + limit)
+		nextOffset := int32(offset + len(branches))
 		response.NextOffset = &nextOffset
 	}
 	return response, nil
@@ -142,41 +166,20 @@ func (s *repositoryService) ListBranches(ctx context.Context, req spec.ListBranc
 
 // ListCommits returns commits for a repository
 func (s *repositoryService) ListCommits(ctx context.Context, req spec.ListCommitsRequest, ouID string, providerType gitprovider.ProviderType, limit, offset int) (*spec.ListCommitsResponse, error) {
-	// Determine git provider configuration
-	providerConfig := getGitProviderConfig()
-
-	// If secretRef is provided, fetch git credentials from workflow plane OpenBao.
-	// A secretRef without an org is a missing-tenant-identity condition, not a
-	// reason to fall back to the platform's default (public-repo) credentials.
-	if req.HasSecretRef() {
-		if ouID == "" {
-			return nil, fmt.Errorf("organization identity is required to resolve secretRef %q", req.GetSecretRef())
-		}
-		creds, err := s.gitCredentialsService.GetGitCredentials(ctx, ouID, req.GetSecretRef())
-		if err != nil {
-			s.logger.Error("failed to get git credentials", "error", err, "secretRef", req.GetSecretRef(), "ouID", ouID)
-			return nil, err
-		}
-		providerConfig, err = getGitProviderConfigWithCredentials(creds)
-		if err != nil {
-			s.logger.Error("invalid git credentials", "error", err, "secretRef", req.GetSecretRef())
-			return nil, err
-		}
-		s.logger.Debug("using git credentials for private repository", "secretRef", req.GetSecretRef())
-	}
-
-	// Create provider with configuration
-	provider, err := gitprovider.NewProvider(providerType, providerConfig)
+	page, limit, skip := repositoryPage(limit, offset)
+	provider, err := s.provider(ctx, ouID, providerType, req.SecretRef)
 	if err != nil {
 		return nil, err
 	}
 	// Build options
 	opts := gitprovider.ListCommitsOptions{
-		SHA:    req.GetBranch(),
-		Path:   req.GetPath(),
-		Author: req.GetAuthor(),
-		Since:  req.Since,
-		Until:  req.Until,
+		Page:    page,
+		PerPage: limit,
+		SHA:     req.GetBranch(),
+		Path:    req.GetPath(),
+		Author:  req.GetAuthor(),
+		Since:   req.Since,
+		Until:   req.Until,
 	}
 
 	// List commits
@@ -185,6 +188,7 @@ func (s *repositoryService) ListCommits(ctx context.Context, req spec.ListCommit
 		return nil, err
 	}
 
+	result.Commits = result.Commits[min(skip, len(result.Commits)):]
 	// Convert to response model
 	commits := make([]spec.Commit, len(result.Commits))
 	for i, c := range result.Commits {
@@ -217,7 +221,7 @@ func (s *repositoryService) ListCommits(ctx context.Context, req spec.ListCommit
 		Offset:  int32(offset),
 	}
 	if result.HasMore {
-		nextOffset := int32(offset + limit)
+		nextOffset := int32(offset + len(commits))
 		response.NextOffset = &nextOffset
 	}
 	return response, nil

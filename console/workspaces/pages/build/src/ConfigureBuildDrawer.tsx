@@ -45,8 +45,11 @@ import {
   UpdateAgentBuildParametersRequest,
   InputInterfaceType,
   globalConfig,
+  isValidGitBranch,
+  parseGitRepository,
 } from "@agent-management-platform/types";
 import { useEffect, useCallback, useMemo, useState } from "react";
+import { GitRepositoryFields, isLinkOnlyRepository } from "@agent-management-platform/shared-component";
 import { GitSecretSelect } from "./components/GitSecretSelect";
 
 interface ConfigureBuildDrawerProps {
@@ -72,13 +75,18 @@ interface ConfigureBuildFormValues {
   openApiPath?: string;
 }
 
-const configureBuildSchema = z.object({
+const buildFields = z.object({
   repositoryUrl: z
     .string()
     .trim()
     .min(1, t('Repository URL is required'))
-    .url(t('Must be a valid URL')),
-  branch: z.string().trim().min(1, t('Branch is required')),
+    .url(t('Must be a valid URL'))
+    .refine((url) => !!parseGitRepository(url), {
+      message: t("Enter an HTTPS clone URL without credentials, query parameters or fragments."),
+    }),
+  branch: z.string().trim().min(1, t('Branch is required')).refine(isValidGitBranch, {
+    message: t("Branch is not a valid git branch name"),
+  }),
   gitSecretRef: z.string().optional(),
   appPath: z
     .string()
@@ -114,7 +122,10 @@ const configureBuildSchema = z.object({
     .optional(),
   basePath: z.string().trim().optional(),
   openApiPath: z.string().trim().optional(),
-}).refine(
+});
+
+// The build and interface refinements apply only when those settings are editable.
+const configureBuildSchema = buildFields.refine(
   (data) => {
     if (data.interfaceType === "CUSTOM" && !data.port) {
       return false;
@@ -231,7 +242,7 @@ export function ConfigureBuildDrawer({
     () => ({
       repositoryUrl: repo?.url || "",
       branch: repo?.branch || "",
-      appPath: repo?.appPath ?? "",
+      appPath: repo?.appPath || "/",
       gitSecretRef: repo?.secretRef ?? "",
       runCommand: buildpackConfig?.runCommand ?? "python main.py",
       language:
@@ -265,10 +276,17 @@ export function ConfigureBuildDrawer({
   );
   
   const [formData, setFormData] = useState<ConfigureBuildFormValues>(buildDefaults);
+  const linkOnly = isLinkOnlyRepository(formData.repositoryUrl, agent.name);
+  const [verified, setVerified] = useState(false);
+  const needsCheck = !verified && (
+    formData.repositoryUrl !== buildDefaults.repositoryUrl ||
+    formData.branch !== buildDefaults.branch ||
+    formData.gitSecretRef !== buildDefaults.gitSecretRef
+  );
   const { errors, validateField, validateForm, clearErrors, setFieldError } =
-    useFormValidation<ConfigureBuildFormValues>(configureBuildSchema);
+    useFormValidation<ConfigureBuildFormValues>(linkOnly ? buildFields : configureBuildSchema);
 
-  const { mutate: updateBuildParameters, isPending } = useUpdateAgentBuildParameters();
+  const { mutate: updateBuildParameters, isPending } = useUpdateAgentBuildParameters(linkOnly);
 
   // Reset form when drawer opens or agent changes
   useEffect(() => {
@@ -344,7 +362,7 @@ export function ConfigureBuildDrawer({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!validateForm(formData)) {
+    if (!validateForm(formData) || needsCheck) {
       return;
     }
 
@@ -362,14 +380,15 @@ export function ConfigureBuildDrawer({
       provisioning: {
         type: agent.provisioning.type,
         repository: {
-          url: formData.repositoryUrl,
-          branch: formData.branch,
-          appPath: formData.appPath,
-          secretRef: formData.gitSecretRef || null,
+          url: formData.repositoryUrl.trim(),
+          branch: formData.branch.trim(),
+          appPath: formData.appPath.trim(),
+          secretRef: !globalConfig.gitLinkOnly && parseGitRepository(formData.repositoryUrl)?.host === "github.com"
+            ? formData.gitSecretRef || null : null,
         },
       },
-      agentType: nextAgentType,
-      build: formData.language === "docker"
+      agentType: linkOnly ? agent.agentType : nextAgentType,
+      build: linkOnly ? agent.build : formData.language === "docker"
         ? {
             type: "docker" as const,
             docker: { dockerfilePath: formData.dockerfilePath ?? "./Dockerfile" }
@@ -389,7 +408,7 @@ export function ConfigureBuildDrawer({
               runCommand: formData.runCommand || "",
             },
           },
-      inputInterface: {
+      inputInterface: linkOnly ? agent.inputInterface : {
         type: "HTTP",
         ...(formData.interfaceType === "CUSTOM"
           ? {
@@ -425,7 +444,7 @@ export function ConfigureBuildDrawer({
     <DrawerWrapper open={open} onClose={onClose}>
       <DrawerHeader
         icon={<Settings size={24} />}
-        title={t('Configure Build')}
+        title={linkOnly ? t('Configure repository') : t('Configure Build')}
         onClose={onClose}
       />
       <DrawerContent>
@@ -435,20 +454,19 @@ export function ConfigureBuildDrawer({
               <CardContent
                 sx={{ gap: 1, display: "flex", flexDirection: "column" }}
               >
-                <Typography variant="h5">{t('Repository Details')}</Typography>
-                <Box display="flex" flexDirection="column" gap={1}>
-                  <TextInput
-                    placeholder="https://github.com/username/repo"
-                    label={t('GitHub Repository')}
-                    fullWidth
-                    size="small"
-                    value={formData.repositoryUrl}
-                    onChange={(e) => handleFieldChange('repositoryUrl', e.target.value)}
-                    error={!!errors.repositoryUrl}
-                    helperText={errors.repositoryUrl}
-                    disabled={isPending}
-                  />
-                  {isPrivateRepoEnabled && (
+                <Typography variant="h5">{t("Link Git repository")}</Typography>
+                <GitRepositoryFields
+                  orgName={orgId}
+                  repositoryUrl={formData.repositoryUrl}
+                  branch={formData.branch}
+                  appPath={formData.appPath}
+                  gitSecretRef={formData.gitSecretRef}
+                  errors={errors}
+                  onChange={handleFieldChange}
+                  onVerified={setVerified}
+                  editing={formData.repositoryUrl === buildDefaults.repositoryUrl}
+                  disabled={isPending}
+                  credentials={isPrivateRepoEnabled && (
                     <GitSecretSelect
                       orgId={orgId}
                       value={formData.gitSecretRef}
@@ -457,35 +475,15 @@ export function ConfigureBuildDrawer({
                       disabled={isPending}
                     />
                   )}
-                  <Box display="flex" flexDirection="row" gap={1}>
-                    <TextInput
-                      placeholder="main"
-                      label={t('Branch')}
-                      fullWidth
-                      size="small"
-                      value={formData.branch}
-                      onChange={(e) => handleFieldChange('branch', e.target.value)}
-                      error={!!errors.branch}
-                      helperText={errors.branch}
-                      disabled={isPending}
-                    />
-                    <TextInput
-                      placeholder="my-agent"
-                      label={t('Project Path')}
-                      fullWidth
-                      size="small"
-                      value={formData.appPath}
-                      onChange={(e) => handleFieldChange('appPath', e.target.value)}
-                      error={!!errors.appPath}
-                      helperText={errors.appPath}
-                      disabled={isPending}
-                    />
-                  </Box>
-                </Box>
+                />
+                {needsCheck && (
+                  <Alert severity="info">{t("Connect a repository and verify a branch before linking.")}</Alert>
+                )}
               </CardContent>
             </Card>
 
-            <Card variant="outlined">
+            {!linkOnly && (
+              <Card variant="outlined">
               <CardContent
                 sx={{ gap: 1, display: "flex", flexDirection: "column" }}
               >
@@ -558,8 +556,10 @@ export function ConfigureBuildDrawer({
                   </Collapse>
                 </Box>
               </CardContent>
-            </Card>
+              </Card>
+            )}
 
+            {!linkOnly && (
               <Card variant="outlined">
                 <CardContent
                   sx={{ gap: 1, display: "flex", flexDirection: "column" }}
@@ -710,7 +710,8 @@ export function ConfigureBuildDrawer({
                   </Collapse>
                 </Box>
               </CardContent>
-            </Card>
+              </Card>
+            )}
 
             <Box display="flex" justifyContent="flex-end" gap={1} mt={2}>
               <Button
@@ -725,9 +726,9 @@ export function ConfigureBuildDrawer({
                 type="submit"
                 variant="contained"
                 color="primary"
-                disabled={isPending}
+                disabled={isPending || needsCheck}
               >
-                {isPending ? t('Updating...') : t('Update Build Configuration')}
+                {isPending ? t('Updating...') : linkOnly ? t('Save repository') : t('Update Build Configuration')}
               </Button>
             </Box>
           </Box>

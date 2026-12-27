@@ -27,8 +27,8 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build \
 
 FROM public.ecr.aws/docker/library/alpine:3.21
 
-# Install runtime dependencies for HTTPS, timezone support, bash and openssl for key generation
-RUN apk add --no-cache ca-certificates tzdata bash openssl
+# Include git for read-only branch discovery on supported public HTTPS hosts.
+RUN apk add --no-cache ca-certificates tzdata bash openssl git
 
 # Create a non-root user/group (UID:GID = 1000:1000)
 RUN addgroup -g 1000 app && adduser -D -u 1000 -G app app

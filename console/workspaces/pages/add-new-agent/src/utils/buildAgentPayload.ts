@@ -191,8 +191,8 @@ export const buildAgentCreationPayload = (
         provisioning: {
           type: "internal",
           repository: {
-            url: data.repositoryUrl ?? "",
-            branch: data.branch ?? "main",
+            url: data.repositoryUrl?.trim() ?? "",
+            branch: data.branch?.trim() ?? "main",
             appPath: data.appPath?.trim() || "/",
             secretRef: data.gitSecretRef || null,
           },

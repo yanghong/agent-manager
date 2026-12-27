@@ -713,29 +713,15 @@ func validateRepoDetails(repo *spec.RepositoryConfig) error {
 			"repository URL is longer than %d characters", MaxRepositoryURLLength,
 		)
 	}
-	if !strings.HasPrefix(repo.Url, "https://github.com/") {
+	host, _, _, ok := ParseRepositoryURL(repo.Url)
+	if !ok {
 		return NewValidationError(
-			"Only GitHub repositories are supported. Please use a URL in format: https://github.com/owner/repo",
-			"only GitHub URLs are supported (format: https://github.com/owner/repo)",
+			"Use an HTTPS repository URL on GitHub, GitLab, Gitee or Alibaba Cloud Codeup",
+			"unsupported Git repository host or invalid repository path",
 		)
 	}
-	// Validate repository path format (owner/repo)
-	owner, repoName := ParseGitHubURL(repo.Url)
-	if owner == "" || repoName == "" {
-		return NewValidationError(
-			"Invalid repository URL format. Please use: https://github.com/owner/repo",
-			"invalid GitHub repository format (expected: https://github.com/owner/repo)",
-		)
-	}
-	// ParseGitHubURL's owner/repo groups exclude only "/", so the URL still has
-	// to be held to the character set GitHub itself allows. Both halves are
-	// passed to git inside the build container, where anything else is either
-	// unusable or hostile.
-	if !isValidGitHubIdentifier(owner) || !isValidGitHubIdentifier(repoName) {
-		return NewValidationError(
-			"Invalid repository URL. Please use: https://github.com/owner/repo",
-			"repository owner and name may contain only letters, digits, '.', '_' and '-'",
-		)
+	if host != "github.com" && repo.SecretRef.Get() != nil {
+		return NewValidationError("Git credentials are only available for GitHub", "cannot send credentials to this repository host")
 	}
 	if repo.Branch == "" {
 		return NewValidationError(
@@ -1348,6 +1334,11 @@ func ValidateGitCommitID(commitID string) error {
 
 // ValidateListBranchesRequest validates the ListBranchesRequest payload
 func ValidateListBranchesRequest(payload *spec.ListBranchesRequest) error {
+	return ValidateListBranchesRequestForHost(payload, "github.com")
+}
+
+// ValidateListBranchesRequestForHost permits nested groups only on supported Git hosts.
+func ValidateListBranchesRequestForHost(payload *spec.ListBranchesRequest, host string) error {
 	// Normalize and validate owner
 	payload.Owner = strings.TrimSpace(payload.Owner)
 	if payload.Owner == "" {
@@ -1355,7 +1346,7 @@ func ValidateListBranchesRequest(payload *spec.ListBranchesRequest) error {
 	}
 
 	// Validate owner contains only safe characters
-	if !isValidGitHubIdentifier(payload.Owner) {
+	if !validNamespace(host, payload.Owner) {
 		return fmt.Errorf("owner contains invalid characters or path traversal patterns")
 	}
 
@@ -1366,12 +1357,15 @@ func ValidateListBranchesRequest(payload *spec.ListBranchesRequest) error {
 	}
 
 	// Validate repository contains only safe characters
-	if !isValidGitHubIdentifier(payload.Repository) {
+	if !isValidGitHubIdentifier(payload.Repository) || payload.Repository == "." {
 		return fmt.Errorf("repository contains invalid characters or path traversal patterns")
 	}
 
 	// The org that scopes the secretRef comes from the caller's token, not the
 	// payload, so only the reference itself is validated here.
+	if host != "github.com" && payload.HasSecretRef() {
+		return fmt.Errorf("repository credentials are only available for GitHub")
+	}
 	if payload.HasSecretRef() && payload.GetSecretRef() == "" {
 		return fmt.Errorf("secretRef cannot be empty")
 	}
@@ -1380,6 +1374,11 @@ func ValidateListBranchesRequest(payload *spec.ListBranchesRequest) error {
 
 // ValidateListCommitsRequest validates the ListCommitsRequest payload
 func ValidateListCommitsRequest(payload *spec.ListCommitsRequest) error {
+	return ValidateListCommitsRequestForHost(payload, "github.com")
+}
+
+// ValidateListCommitsRequestForHost permits nested groups only on supported Git hosts.
+func ValidateListCommitsRequestForHost(payload *spec.ListCommitsRequest, host string) error {
 	// Normalize and validate owner
 	payload.Owner = strings.TrimSpace(payload.Owner)
 	if payload.Owner == "" {
@@ -1387,7 +1386,7 @@ func ValidateListCommitsRequest(payload *spec.ListCommitsRequest) error {
 	}
 
 	// Validate owner contains only safe characters
-	if !isValidGitHubIdentifier(payload.Owner) {
+	if !validNamespace(host, payload.Owner) {
 		return fmt.Errorf("owner contains invalid characters or path traversal patterns")
 	}
 
@@ -1398,7 +1397,7 @@ func ValidateListCommitsRequest(payload *spec.ListCommitsRequest) error {
 	}
 
 	// Validate repo contains only safe characters
-	if !isValidGitHubIdentifier(payload.Repo) {
+	if !isValidGitHubIdentifier(payload.Repo) || payload.Repo == "." {
 		return fmt.Errorf("repo contains invalid characters or path traversal patterns")
 	}
 
@@ -1408,7 +1407,7 @@ func ValidateListCommitsRequest(payload *spec.ListCommitsRequest) error {
 		if branchVal == "" {
 			return fmt.Errorf("branch cannot be empty or whitespace")
 		}
-		if !isValidGitHubBranch(branchVal) {
+		if !isValidGitHubBranch(strings.TrimPrefix(branchVal, "refs/heads/")) {
 			return fmt.Errorf("branch contains invalid characters or path traversal patterns")
 		}
 		*payload.Branch = branchVal // Normalize by writing back trimmed value
@@ -1460,6 +1459,9 @@ func ValidateListCommitsRequest(payload *spec.ListCommitsRequest) error {
 
 	// The org that scopes the secretRef comes from the caller's token, not the
 	// payload, so only the reference itself is validated here.
+	if host != "github.com" && payload.HasSecretRef() {
+		return fmt.Errorf("repository credentials are only available for GitHub")
+	}
 	if payload.HasSecretRef() && payload.GetSecretRef() == "" {
 		return fmt.Errorf("secretRef cannot be empty")
 	}

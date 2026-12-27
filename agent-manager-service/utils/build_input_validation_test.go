@@ -103,7 +103,8 @@ func TestValidateRepoDetails(t *testing.T) {
 		{"empty branch", okURL, "", okAppPath, true},
 		{"empty app path", okURL, okBranch, "", true},
 		{"empty URL", "", okBranch, okAppPath, true},
-		{"non-GitHub host", "https://gitlab.com/wso2/agent-manager", okBranch, okAppPath, true},
+		{"GitLab repository", "https://gitlab.com/wso2/agent-manager", okBranch, okAppPath, false},
+		{"unknown host", "https://git.example.org/wso2/agent-manager", okBranch, okAppPath, true},
 		{"over-long URL", okURL + strings.Repeat("a", MaxRepositoryURLLength), okBranch, okAppPath, true},
 		{"over-long branch", okURL, strings.Repeat("b", MaxGitBranchLength+1), okAppPath, true},
 	}

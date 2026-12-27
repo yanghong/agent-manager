@@ -32,12 +32,14 @@ import { FileMount } from "../components/FileMount";
 import { GitSecretSelector } from "../components/GitSecretSelector";
 import { LLMProviderSection } from "../components/LLMProviderSection";
 import { MCPProxySection } from "../components/MCPProxySection";
-import { LabelsEditor, MarkdownEditor } from "@agent-management-platform/shared-component";
+import { GitRepositoryFields, LabelsEditor, MarkdownEditor } from "@agent-management-platform/shared-component";
 import type { CreateAgentFormValues, LLMProviderFormEntry, MCPProxyFormEntry } from "../form/schema";
 import { BuildpackIcon } from "@agent-management-platform/views";
 import { mcpEntryVarNames } from "../utils/mcpEnvVarNames";
 
 interface InternalAgentFormProps {
+  linkOnly: boolean;
+  onVerified: (verified: boolean) => void;
   formData: CreateAgentFormValues;
   setFormData: React.Dispatch<React.SetStateAction<CreateAgentFormValues>>;
   errors: Record<string, string | undefined>;
@@ -73,6 +75,8 @@ const VERSION_MAPPING_DOCS_URL =
   `${globalConfig.docsUrl ?? ""}${globalConfig.instrumentationDocLinks?.versionMapping ?? ""}`;
 
 export const InternalAgentForm = ({
+  linkOnly,
+  onVerified,
   formData,
   setFormData,
   errors,
@@ -267,8 +271,8 @@ export const InternalAgentForm = ({
     }
   }, [formData.displayName, handleFieldChange, debouncedGenerateName]);
 
-  return (
-    <Form.Stack spacing={3}>
+  const sourceFields = (
+    <>
       <Form.Section>
         <Form.Subheader>{t("Agent Details")}</Form.Subheader>
         <Form.Stack spacing={2}>
@@ -314,53 +318,30 @@ export const InternalAgentForm = ({
       </Form.Section>
 
       <Form.Section>
-        <Form.Subheader>{t("Repository Details")}</Form.Subheader>
-        <Form.Stack spacing={2}>
-          <Form.ElementWrapper label={t("GitHub Repository")} name="repositoryUrl">
-            <TextField
-              id="repositoryUrl"
-              placeholder="https://github.com/username/repo"
-              value={formData.repositoryUrl}
-              onChange={(e) => handleFieldChange('repositoryUrl', e.target.value)}
-              error={!!errors.repositoryUrl}
-              helperText={errors.repositoryUrl}
-              fullWidth
-            />
-          </Form.ElementWrapper>
-          {isPrivateRepoEnabled && (
+        <Form.Subheader>{t("Link Git repository")}</Form.Subheader>
+        <GitRepositoryFields
+          orgName={orgId ?? "default"}
+          repositoryUrl={formData.repositoryUrl}
+          branch={formData.branch}
+          appPath={formData.appPath}
+          gitSecretRef={formData.gitSecretRef}
+          errors={errors}
+          onChange={handleFieldChange}
+          onVerified={onVerified}
+          credentials={isPrivateRepoEnabled && (
             <GitSecretSelector
               formData={formData}
               handleFieldChange={handleFieldChange}
               errors={errors}
             />
           )}
-          <Form.Stack direction="row" spacing={2}>
-            <Form.ElementWrapper label={t("Branch")} name="branch">
-              <TextField
-                id="branch"
-                placeholder="main"
-                value={formData.branch}
-                onChange={(e) => handleFieldChange('branch', e.target.value)}
-                error={!!errors.branch}
-                helperText={errors.branch}
-                fullWidth
-              />
-            </Form.ElementWrapper>
-            <Form.ElementWrapper label={t("Project Path")} name="appPath">
-              <TextField
-                id="appPath"
-                placeholder="my-agent"
-                value={formData.appPath}
-                onChange={(e) => handleFieldChange('appPath', e.target.value)}
-                error={!!errors.appPath}
-                helperText={errors.appPath}
-                fullWidth
-              />
-            </Form.ElementWrapper>
-          </Form.Stack>
-        </Form.Stack>
+        />
       </Form.Section>
+    </>
+  );
 
+  const deploymentFields = !linkOnly && (
+    <>
       <Form.Section>
         <Form.Subheader>{t("Build Details")}</Form.Subheader>
         <Form.Stack spacing={2}>
@@ -736,6 +717,13 @@ export const InternalAgentForm = ({
         formData={formData}
         setFormData={setFormData}
       />
+    </>
+  );
+
+  return (
+    <Form.Stack spacing={3}>
+      {sourceFields}
+      {deploymentFields}
     </Form.Stack>
   );
 };

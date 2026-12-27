@@ -134,6 +134,8 @@ export const notifications: Record<string, string> = {
   "Agent Kind unpublished successfully": "智能体模板已取消发布",
   "Agent updated successfully": "智能体已更新",
   "Agent MCP Config updated successfully": "智能体 MCP 配置已更新",
+  "Repository": "代码仓库",
+  "Repository updated successfully": "仓库已更新",
   "Agent Build Parameters": "智能体构建参数",
   "Agent Build Parameters updated successfully": "智能体构建参数已更新",
   "Agent Kind updated successfully": "智能体模板已更新",

@@ -43,7 +43,7 @@ Click **Register** to complete the registration. The agent will appear in your a
 
 Select how the agent source will be provided:
 
-- **Source Code** — Point to a GitHub repository containing your agent code. The platform builds and deploys it automatically.
+- **Source Code** — Link a Git repository containing your agent code. You can save the association before starting a build.
 - **Agent Catalog** — Pick a pre-built agent kind from the Agent Catalog.
 
 ### Step 2: Fill in Agent Details
@@ -54,11 +54,17 @@ Provide a **Name** (e.g., `Customer Support Agent`) and an optional **Descriptio
 
 | Field | Description |
 |-------|-------------|
-| **GitHub Repository** | Full URL of your repository (e.g., `https://github.com/username/repo`) |
-| **Branch** | Branch to build from (default: `main`) |
+| **Git repository URL** | HTTPS clone URL, such as `https://github.com/username/repo.git`, without embedded credentials |
+| **Branch** | Choose a branch or enter its exact name. The repository default is selected if available. |
 | **Project Path** | Path within the repository where the agent code lives (default: `/`) |
 
-#### Using a Private Repository
+Choose **Connect repository**. Confirm the branch and commit shown, then select **Link repository only** to save the source without starting a build or deployment. The service checks the branch again on save. The project path is saved as a setting. Its existence in the repository is not checked.
+
+To change the association, open the agent's **Build** page and select **Configure repository** or **Configure Build**. Reconnect after changing the URL, branch or Git secret.
+
+GitHub supports commit history and the existing build workflow. Public repositories on GitLab.com, Gitee and Alibaba Cloud Codeup support linking and the latest commit ID for a branch. These hosts require anonymous HTTPS access and Git on the management service's PATH. The service container includes Git.
+
+#### Using a Private GitHub Repository
 
 If your repository is private, you need to provide a **Git Secret** that contains a GitHub Personal Access Token (PAT).
 

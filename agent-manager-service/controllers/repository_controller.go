@@ -68,7 +68,11 @@ func (c *repositoryController) ListBranches(w http.ResponseWriter, r *http.Reque
 	}
 
 	// Validate request body
-	if err := utils.ValidateListBranchesRequest(&reqBody); err != nil {
+	host := r.URL.Query().Get("host")
+	if host == "" {
+		host = "github.com"
+	}
+	if err := utils.ValidateListBranchesRequestForHost(&reqBody, host); err != nil {
 		log.Error("ListBranches: invalid request payload", "error", err)
 		utils.WriteValidationErrorResponse(w, err)
 		return
@@ -85,7 +89,7 @@ func (c *repositoryController) ListBranches(w http.ResponseWriter, r *http.Reque
 	ouID := middleware.OUIDFromRequest(r)
 
 	// Call service
-	response, err := c.repositoryService.ListBranches(ctx, reqBody, ouID, gitprovider.ProviderGitHub, limit, offset)
+	response, err := c.repositoryService.ListBranches(ctx, reqBody, ouID, services.RepositoryProvider(host), limit, offset)
 	if err != nil {
 		log.Error("ListBranches: failed to list branches", "owner", reqBody.Owner, "repository", reqBody.Repository, "error", err)
 		handleGitProviderError(w, err)
@@ -110,7 +114,11 @@ func (c *repositoryController) ListCommits(w http.ResponseWriter, r *http.Reques
 	}
 
 	// Validate request body
-	if err := utils.ValidateListCommitsRequest(&reqBody); err != nil {
+	host := r.URL.Query().Get("host")
+	if host == "" {
+		host = "github.com"
+	}
+	if err := utils.ValidateListCommitsRequestForHost(&reqBody, host); err != nil {
 		log.Error("ListCommits: invalid request payload", "error", err)
 		utils.WriteValidationErrorResponse(w, err)
 		return
@@ -127,7 +135,7 @@ func (c *repositoryController) ListCommits(w http.ResponseWriter, r *http.Reques
 	ouID := middleware.OUIDFromRequest(r)
 
 	// Call service
-	response, err := c.repositoryService.ListCommits(ctx, reqBody, ouID, gitprovider.ProviderGitHub, limit, offset)
+	response, err := c.repositoryService.ListCommits(ctx, reqBody, ouID, services.RepositoryProvider(host), limit, offset)
 	if err != nil {
 		log.Error("ListCommits: failed to list commits", "owner", reqBody.Owner, "repo", reqBody.Repo, "error", err)
 		handleGitProviderError(w, err)
@@ -140,6 +148,10 @@ func (c *repositoryController) ListCommits(w http.ResponseWriter, r *http.Reques
 
 // handleGitProviderError converts git provider errors to HTTP responses
 func handleGitProviderError(w http.ResponseWriter, err error) {
+	if utils.IsValidationError(err) != nil {
+		utils.WriteValidationErrorResponse(w, err)
+		return
+	}
 	if errors.Is(err, utils.ErrGitSecretInvalidType) {
 		utils.WriteErrorResponseWithReason(w, http.StatusBadRequest,
 			"Invalid git secret type", err.Error(), utils.ErrCodeGitSecretInvalidType)

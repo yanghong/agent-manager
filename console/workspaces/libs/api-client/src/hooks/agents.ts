@@ -144,10 +144,10 @@ export function useCreateAgent() {
   return useApiMutation<
     AgentResponse,
     unknown,
-    { params: CreateAgentPathParams; body: CreateAgentRequest }
+    { params: CreateAgentPathParams; body: CreateAgentRequest; linkOnly?: boolean }
   >({
     action: { verb: 'create', target: 'agent' },
-    mutationFn: ({ params, body }) => createAgent(params, body, getToken),
+    mutationFn: ({ params, body, linkOnly }) => createAgent(params, body, getToken, linkOnly),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['agents'] });
       queryClient.invalidateQueries({ queryKey: ['org-agents'] });
@@ -173,7 +173,7 @@ export function useUpdateAgent() {
   });
 }
 
-export function useUpdateAgentBuildParameters() {
+export function useUpdateAgentBuildParameters(linkOnly = false) {
   const { getToken } = useAuthHooks();
   const queryClient = useQueryClient();
   return useApiMutation<
@@ -181,7 +181,7 @@ export function useUpdateAgentBuildParameters() {
     unknown,
     { params: UpdateAgentBuildParametersPathParams; body: UpdateAgentBuildParametersRequest }
   >({
-    action: { verb: 'update', target: 'agent build parameters' },
+    action: { verb: 'update', target: linkOnly ? 'repository' : 'agent build parameters' },
     mutationFn: ({ params, body }) => updateAgentBuildParameters(params, body, getToken),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['agents'] });
